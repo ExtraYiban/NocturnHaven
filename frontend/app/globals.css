@@ -125,6 +125,9 @@
 }
 
 html {
+  /* Skala akar 18px membuat seluruh utilitas rem (teks, jarak, target sentuh)
+     lebih besar tanpa mengubah struktur atau teks halaman. */
+  font-size: 18px;
   scroll-behavior: smooth;
 }
 
@@ -132,8 +135,8 @@ body {
   background: var(--ivory);
   color: var(--charcoal);
   font-family: var(--font-inter), system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 1rem;
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -155,7 +158,7 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 3px solid var(--gold-deep);
   outline-offset: 3px;
 }
 
@@ -169,25 +172,25 @@ section[id] {
 }
 
 .eyebrow {
-  font-size: 0.6875rem;
+  font-size: 0.875rem;
   font-weight: 500;
-  letter-spacing: 0.32em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--gold-deep);
 }
 
 .editorial-title {
   font-family: var(--font-playfair), Georgia, serif;
-  font-size: clamp(2.25rem, 5vw, 4rem);
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
   font-weight: 400;
   letter-spacing: -0.025em;
-  line-height: 1.08;
+  line-height: 1.1;
 }
 
 .editorial-lead {
-  max-width: 42rem;
-  font-size: 1rem;
-  line-height: 1.75;
+  max-width: 44rem;
+  font-size: 1.125rem;
+  line-height: 1.8;
   color: var(--ink-muted);
 }
 
@@ -203,9 +206,10 @@ section[id] {
 .rdp {
   --rdp-accent-color: var(--charcoal);
   --rdp-accent-background-color: var(--beige);
-  --rdp-day-height: 44px;
-  --rdp-day-width: 44px;
+  --rdp-day-height: 48px;
+  --rdp-day-width: 48px;
   font-family: var(--font-inter), sans-serif;
+  font-size: 1rem;
 }
 
 .rdp-day_button {

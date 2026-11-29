@@ -8,7 +8,7 @@ interface SectionHeadingProps {
 export function SectionHeading({ eyebrow, title, description, light = false }: SectionHeadingProps) {
   return (
     <div>
-      <p className={light ? "text-xs uppercase tracking-[0.36em] text-gold" : "eyebrow"}>
+      <p className={light ? "text-sm uppercase tracking-[0.36em] text-gold" : "eyebrow"}>
         {eyebrow}
       </p>
       <h2

@@ -153,12 +153,12 @@ Kode yang dipakai: `VALIDATION_ERROR`, `UNAUTHENTICATED`, `PERMISSION_DENIED`, `
 | Empty | `EmptyState` pada katalog, kamar tersedia, riwayat (dengan CTA `Cari kamar`), daftar perlu tindakan, daftar reservasi, antrean pembayaran |
 | Error | `ErrorState` (`role="alert"` + `Coba lagi`), validasi `onBlur` + error per-field inside drawer & form |
 | Status & ikon | `StatusBadge` selalu memadukan warna lembut, ikon lucide 14px stroke 1.5, dan teks Bahasa Indonesia |
-| Keyboard & sentuh | `:focus-visible` global 2px emas (Muted Gold), `ConfirmDialog` memfokus konfirmasi & Escape, palet ⌘K memfokus input, ArrowUp/ArrowDown/Enter/Escape dan Tab terjebak di dialog, toast punya tombol tutup ber-`aria-label`, kontrol minimal `min-h-11` (44px) |
+| Keyboard & sentuh | `:focus-visible` global 3px emas tua, `ConfirmDialog` memfokus konfirmasi & Escape, palet ⌘K memfokus input, ArrowUp/ArrowDown/Enter/Escape dan Tab terjebak di dialog, toast punya tombol tutup ber-`aria-label`, target sentuh minimal 48px, ukuran font akar 18px dan teks kecil ≥15,75px (T-16) |
 | Umpan balik aksi | Toast `role="status"`/`role="alert"` + `aria-live` hanya dipicu aksi (CRUD, verifikasi, ekspor); tidak ada dropdown notifikasi (T-13) |
 | Grafik & ekspor | SVG ber-`role="img"` dengan `<title>`/`<desc>` berisi data harian, tabel-data alternatif di dalam `<details>`, CSV diunduh lewat `Blob` ber-UTF-8 BOM |
 | Format | `formatIDR` memakai `Intl.NumberFormat("id-ID")`, tanggal memakai `Intl.DateTimeFormat("id-ID")` zona `Asia/Jakarta` |
 
-## 8. Redesign Aurelia Grand + shadcn/ui (T-14/T-15)
+## 8. Redesign Aurelia Grand + shadcn/ui dan keterbacaan (T-14/T-15/T-16)
 
 Gate dijalankan ulang setelah redesign, dengan backend dan server Next.js development dihentikan lebih dulu:
 
@@ -166,15 +166,16 @@ Gate dijalankan ulang setelah redesign, dengan backend dan server Next.js develo
 npm run lint            → 0 error, 0 warning
 npx tsc --noEmit        → 0 error
 npm run build           → compiled successfully, 15 rute + Proxy
-npm run test:e2e        → 6 passed (24.5s)
+npm run test:e2e        → 6 passed (30.0s)
 pytest -q               → 64 passed, 1 deprecation warning (httpx/starlette)
 ```
 
 Pemeriksaan tambahan (spesifikasi sementara, dihapus setelah dijalankan):
 
-- **Responsivitas:** `/`, `/login`, dan `/rooms` pada lebar 1440, 1024, 768, dan 390px — `h1` terlihat dan `scrollWidth - innerWidth <= 2px` pada semua kombinasi.
-- **Token terhitung:** `body` = Warm Ivory `rgb(247, 244, 237)`, teks = Charcoal `rgb(34, 35, 33)`, font isi memuat `Inter`, font judul memuat `Playfair Display`, CTA = Muted Gold `rgb(180, 154, 101)`, tinggi CTA dan input `>= 44px`, serta outline fokus bukan `0px`.
+- **Responsivitas:** `/`, `/login`, `/register`, `/room-types/1`, dan `/rooms` pada 1440/1024/768/390px; tujuh halaman Admin setelah login pada 1440/768/390px — `h1` terlihat dan `scrollWidth - innerWidth <= 2px` pada semua kombinasi. Navigasi Admin diberi `min-w-0` agar gulir horizontal tidak melebarkan halaman.
+- **Token terhitung:** `html` = 18px, `body` = Warm Ivory `rgb(247, 244, 237)` dengan teks 18px Charcoal `rgb(34, 35, 33)`, font isi `Inter`, font judul `Playfair Display`, CTA = Muted Gold `rgb(180, 154, 101)` setinggi ≥48px, input ≥48px dengan font 18px, label kecil ≥15,75px, dan outline fokus 3px.
 - **Konsol:** peringatan Next.js tentang LCP `loading="eager"` dan atribut `data-scroll-behavior="smooth"` sudah ditangani; tidak ada galat browser pada enam skenario e2e.
+- **Bahasa:** seluruh teks UI, label, placeholder, dan `aria-label` berbahasa Indonesia; `aria-label` breadcrumb Admin diubah dari `Breadcrumb` menjadi `Rute halaman`. Identifier kode tetap Bahasa Inggris.
 - **Fotografi:** seluruh gambar berasal dari `frontend/public/images/`; tidak ada permintaan ke host gambar eksternal saat runtime.
 
 Teks dan selector yang dipakai e2e tetap persis (`Pendaftaran Akun Tamu Baru`, `Kamar tersedia`, `Konfirmasi reservasi`, `Cari kamar tersedia`, `Lihat detail tipe kamar`, `Masuk`, `Buat Akun`, `Keluar`, `Buat Reservasi`, `Kirim pembayaran`, `Setujui`, `Tolak`, `Simpan perubahan`, `Check-in`, `Check-out`, `Kirim ulasan`, `Batalkan reservasi`, `Ekspor CSV`, dan lain-lain), demikian pula `input[name="password"]`, `select#status`, `input[type="file"]`, dan struktur `tbody tr` / `article` / `ol li`.

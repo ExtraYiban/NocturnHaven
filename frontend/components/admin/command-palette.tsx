@@ -103,10 +103,10 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           <h2 id="command-palette-title" className="font-serif text-lg text-charcoal">
             Palet perintah
           </h2>
-          <p className="mt-1 text-xs text-ink-muted">Cari halaman, lalu tekan Enter untuk membuka.</p>
+          <p className="mt-1 text-sm text-ink-muted">Cari halaman, lalu tekan Enter untuk membuka.</p>
         </div>
         <div className="px-5 py-4">
-          <div className="flex min-h-11 items-center gap-3 rounded-[2px] border border-line px-3">
+          <div className="flex min-h-12 items-center gap-3 rounded-[2px] border border-line px-3">
             <Search size={18} strokeWidth={1.5} className="text-ink-muted" aria-hidden />
             <input
               ref={inputRef}
@@ -122,7 +122,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               aria-activedescendant={results[active] ? `command-item-${active}` : undefined}
               className="w-full border-0 bg-transparent text-sm text-charcoal outline-none placeholder:text-ink-muted"
             />
-            <kbd className="rounded border border-line px-2 py-0.5 text-[10px] text-ink-muted">Esc</kbd>
+            <kbd className="rounded border border-line px-2 py-0.5 text-sm text-ink-muted">Esc</kbd>
           </div>
 
           <div id="command-palette-results" role="listbox" aria-label="Daftar halaman" className="mt-4 max-h-[46vh] overflow-y-auto">
@@ -134,7 +134,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               results.map((item, index) => (
                 <div key={item.href}>
                   {index === 0 || results[index - 1]?.group !== item.group ? (
-                    <p className="mt-3 px-2 text-xs font-medium text-ink-muted first:mt-0">
+                    <p className="mt-3 px-2 text-sm font-medium text-ink-muted first:mt-0">
                       {item.group}
                     </p>
                   ) : null}
@@ -145,12 +145,12 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                     aria-selected={index === active}
                     onMouseEnter={() => setActive(index)}
                     onClick={() => go(item.href)}
-                    className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-[2px] px-3 text-left text-sm transition-colors ${
+                    className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-[2px] px-3 text-left text-sm transition-colors ${
                       index === active ? "bg-ivory text-charcoal" : "text-charcoal-soft hover:bg-ivory"
                     }`}
                   >
                     <span>{item.label}</span>
-                    <ArrowRight size={16} strokeWidth={1.5} className="shrink-0 text-ink-muted" aria-hidden />
+                    <ArrowRight size={18} strokeWidth={1.5} className="shrink-0 text-ink-muted" aria-hidden />
                   </button>
                 </div>
               ))

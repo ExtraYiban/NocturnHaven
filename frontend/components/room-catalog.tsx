@@ -38,7 +38,7 @@ export function RoomCatalog({ roomTypes }: { roomTypes: RoomType[] }) {
   }, [roomTypes, sort, capacity]);
 
   const controlClass = (active: boolean) =>
-    `min-h-11 border-b px-1 text-sm transition-colors ${
+    `min-h-12 border-b px-1 text-sm transition-colors ${
       active
         ? "border-gold font-medium text-charcoal"
         : "border-transparent text-ink-muted hover:border-line hover:text-charcoal"
@@ -56,7 +56,7 @@ export function RoomCatalog({ roomTypes }: { roomTypes: RoomType[] }) {
     <>
       <div className="mt-10 flex flex-wrap gap-x-12 gap-y-6 border-y border-line py-5">
         <div>
-          <p className="text-[0.65rem] uppercase tracking-[0.2em] text-ink-muted">Urutkan</p>
+          <p className="text-sm uppercase tracking-[0.1em] text-ink-muted">Urutkan</p>
           <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2" role="group" aria-label="Urutkan tipe kamar">
             {SORTS.map((option) => (
               <button
@@ -72,7 +72,7 @@ export function RoomCatalog({ roomTypes }: { roomTypes: RoomType[] }) {
           </div>
         </div>
         <div>
-          <p className="text-[0.65rem] uppercase tracking-[0.2em] text-ink-muted">Kapasitas</p>
+          <p className="text-sm uppercase tracking-[0.1em] text-ink-muted">Kapasitas</p>
           <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2" role="group" aria-label="Filter kapasitas">
             {CAPACITIES.map((option) => (
               <button

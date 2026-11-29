@@ -35,7 +35,7 @@ export function AuthCard({ eyebrow, title, description, children, footer }: Auth
         />
         <div className="absolute inset-0 bg-charcoal/35" aria-hidden />
         <div className="absolute bottom-0 left-0 right-0 p-10">
-          <p className="text-xs uppercase tracking-[0.32em] text-beige">Nocturn Haven</p>
+          <p className="text-sm uppercase tracking-[0.16em] text-beige">Nocturn Haven</p>
           <p className="mt-4 max-w-sm font-serif text-3xl leading-tight text-white">
             Ketenangan yang terasa sejak pertama kali masuk.
           </p>
@@ -48,8 +48,8 @@ export function AuthCard({ eyebrow, title, description, children, footer }: Auth
           <div className="flex items-center gap-3 text-charcoal">
             <HotelMark />
             <div>
-              <p className="font-serif text-lg leading-none tracking-[0.08em]">{site.name}</p>
-              <p className="mt-1 text-xs text-ink-muted">{eyebrow}</p>
+              <p className="font-serif text-lg leading-none tracking-[0.04em]">{site.name}</p>
+              <p className="mt-1 text-sm text-ink-muted">{eyebrow}</p>
             </div>
           </div>
 

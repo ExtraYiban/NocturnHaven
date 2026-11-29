@@ -41,7 +41,7 @@ export function Drawer({ open, title, description, onClose, children }: DrawerPr
             type="button"
             onClick={onClose}
             aria-label="Tutup panel"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-[2px] border border-line text-charcoal transition-colors hover:bg-ivory"
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-[2px] border border-line text-charcoal transition-colors hover:bg-ivory"
           >
             <X size={18} strokeWidth={1.5} aria-hidden />
           </button>

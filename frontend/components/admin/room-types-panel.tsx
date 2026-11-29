@@ -116,7 +116,7 @@ export function RoomTypesPanel() {
       {query.data && query.data.length > 0 && (
         <div className="mt-8 overflow-x-auto rounded-[2px] border border-line bg-white">
           <table className="w-full min-w-[720px] border-collapse text-sm">
-            <thead className="bg-ivory text-left text-xs text-ink-muted">
+            <thead className="bg-ivory text-left text-sm text-ink-muted">
               <tr>
                 <th scope="col" className="px-5 py-4 font-medium">Nama</th>
                 <th scope="col" className="px-5 py-4 font-medium">Deskripsi</th>
@@ -138,17 +138,17 @@ export function RoomTypesPanel() {
                         type="button"
                         onClick={() => setEditor({ mode: "edit", item })}
                         aria-label={`Ubah ${item.name}`}
-                        className="grid h-11 w-11 place-items-center rounded-[2px] border border-line text-charcoal transition-colors hover:bg-ivory"
+                        className="grid h-12 w-12 place-items-center rounded-[2px] border border-line text-charcoal transition-colors hover:bg-ivory"
                       >
-                        <Pencil size={16} strokeWidth={1.5} aria-hidden />
+                        <Pencil size={18} strokeWidth={1.5} aria-hidden />
                       </button>
                       <button
                         type="button"
                         onClick={() => setDeleting(item)}
                         aria-label={`Hapus ${item.name}`}
-                        className="grid h-11 w-11 place-items-center rounded-[2px] border border-danger/30 text-danger transition-colors hover:bg-danger/10"
+                        className="grid h-12 w-12 place-items-center rounded-[2px] border border-danger/30 text-danger transition-colors hover:bg-danger/10"
                       >
-                        <Trash2 size={16} strokeWidth={1.5} aria-hidden />
+                        <Trash2 size={18} strokeWidth={1.5} aria-hidden />
                       </button>
                     </div>
                   </td>

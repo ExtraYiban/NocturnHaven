@@ -74,7 +74,7 @@ function SheetContent({
       >
         {children}
         {showCloseButton && (
-          <SheetPrimitive.Close className="absolute top-3 right-3 grid h-11 w-11 place-items-center text-ink-muted transition-colors hover:bg-beige hover:text-charcoal disabled:pointer-events-none">
+          <SheetPrimitive.Close className="absolute top-3 right-3 grid h-12 w-12 place-items-center text-ink-muted transition-colors hover:bg-beige hover:text-charcoal disabled:pointer-events-none">
             <XIcon size={18} strokeWidth={1.5} aria-hidden />
             <span className="sr-only">Tutup</span>
           </SheetPrimitive.Close>

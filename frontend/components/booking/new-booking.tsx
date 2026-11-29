@@ -77,7 +77,7 @@ export function NewBooking({ roomId, checkIn, checkOut, guests }: NewBookingProp
       className="grid gap-8 lg:grid-cols-12"
     >
       <div className="lg:col-span-7">
-        <p className="text-xs uppercase tracking-[0.32em] text-gold-deep">Langkah terakhir</p>
+        <p className="text-sm uppercase tracking-[0.16em] text-gold-deep">Langkah terakhir</p>
         <h1 className="signature-rule mt-3 font-serif text-3xl font-normal text-charcoal sm:text-4xl">Konfirmasi reservasi</h1>
         <p className="editorial-lead mt-5">
           Periksa detail kamar dan tentukan jumlah tamu sebelum membuat reservasi.
@@ -87,19 +87,19 @@ export function NewBooking({ roomId, checkIn, checkOut, guests }: NewBookingProp
           <h2 className="font-serif text-xl font-normal text-charcoal">Detail kamar</h2>
           <dl className="mt-5 grid gap-5 sm:grid-cols-2">
             <div>
-              <dt className="text-[0.65rem] uppercase tracking-[0.16em] text-ink-muted">Kamar</dt>
+              <dt className="text-sm uppercase tracking-[0.1em] text-ink-muted">Kamar</dt>
               <dd className="mt-1 text-base font-medium text-charcoal">Kamar {room.room_number}</dd>
             </div>
             <div>
-              <dt className="text-[0.65rem] uppercase tracking-[0.16em] text-ink-muted">Tipe</dt>
+              <dt className="text-sm uppercase tracking-[0.1em] text-ink-muted">Tipe</dt>
               <dd className="mt-1 text-base text-charcoal">{room.room_type_name}</dd>
             </div>
             <div>
-              <dt className="text-[0.65rem] uppercase tracking-[0.16em] text-ink-muted">Check-in</dt>
+              <dt className="text-sm uppercase tracking-[0.1em] text-ink-muted">Check-in</dt>
               <dd className="mt-1 tabular-nums text-charcoal">{formatDate(checkIn)}</dd>
             </div>
             <div>
-              <dt className="text-[0.65rem] uppercase tracking-[0.16em] text-ink-muted">Check-out</dt>
+              <dt className="text-sm uppercase tracking-[0.1em] text-ink-muted">Check-out</dt>
               <dd className="mt-1 tabular-nums text-charcoal">{formatDate(checkOut)}</dd>
             </div>
           </dl>
@@ -107,7 +107,7 @@ export function NewBooking({ roomId, checkIn, checkOut, guests }: NewBookingProp
           <div className="mt-6 flex items-center justify-between border-t border-line pt-5">
             <div>
               <p className="text-sm font-medium text-charcoal">Jumlah tamu</p>
-              <p className="mt-1 text-xs text-ink-muted">Maksimal {room.capacity} tamu</p>
+              <p className="mt-1 text-sm text-ink-muted">Maksimal {room.capacity} tamu</p>
             </div>
             <div className="flex items-center gap-3">
               <button
@@ -119,11 +119,11 @@ export function NewBooking({ roomId, checkIn, checkOut, guests }: NewBookingProp
                 }}
                 disabled={guestCount <= 1}
                 aria-label="Kurangi jumlah tamu"
-                className="grid h-11 w-11 place-items-center border border-line text-charcoal transition-colors hover:bg-beige disabled:opacity-40"
+                className="grid h-12 w-12 place-items-center border border-line text-charcoal transition-colors hover:bg-beige disabled:opacity-40"
               >
                 <Minus size={18} strokeWidth={1.5} aria-hidden />
               </button>
-              <output className="w-8 text-center text-base tabular-nums text-charcoal">{guestCount}</output>
+              <output className="w-12 text-center text-base tabular-nums text-charcoal">{guestCount}</output>
               <button
                 type="button"
                 onClick={() => {
@@ -133,14 +133,14 @@ export function NewBooking({ roomId, checkIn, checkOut, guests }: NewBookingProp
                 }}
                 disabled={guestCount >= room.capacity}
                 aria-label="Tambah jumlah tamu"
-                className="grid h-11 w-11 place-items-center border border-line text-charcoal transition-colors hover:bg-beige disabled:opacity-40"
+                className="grid h-12 w-12 place-items-center border border-line text-charcoal transition-colors hover:bg-beige disabled:opacity-40"
               >
                 <Plus size={18} strokeWidth={1.5} aria-hidden />
               </button>
             </div>
           </div>
           {errors.guest_count && (
-            <p role="alert" className="mt-2 text-xs text-danger">{errors.guest_count.message}</p>
+            <p role="alert" className="mt-2 text-sm text-danger">{errors.guest_count.message}</p>
           )}
         </section>
       </div>
@@ -190,7 +190,7 @@ export function NewBooking({ roomId, checkIn, checkOut, guests }: NewBookingProp
           <p aria-live="polite" className="sr-live">
             {mutation.isPending ? "Sedang membuat reservasi" : ""}
           </p>
-          <p className="mt-4 text-xs leading-5 text-ink-muted">
+          <p className="mt-4 text-sm leading-5 text-ink-muted">
             Pembayaran belum dilakukan. Instruksi pembayaran muncul setelah reservasi dibuat.
           </p>
         </section>

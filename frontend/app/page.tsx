@@ -33,7 +33,7 @@ export default async function HomePage() {
         />
         <div className="absolute inset-0 bg-charcoal/55" aria-hidden />
         <div className="relative mx-auto w-full max-w-[1440px] px-6 pb-16 pt-32 lg:px-10 lg:pb-24">
-          <p className="text-xs uppercase tracking-[0.4em] text-beige">
+          <p className="text-sm uppercase tracking-[0.4em] text-beige">
             {site.name} · Hotel butik
           </p>
           <h1 className="mt-6 max-w-4xl font-serif text-5xl leading-[1.05] text-white sm:text-6xl lg:text-7xl">

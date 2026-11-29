@@ -80,7 +80,7 @@ export function SearchForm() {
               type="button"
               className="flex min-h-14 flex-col items-start justify-center border border-line bg-white px-4 text-left transition-colors hover:border-gold"
             >
-              <span className="text-[0.65rem] uppercase tracking-[0.2em] text-ink-muted">Check-in</span>
+              <span className="text-sm uppercase tracking-[0.1em] text-ink-muted">Check-in</span>
               <span className="mt-1 text-sm tabular-nums text-charcoal">{dateLabel(range.from)}</span>
             </button>
           </PopoverTrigger>
@@ -102,13 +102,13 @@ export function SearchForm() {
           </PopoverContent>
         </Popover>
         <div className="flex min-h-14 flex-col justify-center border border-line bg-beige/40 px-4">
-          <span className="text-[0.65rem] uppercase tracking-[0.2em] text-ink-muted">Check-out</span>
+          <span className="text-sm uppercase tracking-[0.1em] text-ink-muted">Check-out</span>
           <span className="mt-1 text-sm tabular-nums text-charcoal">{dateLabel(range.to)}</span>
         </div>
       </div>
 
       {errors.check_out?.message && (
-        <p role="alert" className="mt-3 text-xs text-danger">
+        <p role="alert" className="mt-3 text-sm text-danger">
           {errors.check_out.message}
         </p>
       )}
@@ -125,7 +125,7 @@ export function SearchForm() {
           />
         </Field>
         <Button type="submit" size="lg" disabled={!hydrated} className="w-full sm:w-auto">
-          Lihat kamar tersedia <ArrowRight size={16} strokeWidth={1.5} aria-hidden />
+          Lihat kamar tersedia <ArrowRight size={18} strokeWidth={1.5} aria-hidden />
         </Button>
       </div>
     </form>

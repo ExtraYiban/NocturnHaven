@@ -34,7 +34,7 @@ export function SiteHeaderNav({ user }: { user: User | null }) {
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   const linkClass = (href: string) =>
-    `inline-flex min-h-11 items-center border-b text-[0.8125rem] tracking-[0.08em] transition-colors ${
+    `inline-flex min-h-12 items-center border-b text-base tracking-[0.04em] transition-colors ${
       isActive(href)
         ? "border-gold text-charcoal"
         : "border-transparent text-ink-muted hover:border-gold hover:text-charcoal"
@@ -87,17 +87,17 @@ export function SiteHeaderNav({ user }: { user: User | null }) {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMenuOpen(false)}
-                  className="min-h-11 border-b border-line py-3 text-sm text-charcoal"
+                  className="min-h-12 border-b border-line py-3 text-base text-charcoal"
                 >
                   {item.label}
                 </Link>
               ))}
               {!user && (
                 <>
-                  <Link href="/login" onClick={() => setMenuOpen(false)} className="min-h-11 border-b border-line py-3 text-sm text-charcoal">
+                  <Link href="/login" onClick={() => setMenuOpen(false)} className="min-h-12 border-b border-line py-3 text-base text-charcoal">
                     Masuk
                   </Link>
-                  <Link href="/register" onClick={() => setMenuOpen(false)} className="min-h-11 border-b border-line py-3 text-sm text-charcoal">
+                  <Link href="/register" onClick={() => setMenuOpen(false)} className="min-h-12 border-b border-line py-3 text-base text-charcoal">
                     Daftar
                   </Link>
                 </>

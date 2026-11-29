@@ -159,7 +159,7 @@ export function PaymentsPanel() {
                         {booking ? `${booking.guest_name} · Kamar ${booking.room_number}` : "Detail reservasi tidak tersedia"}
                       </p>
                       {booking && (
-                        <p className="mt-1 text-xs tabular-nums text-ink-muted">
+                        <p className="mt-1 text-sm tabular-nums text-ink-muted">
                           {formatDateShort(booking.check_in_date)} — {formatDateShort(booking.check_out_date)}
                         </p>
                       )}
@@ -167,7 +167,7 @@ export function PaymentsPanel() {
                     <div className="text-right">
                       <StatusBadge status={payment.status} />
                       <p className="mt-2 font-serif text-xl tabular-nums text-charcoal">{formatIDR(payment.amount)}</p>
-                      <p className="text-xs text-ink-muted">{payment.method_label}</p>
+                      <p className="text-sm text-ink-muted">{payment.method_label}</p>
                     </div>
                   </div>
 
@@ -183,7 +183,7 @@ export function PaymentsPanel() {
                         <button
                           type="button"
                           onClick={() => setPreviewing(payment)}
-                          className="inline-flex min-h-11 items-center rounded-[2px] border border-line px-4 text-sm text-charcoal transition-colors hover:bg-ivory"
+                          className="inline-flex min-h-12 items-center rounded-[2px] border border-line px-4 text-sm text-charcoal transition-colors hover:bg-ivory"
                         >
                           Pratinjau bukti
                         </button>
@@ -191,7 +191,7 @@ export function PaymentsPanel() {
                           href={api.proofUrl(payment.id)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-11 items-center text-charcoal underline underline-offset-4"
+                          className="inline-flex min-h-12 items-center text-charcoal underline underline-offset-4"
                         >
                           Buka di tab baru
                         </a>
@@ -200,7 +200,7 @@ export function PaymentsPanel() {
                       <span className="text-ink-muted">Tidak ada bukti untuk metode tunai</span>
                     )}
                     {booking && (
-                      <Link href={`/bookings/${booking.id}`} className="inline-flex min-h-11 items-center text-charcoal underline underline-offset-4">
+                      <Link href={`/bookings/${booking.id}`} className="inline-flex min-h-12 items-center text-charcoal underline underline-offset-4">
                         Detail reservasi
                       </Link>
                     )}
@@ -210,7 +210,7 @@ export function PaymentsPanel() {
                           type="button"
                           disabled={verify.isPending}
                           onClick={() => verify.mutate({ id: payment.id, decision: "APPROVE" })}
-                          className="inline-flex min-h-11 items-center rounded-[2px] bg-gold px-5 text-sm font-medium text-charcoal transition-colors hover:bg-gold-deep disabled:opacity-60"
+                          className="inline-flex min-h-12 items-center rounded-[2px] bg-gold px-5 text-sm font-medium text-charcoal transition-colors hover:bg-gold-deep disabled:opacity-60"
                         >
                           Setujui
                         </button>
@@ -218,7 +218,7 @@ export function PaymentsPanel() {
                           type="button"
                           disabled={verify.isPending}
                           onClick={() => openReject(payment)}
-                          className="inline-flex min-h-11 items-center rounded-[2px] border border-danger/30 px-5 text-sm font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-60"
+                          className="inline-flex min-h-12 items-center rounded-[2px] border border-danger/30 px-5 text-sm font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-60"
                         >
                           Tolak
                         </button>
@@ -228,7 +228,7 @@ export function PaymentsPanel() {
 
                   {payment.instructions && (
                     <details className="mt-4 border-t border-line pt-4 text-sm">
-                      <summary className="min-h-11 cursor-pointer text-charcoal">Instruksi pembayaran</summary>
+                      <summary className="min-h-12 cursor-pointer text-charcoal">Instruksi pembayaran</summary>
                       <p className="mt-2 whitespace-pre-line leading-6 text-ink-secondary">{payment.instructions}</p>
                     </details>
                   )}
@@ -242,7 +242,7 @@ export function PaymentsPanel() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((value) => Math.max(1, value - 1))}
-              className="min-h-11 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-white disabled:opacity-40"
+              className="min-h-12 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-white disabled:opacity-40"
             >
               Sebelumnya
             </button>
@@ -251,7 +251,7 @@ export function PaymentsPanel() {
               type="button"
               disabled={page >= data.total_pages}
               onClick={() => setPage((value) => Math.min(data.total_pages, value + 1))}
-              className="min-h-11 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-white disabled:opacity-40"
+              className="min-h-12 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-white disabled:opacity-40"
             >
               Berikutnya
             </button>
@@ -277,13 +277,13 @@ export function PaymentsPanel() {
                 <img
                   src={api.proofUrl(previewing.id)}
                   alt={`Bukti pembayaran #${previewing.id}`}
-                  className="max-h-96 w-full object-contain"
+                  className="max-h-126 w-full object-contain"
                 />
               ) : (
                 <iframe
                   src={api.proofUrl(previewing.id)}
                   title={`Bukti pembayaran #${previewing.id}`}
-                  className="h-96 w-full"
+                  className="h-126 w-full"
                 />
               )}
             </div>
@@ -291,7 +291,7 @@ export function PaymentsPanel() {
               href={api.proofUrl(previewing.id)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center text-charcoal underline underline-offset-4"
+              className="inline-flex min-h-12 items-center text-charcoal underline underline-offset-4"
             >
               Buka bukti aktif di tab baru
             </a>
@@ -312,7 +312,7 @@ export function PaymentsPanel() {
                   {detailQuery.data.proofs.map((proof, index) => (
                     <li key={proof.id} className="rounded-[2px] border border-line bg-ivory px-3 py-2">
                       <p className="font-medium text-charcoal">{proof.original_name}</p>
-                      <p className="mt-1 text-xs text-ink-muted">
+                      <p className="mt-1 text-sm text-ink-muted">
                         Diunggah {formatDateTime(proof.uploaded_at)}
                         {index === detailQuery.data.proofs.length - 1 ? " · Bukti aktif" : ""}
                       </p>
@@ -333,7 +333,7 @@ export function PaymentsPanel() {
                   type="button"
                   disabled={verify.isPending}
                   onClick={() => verify.mutate({ id: previewing.id, decision: "APPROVE" })}
-                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-[2px] bg-gold px-5 text-sm font-medium text-charcoal transition-colors hover:bg-gold-deep disabled:opacity-60"
+                  className="inline-flex min-h-12 flex-1 items-center justify-center rounded-[2px] bg-gold px-5 text-sm font-medium text-charcoal transition-colors hover:bg-gold-deep disabled:opacity-60"
                 >
                   Setujui
                 </button>
@@ -341,7 +341,7 @@ export function PaymentsPanel() {
                   type="button"
                   disabled={verify.isPending}
                   onClick={() => openReject(previewing)}
-                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-[2px] border border-danger/30 px-5 text-sm font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-60"
+                  className="inline-flex min-h-12 flex-1 items-center justify-center rounded-[2px] border border-danger/30 px-5 text-sm font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-60"
                 >
                   Tolak
                 </button>
@@ -392,14 +392,14 @@ export function PaymentsPanel() {
               <button
                 type="submit"
                 disabled={verify.isPending}
-                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-[2px] bg-danger px-5 font-medium text-white transition-colors hover:bg-danger/85 disabled:opacity-60"
+                className="inline-flex min-h-12 flex-1 items-center justify-center rounded-[2px] bg-danger px-5 font-medium text-white transition-colors hover:bg-danger/85 disabled:opacity-60"
               >
                 {verify.isPending ? "Memproses..." : "Ya, tolak pembayaran"}
               </button>
               <button
                 type="button"
                 onClick={() => setRejecting(null)}
-                className="inline-flex min-h-11 items-center justify-center rounded-[2px] border border-line px-5 text-charcoal transition-colors hover:bg-ivory"
+                className="inline-flex min-h-12 items-center justify-center rounded-[2px] border border-line px-5 text-charcoal transition-colors hover:bg-ivory"
               >
                 Kembali
               </button>

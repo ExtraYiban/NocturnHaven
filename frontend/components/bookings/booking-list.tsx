@@ -81,7 +81,7 @@ export function BookingList() {
         <>
           <div className="mt-6 overflow-x-auto rounded-[2px] border border-line bg-white">
             <table className="w-full border-collapse text-sm">
-              <thead className="bg-ivory text-left text-xs text-ink-muted">
+              <thead className="bg-ivory text-left text-sm text-ink-muted">
                 <tr>
                   <th scope="col" className="px-5 py-4 font-medium">Kamar</th>
                   <th scope="col" className="px-5 py-4 font-medium">Tanggal</th>
@@ -95,7 +95,7 @@ export function BookingList() {
                   <tr key={booking.id} className="border-t border-line">
                     <td className="px-5 py-4">
                       <p className="font-medium text-charcoal">Kamar {booking.room.room_number}</p>
-                      <p className="mt-1 text-xs text-ink-muted">{booking.room.room_type_name}</p>
+                      <p className="mt-1 text-sm text-ink-muted">{booking.room.room_type_name}</p>
                     </td>
                     <td className="px-5 py-4 tabular-nums text-ink-secondary">
                       {formatDateShort(booking.check_in_date)} — {formatDateShort(booking.check_out_date)}
@@ -105,7 +105,7 @@ export function BookingList() {
                     <td className="px-5 py-4 text-right">
                       <Link
                         href={`/bookings/${booking.id}`}
-                        className="inline-flex min-h-11 items-center text-charcoal underline underline-offset-4"
+                        className="inline-flex min-h-12 items-center text-charcoal underline underline-offset-4"
                       >
                         Detail
                       </Link>
@@ -121,7 +121,7 @@ export function BookingList() {
               type="button"
               onClick={() => setPage((value) => Math.max(1, value - 1))}
               disabled={page <= 1}
-              className="min-h-11 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-ivory disabled:opacity-40"
+              className="min-h-12 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-ivory disabled:opacity-40"
             >
               Sebelumnya
             </button>
@@ -130,7 +130,7 @@ export function BookingList() {
               type="button"
               onClick={() => setPage((value) => Math.min(data.total_pages, value + 1))}
               disabled={page >= data.total_pages}
-              className="min-h-11 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-ivory disabled:opacity-40"
+              className="min-h-12 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-ivory disabled:opacity-40"
             >
               Berikutnya
             </button>

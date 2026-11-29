@@ -64,25 +64,25 @@ export function AvailabilityResults({ checkIn, checkOut, guests, role }: Availab
     <div className="mx-auto w-full max-w-[1440px] px-6 py-12 lg:px-10">
       <div className="flex flex-wrap items-end justify-between gap-8 border-b border-line pb-8">
         <div>
-          <p className="text-xs uppercase tracking-[0.32em] text-gold-deep">Hasil pencarian</p>
+          <p className="text-sm uppercase tracking-[0.16em] text-gold-deep">Hasil pencarian</p>
           <h1 className="signature-rule mt-3 font-serif text-3xl font-normal text-charcoal sm:text-4xl">
             Kamar tersedia
           </h1>
         </div>
         <div className="flex flex-wrap gap-x-8 gap-y-4 text-sm">
           <div>
-            <p className="text-[0.65rem] uppercase tracking-[0.2em] text-ink-muted">Check-in</p>
+            <p className="text-sm uppercase tracking-[0.1em] text-ink-muted">Check-in</p>
             <p className="mt-1 tabular-nums text-charcoal">{formatDate(checkIn)}</p>
           </div>
           <div>
-            <p className="text-[0.65rem] uppercase tracking-[0.2em] text-ink-muted">Check-out</p>
+            <p className="text-sm uppercase tracking-[0.1em] text-ink-muted">Check-out</p>
             <p className="mt-1 tabular-nums text-charcoal">{formatDate(checkOut)}</p>
           </div>
           <div>
-            <p className="text-[0.65rem] uppercase tracking-[0.2em] text-ink-muted">Tamu</p>
+            <p className="text-sm uppercase tracking-[0.1em] text-ink-muted">Tamu</p>
             <p className="mt-1 tabular-nums text-charcoal">{guests} orang</p>
           </div>
-          <Link href="/" className="inline-flex min-h-11 items-center border-b border-gold text-charcoal">
+          <Link href="/" className="inline-flex min-h-12 items-center border-b border-gold text-charcoal">
             Ubah pencarian
           </Link>
         </div>
@@ -126,16 +126,16 @@ export function AvailabilityResults({ checkIn, checkOut, guests, role }: Availab
             <div className="p-6 md:col-span-8 sm:p-8">
               <div className="flex flex-wrap items-start justify-between gap-6">
                 <div>
-                  <p className="text-[0.65rem] uppercase tracking-[0.24em] text-gold-deep">Tipe kamar</p>
+                  <p className="text-sm uppercase tracking-[0.12em] text-gold-deep">Tipe kamar</p>
                   <h2 className="mt-2 font-serif text-2xl font-normal text-charcoal">{group.name}</h2>
                   <p className="mt-3 max-w-xl text-sm leading-6 text-ink-muted">
                     {group.description ?? "Kamar dengan fasilitas standar hotel."}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-ink-muted">Kapasitas · {group.capacity} tamu</p>
+                  <p className="text-sm text-ink-muted">Kapasitas · {group.capacity} tamu</p>
                   <p className="mt-2 font-serif text-xl tabular-nums text-charcoal">{formatIDR(group.price)}</p>
-                  <p className="text-xs text-ink-muted">per malam</p>
+                  <p className="text-sm text-ink-muted">per malam</p>
                 </div>
               </div>
 
@@ -147,7 +147,7 @@ export function AvailabilityResults({ checkIn, checkOut, guests, role }: Availab
                     onClick={() => setSelectedRoom(room)}
                     aria-pressed={selectedRoom?.id === room.id}
                     className={clsx(
-                      "min-h-11 border px-4 text-sm tabular-nums transition-colors",
+                      "min-h-12 border px-4 text-sm tabular-nums transition-colors",
                       selectedRoom?.id === room.id
                         ? "border-charcoal bg-charcoal text-white"
                         : "border-line bg-white text-charcoal hover:border-gold",
@@ -165,7 +165,7 @@ export function AvailabilityResults({ checkIn, checkOut, guests, role }: Availab
       {selectedRoom && role !== "ADMIN" && (
         <div className="sticky bottom-4 mt-8 flex flex-wrap items-center justify-between gap-4 border border-line bg-white p-5">
           <div>
-            <p className="text-[0.65rem] uppercase tracking-[0.2em] text-ink-muted">Kamar dipilih</p>
+            <p className="text-sm uppercase tracking-[0.1em] text-ink-muted">Kamar dipilih</p>
             <p className="mt-1 font-serif text-xl text-charcoal">Kamar {selectedRoom.room_number}</p>
             <p className="mt-1 text-sm tabular-nums text-ink-muted">
               {formatIDR(selectedRoom.price_per_night)} per malam
@@ -173,7 +173,7 @@ export function AvailabilityResults({ checkIn, checkOut, guests, role }: Availab
           </div>
           <Button asChild size="lg">
             <Link href={ctaHref}>
-              Pesan Kamar {selectedRoom.room_number} <ArrowRight size={16} strokeWidth={1.5} aria-hidden />
+              Pesan Kamar {selectedRoom.room_number} <ArrowRight size={18} strokeWidth={1.5} aria-hidden />
             </Link>
           </Button>
         </div>

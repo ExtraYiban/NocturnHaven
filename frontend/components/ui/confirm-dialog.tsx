@@ -51,7 +51,7 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="min-h-11 rounded-[2px] border border-line px-4 text-sm text-charcoal transition-colors hover:bg-ivory"
+            className="min-h-12 rounded-[2px] border border-line px-4 text-sm text-charcoal transition-colors hover:bg-ivory"
           >
             Kembali
           </button>
@@ -59,7 +59,7 @@ export function ConfirmDialog({
             ref={confirmRef}
             type="button"
             onClick={onConfirm}
-            className={`min-h-11 rounded-[2px] px-4 text-sm font-medium text-white transition-colors ${
+            className={`min-h-12 rounded-[2px] px-4 text-sm font-medium text-white transition-colors ${
               destructive ? "bg-danger hover:bg-danger/85" : "bg-charcoal hover:bg-charcoal-soft"
             }`}
           >

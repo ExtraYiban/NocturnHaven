@@ -35,9 +35,9 @@ export default async function RoomTypeDetailPage({
     <div className="mx-auto w-full max-w-[1180px] px-6 py-12 lg:px-10 lg:py-16">
       <Link
         href="/"
-        className="inline-flex min-h-11 items-center gap-2 text-sm text-ink-muted transition-colors hover:text-charcoal"
+        className="inline-flex min-h-12 items-center gap-2 text-sm text-ink-muted transition-colors hover:text-charcoal"
       >
-        <ArrowLeft size={16} strokeWidth={1.5} aria-hidden /> Kembali ke beranda
+        <ArrowLeft size={18} strokeWidth={1.5} aria-hidden /> Kembali ke beranda
       </Link>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-14">
@@ -54,7 +54,7 @@ export default async function RoomTypeDetailPage({
             />
           </div>
           <div className="mt-8">
-            <p className="text-xs uppercase tracking-[0.32em] text-gold-deep">Tipe kamar</p>
+            <p className="text-sm uppercase tracking-[0.16em] text-gold-deep">Tipe kamar</p>
             <h1 className="signature-rule mt-3 font-serif text-4xl font-normal text-charcoal sm:text-5xl">
               {roomType.name}
             </h1>
@@ -63,13 +63,13 @@ export default async function RoomTypeDetailPage({
             </p>
             <dl className="mt-8 grid gap-6 border-t border-line pt-6 sm:grid-cols-2">
               <div>
-                <dt className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-ink-muted">
-                  <Users size={14} strokeWidth={1.5} aria-hidden /> Kapasitas
+                <dt className="flex items-center gap-2 text-sm uppercase tracking-[0.1em] text-ink-muted">
+                  <Users size={16} strokeWidth={1.5} aria-hidden /> Kapasitas
                 </dt>
                 <dd className="mt-2 text-sm tabular-nums text-charcoal">{roomType.capacity} tamu</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-[0.16em] text-ink-muted">Harga per malam</dt>
+                <dt className="text-sm uppercase tracking-[0.1em] text-ink-muted">Harga per malam</dt>
                 <dd className="mt-2 font-serif text-xl tabular-nums text-charcoal">
                   {formatIDR(roomType.price_per_night)}
                 </dd>
@@ -98,10 +98,10 @@ export default async function RoomTypeDetailPage({
             </p>
             <Button asChild className="mt-6 w-full">
               <Link href={searchHref}>
-                Cari kamar tersedia <ArrowRight size={16} strokeWidth={1.5} aria-hidden />
+                Cari kamar tersedia <ArrowRight size={18} strokeWidth={1.5} aria-hidden />
               </Link>
             </Button>
-            <p className="mt-4 text-xs leading-5 text-ink-muted">
+            <p className="mt-4 text-sm leading-5 text-ink-muted">
               Maksimal {roomType.capacity} tamu per kamar sesuai kapasitas tipe ini.
             </p>
           </div>

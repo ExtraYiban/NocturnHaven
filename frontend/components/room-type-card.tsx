@@ -40,7 +40,7 @@ export function RoomTypeCard({ roomType }: { roomType: RoomType }) {
         />
       </div>
       <div className="flex flex-1 flex-col p-6">
-        <p className="text-[0.65rem] uppercase tracking-[0.28em] text-gold-deep">
+        <p className="text-sm uppercase tracking-[0.14em] text-gold-deep">
           {roomType.capacity} tamu · per malam
         </p>
         <h3 className="mt-3 font-serif text-2xl font-normal text-charcoal">{roomType.name}</h3>
@@ -49,16 +49,16 @@ export function RoomTypeCard({ roomType }: { roomType: RoomType }) {
         </p>
         <div className="mt-auto flex flex-wrap items-end justify-between gap-4 border-t border-line pt-5">
           <div>
-            <p className="text-xs text-ink-muted">Mulai dari</p>
+            <p className="text-sm text-ink-muted">Mulai dari</p>
             <p className="mt-1 font-serif text-xl tabular-nums text-charcoal">
               {formatIDR(roomType.price_per_night)}
             </p>
           </div>
           <Link
             href={`/room-types/${roomType.id}`}
-            className="inline-flex min-h-11 items-center gap-2 border-b border-gold pb-1 text-sm font-medium text-charcoal transition-colors hover:text-gold-deep"
+            className="inline-flex min-h-12 items-center gap-2 border-b border-gold pb-1 text-sm font-medium text-charcoal transition-colors hover:text-gold-deep"
           >
-            Lihat detail tipe kamar <ArrowRight size={16} strokeWidth={1.5} aria-hidden />
+            Lihat detail tipe kamar <ArrowRight size={18} strokeWidth={1.5} aria-hidden />
           </Link>
         </div>
       </div>

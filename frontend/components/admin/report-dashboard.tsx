@@ -139,7 +139,7 @@ export function ReportDashboard() {
             className="rounded-[2px] border-t border-gold bg-white p-5 transition-colors hover:border-gold"
           >
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs text-ink-muted">{label}</p>
+              <p className="text-sm text-ink-muted">{label}</p>
               <Icon size={18} strokeWidth={1.5} className="text-charcoal" aria-hidden />
             </div>
             <p className="mt-4 font-serif text-2xl tabular-nums text-charcoal sm:text-3xl">{value}</p>
@@ -157,8 +157,8 @@ export function ReportDashboard() {
               <h2 className="font-serif text-xl text-charcoal">Reservasi terbaru</h2>
               <p className="mt-1 text-sm text-ink-secondary">Lima reservasi yang paling baru dibuat.</p>
             </div>
-            <Link href="/admin/bookings" className="inline-flex min-h-11 items-center gap-2 text-charcoal underline underline-offset-4">
-              Semua reservasi <ArrowRight size={16} strokeWidth={1.5} aria-hidden />
+            <Link href="/admin/bookings" className="inline-flex min-h-12 items-center gap-2 text-charcoal underline underline-offset-4">
+              Semua reservasi <ArrowRight size={18} strokeWidth={1.5} aria-hidden />
             </Link>
           </div>
           <div className="mt-6">
@@ -172,7 +172,7 @@ export function ReportDashboard() {
             {recentQuery.data && recentQuery.data.items.length > 0 && (
               <div className="overflow-x-auto rounded-[2px] border border-line">
                 <table className="w-full min-w-[600px] border-collapse text-sm">
-                  <thead className="bg-ivory text-left text-xs text-ink-muted">
+                  <thead className="bg-ivory text-left text-sm text-ink-muted">
                     <tr>
                       <th scope="col" className="px-3 py-3 font-medium">Reservasi</th>
                       <th scope="col" className="px-3 py-3 font-medium">Tamu</th>
@@ -187,7 +187,7 @@ export function ReportDashboard() {
                           <Link href={`/bookings/${booking.id}`} className="font-medium text-charcoal underline underline-offset-4">
                             #{booking.id}
                           </Link>
-                          <p className="mt-1 text-xs text-ink-muted">Kamar {booking.room.room_number}</p>
+                          <p className="mt-1 text-sm text-ink-muted">Kamar {booking.room.room_number}</p>
                         </td>
                         <td className="px-3 py-3 text-charcoal-soft">{booking.guest_name || `Tamu #${booking.guest_id}`}</td>
                         <td className="px-3 py-3 tabular-nums text-ink-secondary">
@@ -211,7 +211,7 @@ export function ReportDashboard() {
               <h2 className="font-serif text-xl text-charcoal">Kondisi kamar</h2>
               <p className="mt-1 text-sm text-ink-secondary">Kamar yang perlu tindak lanjut.</p>
             </div>
-            <Link href="/admin/rooms" className="inline-flex min-h-11 items-center text-charcoal underline underline-offset-4">
+            <Link href="/admin/rooms" className="inline-flex min-h-12 items-center text-charcoal underline underline-offset-4">
               Kelola kamar
             </Link>
           </div>
@@ -235,7 +235,7 @@ export function ReportDashboard() {
                         <p className="font-medium text-charcoal">Kamar {room.room_number}</p>
                         <StatusBadge status={room.status} />
                       </div>
-                      <p className="mt-2 text-xs text-ink-muted">{room.room_type_name}</p>
+                      <p className="mt-2 text-sm text-ink-muted">{room.room_type_name}</p>
                     </Link>
                   </li>
                 ))}
@@ -260,7 +260,7 @@ export function ReportDashboard() {
               <Icon size={20} strokeWidth={1.5} className="mt-0.5 shrink-0 text-charcoal" aria-hidden />
               <span>
                 <span className="block text-sm font-medium text-charcoal">{label}</span>
-                <span className="mt-1 block text-xs text-ink-muted">{detail}</span>
+                <span className="mt-1 block text-sm text-ink-muted">{detail}</span>
               </span>
             </Link>
           ))}
@@ -276,13 +276,13 @@ export function ReportDashboard() {
             </p>
           </div>
           <div className="flex flex-wrap gap-4 text-sm">
-            <Link href="/admin/payments?status=PENDING_VERIFICATION" className="inline-flex min-h-11 items-center text-charcoal underline underline-offset-4">
+            <Link href="/admin/payments?status=PENDING_VERIFICATION" className="inline-flex min-h-12 items-center text-charcoal underline underline-offset-4">
               Pembayaran pending
             </Link>
-            <Link href="/admin/bookings?status=CONFIRMED" className="inline-flex min-h-11 items-center text-charcoal underline underline-offset-4">
+            <Link href="/admin/bookings?status=CONFIRMED" className="inline-flex min-h-12 items-center text-charcoal underline underline-offset-4">
               Siap check-in
             </Link>
-            <Link href="/admin/rooms?status=DIRTY" className="inline-flex min-h-11 items-center text-charcoal underline underline-offset-4">
+            <Link href="/admin/rooms?status=DIRTY" className="inline-flex min-h-12 items-center text-charcoal underline underline-offset-4">
               Kamar perlu dibersihkan
             </Link>
           </div>
@@ -302,7 +302,7 @@ export function ReportDashboard() {
           {actionsQuery.data && actionsQuery.data.length > 0 && (
             <div className="overflow-x-auto rounded-[2px] border border-line">
               <table className="w-full min-w-[720px] border-collapse text-sm">
-                <thead className="bg-ivory text-left text-xs text-ink-muted">
+                <thead className="bg-ivory text-left text-sm text-ink-muted">
                   <tr>
                     <th scope="col" className="px-4 py-3 font-medium">Reservasi</th>
                     <th scope="col" className="px-4 py-3 font-medium">Tamu</th>
@@ -320,7 +320,7 @@ export function ReportDashboard() {
                           <Link href={`/bookings/${booking.id}`} className="font-medium text-charcoal underline underline-offset-4">
                             #{booking.id}
                           </Link>
-                          <p className="mt-1 text-xs text-ink-muted">Kamar {booking.room.room_number}</p>
+                          <p className="mt-1 text-sm text-ink-muted">Kamar {booking.room.room_number}</p>
                         </td>
                         <td className="px-4 py-3 text-charcoal-soft">{booking.guest_name || `Tamu #${booking.guest_id}`}</td>
                         <td className="px-4 py-3 tabular-nums text-ink-secondary">
@@ -333,7 +333,7 @@ export function ReportDashboard() {
                           </div>
                         </td>
                         <td className="px-4 py-3 text-right">
-                          <Link href={target.href} className="inline-flex min-h-11 items-center text-charcoal underline underline-offset-4">
+                          <Link href={target.href} className="inline-flex min-h-12 items-center text-charcoal underline underline-offset-4">
                             {target.label}
                           </Link>
                         </td>

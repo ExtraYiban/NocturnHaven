@@ -105,7 +105,7 @@ export function AdminBookingsPanel() {
         <div className="flex items-end gap-2">
           <button
             type="submit"
-            className="inline-flex min-h-11 items-center rounded-[2px] bg-charcoal px-5 text-sm font-medium text-white transition-colors hover:bg-charcoal-soft"
+            className="inline-flex min-h-12 items-center rounded-[2px] bg-charcoal px-5 text-sm font-medium text-white transition-colors hover:bg-charcoal-soft"
           >
             Terapkan
           </button>
@@ -118,7 +118,7 @@ export function AdminBookingsPanel() {
                 setStatus("");
                 setPage(1);
               }}
-              className="inline-flex min-h-11 items-center rounded-[2px] border border-line px-4 text-sm text-charcoal transition-colors hover:bg-ivory"
+              className="inline-flex min-h-12 items-center rounded-[2px] border border-line px-4 text-sm text-charcoal transition-colors hover:bg-ivory"
             >
               Atur ulang
             </button>
@@ -142,7 +142,7 @@ export function AdminBookingsPanel() {
         <>
           <div className="mt-6 overflow-x-auto rounded-[2px] border border-line bg-white">
             <table className="w-full min-w-[960px] border-collapse text-sm">
-              <thead className="bg-ivory text-left text-xs text-ink-muted">
+              <thead className="bg-ivory text-left text-sm text-ink-muted">
                 <tr>
                   <th scope="col" className="px-5 py-4 font-medium">Reservasi</th>
                   <th scope="col" className="px-5 py-4 font-medium">Tamu</th>
@@ -159,11 +159,11 @@ export function AdminBookingsPanel() {
                       <Link href={`/bookings/${booking.id}`} className="font-medium text-charcoal underline underline-offset-4">
                         #{booking.id}
                       </Link>
-                      <p className="mt-1 text-xs text-ink-muted">Kamar {booking.room.room_number}</p>
+                      <p className="mt-1 text-sm text-ink-muted">Kamar {booking.room.room_number}</p>
                     </td>
                     <td className="px-5 py-4">
                       <p className="font-medium text-charcoal">{booking.guest_name || `Tamu #${booking.guest_id}`}</p>
-                      {booking.guest_email && <p className="mt-1 text-xs text-ink-muted">{booking.guest_email}</p>}
+                      {booking.guest_email && <p className="mt-1 text-sm text-ink-muted">{booking.guest_email}</p>}
                     </td>
                     <td className="px-5 py-4 tabular-nums text-ink-secondary">
                       {formatDateShort(booking.check_in_date)} — {formatDateShort(booking.check_out_date)}
@@ -174,7 +174,7 @@ export function AdminBookingsPanel() {
                         <div className="mt-2"><StatusBadge status={booking.payment.status} /></div>
                       )}
                       {booking.status === "CONFIRMED" && !booking.actions.check_in.allowed && booking.actions.check_in.reason && (
-                        <p className="mt-2 max-w-[240px] text-xs text-ink-muted">
+                        <p className="mt-2 max-w-[240px] text-sm text-ink-muted">
                           Check-in: {booking.actions.check_in.reason}
                         </p>
                       )}
@@ -188,7 +188,7 @@ export function AdminBookingsPanel() {
                             disabled={!booking.actions.check_in.allowed || action.isPending}
                             title={!booking.actions.check_in.allowed ? booking.actions.check_in.reason : undefined}
                             onClick={() => action.mutate({ id: booking.id, type: "check_in" })}
-                            className="inline-flex min-h-11 items-center rounded-[2px] bg-charcoal px-4 text-sm font-medium text-white transition-colors hover:bg-charcoal-soft disabled:opacity-40"
+                            className="inline-flex min-h-12 items-center rounded-[2px] bg-charcoal px-4 text-sm font-medium text-white transition-colors hover:bg-charcoal-soft disabled:opacity-40"
                           >
                             Check-in
                           </button>
@@ -198,7 +198,7 @@ export function AdminBookingsPanel() {
                             type="button"
                             disabled={!booking.actions.check_out.allowed || action.isPending}
                             onClick={() => action.mutate({ id: booking.id, type: "check_out" })}
-                            className="inline-flex min-h-11 items-center rounded-[2px] border border-line px-4 text-sm text-charcoal transition-colors hover:bg-ivory disabled:opacity-40"
+                            className="inline-flex min-h-12 items-center rounded-[2px] border border-line px-4 text-sm text-charcoal transition-colors hover:bg-ivory disabled:opacity-40"
                           >
                             Check-out
                           </button>
@@ -206,7 +206,7 @@ export function AdminBookingsPanel() {
                         <button
                           type="button"
                           onClick={() => setSelectedId(booking.id)}
-                          className="inline-flex min-h-11 items-center rounded-[2px] border border-line px-4 text-sm text-charcoal transition-colors hover:bg-ivory"
+                          className="inline-flex min-h-12 items-center rounded-[2px] border border-line px-4 text-sm text-charcoal transition-colors hover:bg-ivory"
                         >
                           Detail
                         </button>
@@ -223,7 +223,7 @@ export function AdminBookingsPanel() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((value) => Math.max(1, value - 1))}
-              className="min-h-11 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-white disabled:opacity-40"
+              className="min-h-12 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-white disabled:opacity-40"
             >
               Sebelumnya
             </button>
@@ -232,7 +232,7 @@ export function AdminBookingsPanel() {
               type="button"
               disabled={page >= data.total_pages}
               onClick={() => setPage((value) => Math.min(data.total_pages, value + 1))}
-              className="min-h-11 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-white disabled:opacity-40"
+              className="min-h-12 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-white disabled:opacity-40"
             >
               Berikutnya
             </button>
@@ -288,12 +288,12 @@ export function AdminBookingsPanel() {
                     type="button"
                     disabled={!selectedBooking.actions.check_in.allowed || action.isPending}
                     onClick={() => action.mutate({ id: selectedBooking.id, type: "check_in" })}
-                    className="inline-flex min-h-11 w-full items-center justify-center rounded-[2px] bg-charcoal px-4 text-sm font-medium text-white transition-colors hover:bg-charcoal-soft disabled:opacity-40"
+                    className="inline-flex min-h-12 w-full items-center justify-center rounded-[2px] bg-charcoal px-4 text-sm font-medium text-white transition-colors hover:bg-charcoal-soft disabled:opacity-40"
                   >
                     Check-in
                   </button>
                   {!selectedBooking.actions.check_in.allowed && selectedBooking.actions.check_in.reason && (
-                    <p className="text-xs text-ink-muted">{selectedBooking.actions.check_in.reason}</p>
+                    <p className="text-sm text-ink-muted">{selectedBooking.actions.check_in.reason}</p>
                   )}
                 </>
               )}
@@ -302,14 +302,14 @@ export function AdminBookingsPanel() {
                   type="button"
                   disabled={!selectedBooking.actions.check_out.allowed || action.isPending}
                   onClick={() => action.mutate({ id: selectedBooking.id, type: "check_out" })}
-                  className="inline-flex min-h-11 w-full items-center justify-center rounded-[2px] bg-gold px-4 text-sm font-medium text-charcoal transition-colors hover:bg-gold-deep disabled:opacity-40"
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-[2px] bg-gold px-4 text-sm font-medium text-charcoal transition-colors hover:bg-gold-deep disabled:opacity-40"
                 >
                   Check-out
                 </button>
               )}
               <Link
                 href={`/bookings/${selectedBooking.id}`}
-                className="inline-flex min-h-11 w-full items-center justify-center rounded-[2px] border border-line px-4 text-sm text-charcoal transition-colors hover:bg-ivory"
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-[2px] border border-line px-4 text-sm text-charcoal transition-colors hover:bg-ivory"
               >
                 Buka halaman detail lengkap
               </Link>

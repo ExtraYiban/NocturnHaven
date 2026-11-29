@@ -4,7 +4,7 @@ import { cn } from "cn"
 import { Slot } from "radix-ui"
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-[2px] text-[0.8125rem] font-medium tracking-[0.08em] whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-[2px] text-base font-medium tracking-[0.04em] whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {
@@ -20,13 +20,13 @@ const buttonVariants = cva(
         link: "text-gold-deep underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-11 px-6 has-[>svg]:px-4",
-        xs: "h-8 gap-1 px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-10 gap-1.5 px-4 has-[>svg]:px-3",
+        default: "h-12 px-6 has-[>svg]:px-4",
+        xs: "h-12 gap-1 px-2 text-sm has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-12 gap-1.5 px-4 has-[>svg]:px-3",
         lg: "h-12 px-8 has-[>svg]:px-6",
-        icon: "size-11",
-        "icon-xs": "size-8 [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-10",
+        icon: "size-12",
+        "icon-xs": "size-12 [&_svg:not([class*='size-'])]:size-3",
+        "icon-sm": "size-12",
         "icon-lg": "size-12",
       },
     },

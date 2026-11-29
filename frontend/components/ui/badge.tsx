@@ -57,11 +57,11 @@ export function StatusBadge({ status }: { status: string }) {
   return (
     <span
       className={clsx(
-        "inline-flex min-h-7 items-center gap-1.5 rounded-[2px] border px-2 text-xs font-medium tracking-[0.02em]",
+        "inline-flex min-h-10 items-center gap-1.5 rounded-[2px] border px-2 text-sm font-medium tracking-[0.02em]",
         TONES[status] ?? NEUTRAL,
       )}
     >
-      {Icon && <Icon size={14} strokeWidth={1.5} aria-hidden />}
+      {Icon && <Icon size={16} strokeWidth={1.5} aria-hidden />}
       {statusLabel(status)}
     </span>
   );

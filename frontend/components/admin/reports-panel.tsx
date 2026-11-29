@@ -79,7 +79,7 @@ function TrendChart({ data }: { data: ReportDay[] }) {
           strokeWidth="1"
         />
       </svg>
-      <div className="mt-3 flex flex-wrap gap-5 text-xs text-ink-secondary">
+      <div className="mt-3 flex flex-wrap gap-5 text-sm text-ink-secondary">
         <span className="inline-flex items-center gap-2">
           <span className="h-0.5 w-6 bg-charcoal" aria-hidden /> Reservasi
         </span>
@@ -88,10 +88,10 @@ function TrendChart({ data }: { data: ReportDay[] }) {
         </span>
       </div>
       <details className="mt-4 border-t border-line pt-3 text-sm">
-        <summary className="min-h-11 cursor-pointer text-charcoal">Lihat data harian dalam tabel</summary>
+        <summary className="min-h-12 cursor-pointer text-charcoal">Lihat data harian dalam tabel</summary>
         <div className="mt-3 max-h-72 overflow-auto rounded-[2px] border border-line">
           <table className="w-full border-collapse text-sm">
-            <thead className="bg-ivory text-left text-xs text-ink-muted">
+            <thead className="bg-ivory text-left text-sm text-ink-muted">
               <tr>
                 <th scope="col" className="px-3 py-2 font-medium">Tanggal</th>
                 <th scope="col" className="px-3 py-2 text-right font-medium">Reservasi</th>
@@ -208,7 +208,7 @@ export function ReportsPanel() {
                 type="button"
                 aria-pressed={days === range.value}
                 onClick={() => setDays(range.value)}
-                className={`min-h-11 rounded-[2px] px-4 text-sm transition-colors ${
+                className={`min-h-12 rounded-[2px] px-4 text-sm transition-colors ${
                   days === range.value
                     ? "bg-charcoal font-medium text-white"
                     : "border border-line text-charcoal hover:bg-ivory"
@@ -222,7 +222,7 @@ export function ReportsPanel() {
         <button
           type="button"
           onClick={exportCsv}
-          className="inline-flex min-h-11 items-center gap-2 rounded-[2px] bg-gold px-5 text-sm font-medium text-charcoal transition-colors hover:bg-gold-deep"
+          className="inline-flex min-h-12 items-center gap-2 rounded-[2px] bg-gold px-5 text-sm font-medium text-charcoal transition-colors hover:bg-gold-deep"
         >
           <Download size={17} strokeWidth={1.5} aria-hidden />
           Ekspor CSV

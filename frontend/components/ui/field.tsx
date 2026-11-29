@@ -17,12 +17,12 @@ export function Field({ label, name, error, hint, children }: FieldProps) {
       </label>
       {children}
       {hint && !error && (
-        <p id={`${name}-hint`} className="text-xs text-ink-muted">
+        <p id={`${name}-hint`} className="text-sm text-ink-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${name}-error`} role="alert" className="text-xs text-danger">
+        <p id={`${name}-error`} role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
@@ -31,7 +31,7 @@ export function Field({ label, name, error, hint, children }: FieldProps) {
 }
 
 const controlClass =
-  "min-h-11 w-full rounded-[2px] border border-line bg-white px-3 text-charcoal placeholder:text-ink-muted/70 transition-colors hover:border-gold focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30";
+  "min-h-12 w-full rounded-[2px] border border-line bg-white px-3 text-charcoal placeholder:text-ink-muted/70 transition-colors hover:border-gold focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30";
 
 export function TextInput({
   invalid,
