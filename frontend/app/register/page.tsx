@@ -8,7 +8,7 @@ import { currentUser } from "@/lib/api/server";
 
 export const metadata: Metadata = {
   title: "Pendaftaran Akun Tamu Baru",
-  description: "Buat akun tamu Aurum Hotel untuk memesan kamar.",
+  description: "Buat akun tamu Nocturn Haven untuk memesan kamar.",
 };
 
 export default async function RegisterPage() {

@@ -20,8 +20,8 @@ const jakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "Aurum Hotel — Menginap dengan tenang",
-    template: "%s · Aurum Hotel",
+    default: "Nocturn Haven — Menginap dengan tenang",
+    template: "%s · Nocturn Haven",
   },
   description:
     "Reservasi kamar hotel, verifikasi pembayaran, dan operasional menginap dalam satu tempat.",

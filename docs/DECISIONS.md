@@ -43,6 +43,7 @@ Tidak ada konflik substansial antara brief dan SRS. Penyesuaian yang bersifat pe
 | T-07 | Data tipe kamar publik di-cache di Server Component Next.js dengan `unstable_cache` + `revalidate`, dan di-invalidate setelah CRUD Admin. | NFR-PERF-01; tidak ada data statis palsu. |
 | T-08 | Deviasi environment: Python runtime 3.14.4 (bukan 3.12), Docker CLI tidak tersedia di environment pengembangan. File `docker-compose.yml` tetap dibuat dan divalidasi secara struktural; test dijalankan dengan PostgreSQL lokal + venv. | Keterbatasan environment, bukan perubahan desain. |
 | T-09 | Playwright dijalankan memakai kanal `chrome` yang sudah tersedia di environment; tidak mengunduh browser tambahan. | E2E AC-11, AC-09, dan NFR-USE-01 benar-benar dijalankan; hasilnya dicatat di `docs/VERIFICATION.md`. |
+| T-10 | Nama produk ditetapkan **Nocturn Haven** (menggantikan placeholder "Aurum Hotel" di brief); email demo memakai domain `nocturnhaven.com`. | Keputusan pengguna. Perubahan hanya branding: UI, metadata, konfigurasi, seed, dokumentasi, dan monogram `N`; tidak ada perubahan fitur atau arsitektur. |
 
 ## 4. Arah desain (unslop)
 

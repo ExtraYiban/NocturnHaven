@@ -12,7 +12,7 @@ export async function SiteHeader() {
       <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center gap-8 px-6">
         <Link href="/" className="flex items-center gap-3 text-navy" aria-label={`${site.name}, beranda`}>
           <span className="grid h-8 w-8 place-items-center rounded-lg border border-slate-line bg-slate-canvas font-display text-lg text-navy">
-            A
+            N
           </span>
           <span className="font-display text-xl">{site.name}</span>
         </Link>

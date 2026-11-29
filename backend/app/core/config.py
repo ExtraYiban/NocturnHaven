@@ -17,9 +17,9 @@ class Settings(BaseSettings):
     test_database_url: str = ""
     jwt_secret: str = "ganti-dengan-rahasia-panjang-yang-unik-dan-aman"
     jwt_expire_seconds: int = 28_800
-    admin_email: str = "admin@aurumhotel.com"
+    admin_email: str = "admin@nocturnhaven.com"
     admin_password: str = "Admin1234"
-    hotel_name: str = "Aurum Hotel"
+    hotel_name: str = "Nocturn Haven"
     hotel_timezone: str = "Asia/Jakarta"
     bank_name: str = "Bank Mandiri"
     bank_account_number: str = "1234567890123"

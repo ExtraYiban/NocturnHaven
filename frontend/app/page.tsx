@@ -8,8 +8,8 @@ import { site } from "@/lib/site";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Aurum Hotel — Menginap dengan tenang",
-  description: "Cari kamar, pesan reservasi, dan kelola seluruh proses menginap di Aurum Hotel.",
+  title: "Nocturn Haven — Menginap dengan tenang",
+  description: "Cari kamar, pesan reservasi, dan kelola seluruh proses menginap di Nocturn Haven.",
 };
 
 export default async function HomePage() {

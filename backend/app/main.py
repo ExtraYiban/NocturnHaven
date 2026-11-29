@@ -22,7 +22,7 @@ from app.api.v1.routers import (
 from app.core.exceptions import DomainError
 
 app = FastAPI(
-    title="Aurum Hotel Management System",
+    title="Nocturn Haven Management System",
     version="1.0.0",
     description="API reservasi dan operasional hotel (MVP).",
 )

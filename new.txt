@@ -214,7 +214,7 @@ Daftar dengan data banyak memakai paginasi di server (`page`, `page_size`).
 
 ## Layar acuan: halaman Registrasi (bangun lebih dulu, lalu turunkan sistem desainnya ke semua halaman)
 - Latar penuh `--slate-100`. Kartu putih terpusat (lebar maks ±28rem), radius 12px, bayangan elevated lembut, **border atas 4px `--navy-800`**.
-- Logo ikon bermonogram (SVG sederhana, navy) + nama hotel di bagian atas kartu. Nama hotel dari `NEXT_PUBLIC_HOTEL_NAME` (default placeholder "Aurum Hotel").
+- Logo ikon bermonogram (SVG sederhana, navy) + nama hotel di bagian atas kartu. Nama hotel dari `NEXT_PUBLIC_HOTEL_NAME` (default "Nocturn Haven").
 - H1 serif navy: **"Pendaftaran Akun Tamu Baru"**, dengan satu kalimat pengantar sans berwarna slate.
 - Field: Nama Lengkap, Email, Nomor Telepon, Kata Sandi (tombol tampilkan/sembunyikan). Tiap field punya helper text (misalnya aturan kata sandi). Error inline berbahasa jelas.
 - CTA tunggal penuh lebar berwarna emas: **"Buat Akun"**, dengan state hover, focus, loading, dan disabled.

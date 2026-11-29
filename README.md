@@ -1,4 +1,4 @@
-# Aurum Hotel — Sistem Manajemen Hotel (MVP)
+# Nocturn Haven — Sistem Manajemen Hotel (MVP)
 
 Implementasi dari `SRS-Hotel.md`: reservasi kamar untuk tamu dan verifikasi serta operasional harian untuk Admin. Seluruh antarmuka berbahasa Indonesia.
 
@@ -49,8 +49,8 @@ npm run dev
 
 | Peran | Email | Kata sandi |
 |---|---|---|
-| Admin | `admin@aurumhotel.com` | `Admin1234` |
-| Guest (demo) | `tamu@aurumhotel.com` | `Tamu1234` |
+| Admin | `admin@nocturnhaven.com` | `Admin1234` |
+| Guest (demo) | `tamu@nocturnhaven.com` | `Tamu1234` |
 
 Email Admin dan kata sandinya dapat diubah lewat `ADMIN_EMAIL` / `ADMIN_PASSWORD` pada `.env`. Seed juga membuat 3 tipe kamar, 12 unit kamar, dan 5 booking dengan status beragam (termasuk satu ulasan).
 

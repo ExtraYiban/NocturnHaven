@@ -12,7 +12,7 @@ Dokumen ini mencatat perintah yang benar-benar dijalankan dan hasilnya. Tidak ad
 | Frontend | Next.js 16.4.6 App Router, React 19, TypeScript strict, Tailwind 4, RHF + Zod, TanStack Query, react-day-picker, lucide-react, `next/font` |
 | Browser e2e | Google Chrome yang tersedia (`channel: "chrome"`), Playwright 1.65.1; tidak mengunduh browser tambahan (T-09) |
 | Docker | CLI tidak tersedia; `docker-compose.yml` hanya diperiksa secara struktural, tidak dijalankan (T-08) |
-| Kredensial seed | Admin `admin@aurumhotel.com` / `Admin1234`, Guest `tamu@aurumhotel.com` / `Tamu1234` |
+| Kredensial seed | Admin `admin@nocturnhaven.com` / `Admin1234`, Guest `tamu@nocturnhaven.com` / `Tamu1234` |
 
 ## 2. Migrasi dan seed
 
@@ -30,7 +30,7 @@ Hasil:
 ```text
 Running downgrade 0001_initial -> , Skema awal sesuai Lampiran A SRS (+ checked_in_at / checked_out_at).
 Running upgrade  -> 0001_initial, Skema awal sesuai Lampiran A SRS (+ checked_in_at / checked_out_at).
-Seed selesai: Admin=admin@aurumhotel.com, Guest=tamu@aurumhotel.com, tipe=3, kamar=12, booking=5.
+Seed selesai: Admin=admin@nocturnhaven.com, Guest=tamu@nocturnhaven.com, tipe=3, kamar=12, booking=5.
 ```
 
 Tipe kamar seed: `Standard`, `Deluxe`, `Suite` (sesuai SRS Bagian 1.5 dan brief). Migrasi menambah dua kolom aditif `bookings.checked_in_at` dan `bookings.checked_out_at` serta indeks availability sesuai keputusan D-01…D-15.

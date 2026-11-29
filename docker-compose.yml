@@ -23,10 +23,10 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-nocturnhaven}:${POSTGRES_PASSWORD:-nocturnhaven}@db:5432/${POSTGRES_DB:-nocturnhaven}
       JWT_SECRET: ${JWT_SECRET:-ganti-dengan-rahasia-panjang-yang-unik-dan-aman}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@aurumhotel.com}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@nocturnhaven.com}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin1234}
       HOTEL_TIMEZONE: ${HOTEL_TIMEZONE:-Asia/Jakarta}
-      HOTEL_NAME: ${HOTEL_NAME:-Aurum Hotel}
+      HOTEL_NAME: ${HOTEL_NAME:-Nocturn Haven}
       BANK_NAME: ${BANK_NAME:-Bank Mandiri}
       BANK_ACCOUNT_NUMBER: ${BANK_ACCOUNT_NUMBER:-1234567890123}
       EWALLET_NAME: ${EWALLET_NAME:-GoPay}
@@ -45,7 +45,7 @@ services:
     environment:
       BACKEND_ORIGIN: http://backend:8000
       API_INTERNAL_ORIGIN: http://backend:8000
-      NEXT_PUBLIC_HOTEL_NAME: ${HOTEL_NAME:-Aurum Hotel}
+      NEXT_PUBLIC_HOTEL_NAME: ${HOTEL_NAME:-Nocturn Haven}
       NEXT_PUBLIC_HOTEL_ADDRESS: ${NEXT_PUBLIC_HOTEL_ADDRESS:-Jalan Merdeka No. 12, Jakarta}
       NEXT_PUBLIC_HOTEL_PHONE: ${NEXT_PUBLIC_HOTEL_PHONE:-+62 21 5550 1200}
     ports:

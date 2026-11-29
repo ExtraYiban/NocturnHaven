@@ -9,7 +9,7 @@ import { LoginForm } from "@/components/auth/login-form";
 
 export const metadata: Metadata = {
   title: "Masuk ke Akun Anda",
-  description: "Masuk ke akun Aurum Hotel untuk melanjutkan reservasi.",
+  description: "Masuk ke akun Nocturn Haven untuk melanjutkan reservasi.",
 };
 
 export default async function LoginPage() {

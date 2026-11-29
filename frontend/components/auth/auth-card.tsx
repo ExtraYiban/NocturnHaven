@@ -6,7 +6,7 @@ function HotelMark() {
   return (
     <svg width="36" height="36" viewBox="0 0 36 36" role="img" aria-label={`Logo ${site.name}`}>
       <rect x="1" y="1" width="34" height="34" rx="8" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M10 25 18 10l8 15M13 21h10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M11 26V10l14 16V10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

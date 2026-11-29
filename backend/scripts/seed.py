@@ -51,7 +51,7 @@ def seed(session: Session) -> None:
     )
     guest = Guest.register(
         name="Tamu Demo",
-        email="tamu@aurumhotel.com",
+        email="tamu@nocturnhaven.com",
         phone="081234567890",
         password_hash=hasher.hash("Tamu1234"),
         now=now,

@@ -4,11 +4,11 @@ Arahan ini dibuat dengan menjalankan skill `unslop` sebelum halaman pertama diba
 
 ## Arahan lima baris
 
-- **Produk.** Aurum Hotel membantu tamu memesan kamar dan membantu Admin memverifikasi pembayaran serta operasional menginap.
+- **Produk.** Nocturn Haven membantu tamu memesan kamar dan membantu Admin memverifikasi pembayaran serta operasional menginap.
 - **Karakter.** Tenang, teliti, hangat.
 - **Dunia.** Meja resepsionis menjelang malam: tinta navy, kertas timbang, map arsip, dan kunci kamar berplat kuningan.
 - **Momen.** Kartu autentikasi dengan border atas navy empat piksel dan kartu status reservasi yang menampilkan tanggal, kamar, nominal, serta instruksi pembayaran yang nyata.
-- **Tanda tangan.** Monogram `A` berserta garis emas 2px di bawah judul serif; garis yang sama menandai item navigasi Admin yang aktif.
+- **Tanda tangan.** Monogram `N` berserta garis emas 2px di bawah judul serif; garis yang sama menandai item navigasi Admin yang aktif.
 
 ## Audit awal
 

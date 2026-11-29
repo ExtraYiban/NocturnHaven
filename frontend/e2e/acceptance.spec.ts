@@ -2,9 +2,9 @@ import { expect, test } from "@playwright/test";
 
 test.describe.configure({ mode: "serial" });
 
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "admin@aurumhotel.com";
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "admin@nocturnhaven.com";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "Admin1234";
-const GUEST_EMAIL = process.env.GUEST_EMAIL ?? "tamu@aurumhotel.com";
+const GUEST_EMAIL = process.env.GUEST_EMAIL ?? "tamu@nocturnhaven.com";
 const GUEST_PASSWORD = process.env.GUEST_PASSWORD ?? "Tamu1234";
 
 function jakartaDate(offsetDays: number): string {
