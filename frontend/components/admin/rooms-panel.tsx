@@ -16,6 +16,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { api, errorMessage, fieldErrors } from "@/lib/api/client";
 import { formatIDR, statusLabel } from "@/lib/format";
+import { roomTypeName } from "@/lib/labels";
 import type { Room, RoomStatus } from "@/lib/api/types";
 import { roomSchema, type RoomValues } from "@/lib/validations/forms";
 
@@ -193,7 +194,7 @@ export function RoomsPanel() {
               {filteredRooms.map((room) => (
                 <tr key={room.id} className="border-t border-line">
                   <td className="px-5 py-4 font-medium text-charcoal">{room.room_number}</td>
-                  <td className="px-5 py-4 text-ink-secondary">{room.room_type_name}</td>
+                  <td className="px-5 py-4 text-ink-secondary">{roomTypeName(room.room_type_name)}</td>
                   <td className="px-5 py-4 tabular-nums text-ink-secondary">{room.capacity} tamu</td>
                   <td className="px-5 py-4 text-right tabular-nums text-charcoal">{formatIDR(room.price_per_night)}</td>
                   <td className="px-5 py-4"><StatusBadge status={room.status} /></td>
@@ -266,7 +267,7 @@ export function RoomsPanel() {
               invalid={Boolean(form.formState.errors.room_type_id)}
             >
               {(types.data ?? []).map((type) => (
-                <option key={type.id} value={type.id}>{type.name}</option>
+                <option key={type.id} value={type.id}>{roomTypeName(type.name)}</option>
               ))}
             </Select>
           </Field>

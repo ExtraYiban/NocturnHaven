@@ -238,3 +238,397 @@ section[id] {
     scroll-behavior: auto !important;
   }
 }
+
+/* Royal Rooster Heritage Emblem — satu identitas untuk semua penempatan. */
+.nh-rooster {
+  --nh-emblem-stroke: var(--gold-deep);
+  --nh-emblem-fill: var(--charcoal);
+  --nh-emblem-highlight: #ead7ab;
+  display: inline-flex;
+  align-items: center;
+  gap: max(0.5rem, calc(var(--nh-emblem-width) * 0.18));
+  color: inherit;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.nh-rooster--light {
+  --nh-emblem-stroke: var(--gold);
+  --nh-emblem-fill: var(--ivory);
+  --nh-emblem-highlight: #f4e8c8;
+}
+
+.nh-rooster--monochrome {
+  --nh-emblem-stroke: currentColor;
+  --nh-emblem-fill: currentColor;
+  --nh-emblem-highlight: currentColor;
+}
+
+.nh-rooster:not(.nh-rooster--full):not(.nh-rooster--static) {
+  width: var(--nh-emblem-width);
+  aspect-ratio: 96 / 112;
+}
+
+.nh-rooster__emblem {
+  display: block;
+  flex: none;
+  width: var(--nh-emblem-width);
+  aspect-ratio: 96 / 112;
+}
+
+.nh-rooster__emblem svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  shape-rendering: geometricPrecision;
+}
+
+.nh-rooster__wordmark {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.nh-rooster__name {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: max(1.125rem, calc(var(--nh-emblem-width) * 0.46));
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.nh-rooster__subtitle {
+  margin-top: 0.25rem;
+  color: var(--nh-emblem-stroke);
+  font-size: max(0.875rem, calc(var(--nh-emblem-width) * 0.3));
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.nh-rooster .nh-feather,
+.nh-rooster .nh-head {
+  transform-box: view-box;
+}
+
+.nh-rooster .nh-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.nh-rooster .nh-orbit {
+  fill: none;
+  stroke: var(--nh-emblem-stroke);
+  stroke-width: 0.8;
+  stroke-dasharray: 270;
+  stroke-dashoffset: 270;
+  opacity: 0;
+}
+
+.nh-rooster .nh-batik {
+  fill: none;
+  stroke: var(--nh-emblem-stroke);
+  stroke-width: 0.7;
+  opacity: 0;
+}
+
+.nh-rooster .nh-tail,
+.nh-rooster .nh-neck,
+.nh-rooster .nh-body-inner {
+  fill: none;
+  stroke: var(--nh-emblem-stroke);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nh-rooster .nh-body,
+.nh-rooster .nh-head-shape {
+  fill: var(--nh-emblem-fill);
+  stroke: var(--nh-emblem-stroke);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.nh-rooster .nh-beak {
+  fill: var(--nh-emblem-stroke);
+}
+
+.nh-rooster .nh-eye {
+  fill: var(--nh-emblem-stroke);
+}
+
+.nh-rooster .nh-feather-line {
+  fill: none;
+  stroke: var(--nh-emblem-stroke);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nh-rooster .nh-feather-detail {
+  fill: none;
+  stroke: var(--nh-emblem-highlight);
+  stroke-width: 0.7;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.nh-rooster .nh-shimmer {
+  fill: none;
+  stroke: var(--nh-emblem-highlight);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 14 190;
+  stroke-dashoffset: 190;
+  opacity: 0;
+}
+
+.nh-rooster .nh-sheen {
+  fill: none;
+  stroke: var(--nh-emblem-highlight);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-dasharray: 18 210;
+  stroke-dashoffset: 210;
+  opacity: 0;
+}
+
+.nh-rooster[data-animated="true"] .nh-feather {
+  animation: nh-feather-rise 5s cubic-bezier(0.42, 0, 0.28, 1) infinite;
+}
+
+.nh-rooster[data-animated="true"] .nh-feather--2,
+.nh-rooster[data-animated="true"] .nh-shimmer--2 {
+  animation-delay: 0.45s;
+}
+
+.nh-rooster[data-animated="true"] .nh-feather--3,
+.nh-rooster[data-animated="true"] .nh-shimmer--3 {
+  animation-delay: 0.9s;
+}
+
+.nh-rooster[data-animated="true"] .nh-shimmer {
+  animation: nh-shimmer 5s linear infinite;
+}
+
+.nh-rooster[data-animated="true"] .nh-head {
+  animation: nh-head-tilt 8s ease-in-out infinite;
+}
+
+.nh-rooster[data-animated="true"][data-blink="true"] .nh-eye {
+  animation: nh-eye-blink 7s ease-in-out infinite;
+}
+
+.nh-rooster[data-animated="true"] .nh-orbit {
+  animation: nh-orbit-draw 5s ease-in-out infinite;
+}
+
+.nh-rooster[data-animated="true"] .nh-batik {
+  animation: nh-batik-reveal 5s ease-in-out infinite;
+}
+
+.nh-rooster[data-animated="true"] .nh-sheen {
+  animation: nh-sheen-travel 6s linear infinite;
+}
+
+@keyframes nh-feather-rise {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  18% {
+    transform: translateY(-3px) rotate(-2deg);
+  }
+  42% {
+    transform: translateY(-7px) rotate(2deg);
+  }
+  56% {
+    transform: translateY(-8px) rotate(-1deg);
+  }
+  72% {
+    transform: translateY(-2px) rotate(1deg);
+  }
+}
+
+@keyframes nh-shimmer {
+  0%,
+  8% {
+    stroke-dashoffset: 190;
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.75;
+  }
+  62% {
+    opacity: 0.65;
+  }
+  74%,
+  100% {
+    stroke-dashoffset: -14;
+    opacity: 0;
+  }
+}
+
+@keyframes nh-head-tilt {
+  0%,
+  68%,
+  100% {
+    transform: rotate(0deg);
+  }
+  76% {
+    transform: rotate(1.4deg);
+  }
+  84% {
+    transform: rotate(-0.8deg);
+  }
+  92% {
+    transform: rotate(0.3deg);
+  }
+}
+
+@keyframes nh-eye-blink {
+  0%,
+  58%,
+  64%,
+  100% {
+    transform: scaleY(1);
+  }
+  60%,
+  62% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes nh-orbit-draw {
+  0% {
+    stroke-dashoffset: 270;
+    opacity: 0;
+  }
+  18%,
+  70% {
+    stroke-dashoffset: 0;
+    opacity: 0.32;
+  }
+  100% {
+    stroke-dashoffset: -270;
+    opacity: 0;
+  }
+}
+
+@keyframes nh-batik-reveal {
+  0%,
+  38%,
+  100% {
+    opacity: 0;
+  }
+  52%,
+  66% {
+    opacity: 0.28;
+  }
+}
+
+@keyframes nh-sheen-travel {
+  0% {
+    stroke-dashoffset: 210;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  70% {
+    opacity: 0.35;
+  }
+  100% {
+    stroke-dashoffset: -20;
+    opacity: 0;
+  }
+}
+
+.nh-rooster[data-animated="false"] .nh-feather,
+.nh-rooster[data-animated="false"] .nh-head,
+.nh-rooster[data-animated="false"] .nh-eye,
+.nh-rooster[data-animated="false"] .nh-shimmer,
+.nh-rooster[data-animated="false"] .nh-orbit,
+.nh-rooster[data-animated="false"] .nh-batik,
+.nh-rooster[data-animated="false"] .nh-sheen {
+  animation: none !important;
+}
+
+.nh-rooster[data-animated="false"] .nh-feather,
+.nh-rooster[data-animated="false"] .nh-head {
+  transform: none !important;
+}
+
+.nh-rooster[data-animated="false"] .nh-shimmer,
+.nh-rooster[data-animated="false"] .nh-sheen {
+  opacity: 0 !important;
+}
+
+.nh-rooster[data-animated="false"] .nh-orbit {
+  stroke-dashoffset: 0;
+  opacity: 0.24;
+}
+
+.nh-rooster[data-animated="false"] .nh-batik {
+  opacity: 0.16;
+}
+
+.nh-page-veil {
+  animation: nh-page-veil 420ms ease-out both;
+}
+
+@keyframes nh-page-veil {
+  0%,
+  55% {
+    opacity: 1;
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nh-rooster .nh-feather,
+  .nh-rooster .nh-head,
+  .nh-rooster .nh-eye,
+  .nh-rooster .nh-shimmer,
+  .nh-rooster .nh-orbit,
+  .nh-rooster .nh-batik,
+  .nh-rooster .nh-sheen {
+    animation: none !important;
+  }
+
+  .nh-rooster .nh-feather,
+  .nh-rooster .nh-head {
+    transform: none !important;
+  }
+
+  .nh-rooster .nh-eye {
+    transform: scaleY(1) !important;
+  }
+
+  .nh-rooster .nh-shimmer,
+  .nh-rooster .nh-sheen {
+    opacity: 0 !important;
+  }
+
+  .nh-rooster .nh-orbit {
+    stroke-dashoffset: 0;
+    opacity: 0.24;
+  }
+
+  .nh-rooster .nh-batik {
+    opacity: 0.16;
+  }
+
+  .nh-page-veil {
+    animation: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
+}

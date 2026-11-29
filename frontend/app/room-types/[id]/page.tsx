@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { cachedRoomTypes } from "@/lib/api/server";
 import { formatIDR, toISODate } from "@/lib/format";
+import { roomTypeName } from "@/lib/labels";
 import { roomPhoto, photos } from "@/lib/photos";
 
 export const dynamic = "force-dynamic";
@@ -45,7 +46,7 @@ export default async function RoomTypeDetailPage({
           <div className="relative aspect-[4/3] overflow-hidden bg-beige">
             <Image
               src={roomPhoto(roomType.name, roomType.id)}
-              alt={`Suasana kamar ${roomType.name}`}
+              alt={`Suasana kamar ${roomTypeName(roomType.name)}`}
               fill
               priority
               loading="eager"
@@ -56,7 +57,7 @@ export default async function RoomTypeDetailPage({
           <div className="mt-8">
             <p className="text-sm uppercase tracking-[0.16em] text-gold-deep">Tipe kamar</p>
             <h1 className="signature-rule mt-3 font-serif text-4xl font-normal text-charcoal sm:text-5xl">
-              {roomType.name}
+              {roomTypeName(roomType.name)}
             </h1>
             <p className="editorial-lead mt-6">
               {roomType.description ?? "Kamar dengan fasilitas standar hotel."}

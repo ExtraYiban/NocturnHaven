@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { api, errorMessage } from "@/lib/api/client";
 import { formatDate, formatIDR } from "@/lib/format";
+import { roomTypeName } from "@/lib/labels";
 import type { Role, Room } from "@/lib/api/types";
 import { roomPhoto } from "@/lib/photos";
 import clsx from "clsx";
@@ -24,6 +25,7 @@ interface AvailabilityResultsProps {
 interface RoomGroup {
   id: number;
   name: string;
+  label: string;
   description: string | null;
   capacity: number;
   price: string;
@@ -44,6 +46,7 @@ export function AvailabilityResults({ checkIn, checkOut, guests, role }: Availab
       const group: RoomGroup = result.get(key) ?? {
         id: room.room_type_id,
         name: room.room_type_name,
+        label: roomTypeName(room.room_type_name),
         description: room.room_type?.description ?? null,
         capacity: room.capacity,
         price: room.price_per_night,
@@ -116,7 +119,7 @@ export function AvailabilityResults({ checkIn, checkOut, guests, role }: Availab
             <div className="relative min-h-56 bg-beige md:col-span-4">
               <Image
                 src={roomPhoto(group.name, group.id)}
-                alt={`Suasana kamar ${group.name}`}
+                alt={`Suasana kamar ${group.label}`}
                 fill
                 loading="eager"
                 sizes="(max-width: 768px) 100vw, 33vw"
@@ -127,7 +130,7 @@ export function AvailabilityResults({ checkIn, checkOut, guests, role }: Availab
               <div className="flex flex-wrap items-start justify-between gap-6">
                 <div>
                   <p className="text-sm uppercase tracking-[0.12em] text-gold-deep">Tipe kamar</p>
-                  <h2 className="mt-2 font-serif text-2xl font-normal text-charcoal">{group.name}</h2>
+                  <h2 className="mt-2 font-serif text-2xl font-normal text-charcoal">{group.label}</h2>
                   <p className="mt-3 max-w-xl text-sm leading-6 text-ink-muted">
                     {group.description ?? "Kamar dengan fasilitas standar hotel."}
                   </p>
@@ -139,7 +142,7 @@ export function AvailabilityResults({ checkIn, checkOut, guests, role }: Availab
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-wrap gap-3" role="group" aria-label={`Nomor kamar ${group.name}`}>
+              <div className="mt-6 flex flex-wrap gap-3" role="group" aria-label={`Nomor kamar ${group.label}`}>
                 {group.rooms.map((room) => (
                   <button
                     key={room.id}

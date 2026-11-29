@@ -8,11 +8,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
+import { AnimatedRoosterLogo } from "@/components/brand/animated-rooster-logo";
 import { Button } from "@/components/ui/button";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { api, errorMessage } from "@/lib/api/client";
 import { formatDate, formatIDR, fromISODate } from "@/lib/format";
+import { roomTypeName } from "@/lib/labels";
 import { photos } from "@/lib/photos";
 import type { BookingValues } from "@/lib/validations/forms";
 import { bookingSchema } from "@/lib/validations/forms";
@@ -77,6 +79,7 @@ export function NewBooking({ roomId, checkIn, checkOut, guests }: NewBookingProp
       className="grid gap-8 lg:grid-cols-12"
     >
       <div className="lg:col-span-7">
+        <AnimatedRoosterLogo variant="icon" size="md" decorative className="mb-6" />
         <p className="text-sm uppercase tracking-[0.16em] text-gold-deep">Langkah terakhir</p>
         <h1 className="signature-rule mt-3 font-serif text-3xl font-normal text-charcoal sm:text-4xl">Konfirmasi reservasi</h1>
         <p className="editorial-lead mt-5">
@@ -92,7 +95,7 @@ export function NewBooking({ roomId, checkIn, checkOut, guests }: NewBookingProp
             </div>
             <div>
               <dt className="text-sm uppercase tracking-[0.1em] text-ink-muted">Tipe</dt>
-              <dd className="mt-1 text-base text-charcoal">{room.room_type_name}</dd>
+              <dd className="mt-1 text-base text-charcoal">{roomTypeName(room.room_type_name)}</dd>
             </div>
             <div>
               <dt className="text-sm uppercase tracking-[0.1em] text-ink-muted">Check-in</dt>

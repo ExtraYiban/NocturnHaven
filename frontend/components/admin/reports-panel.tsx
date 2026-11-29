@@ -8,6 +8,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { api, errorMessage } from "@/lib/api/client";
 import { formatDateShort, formatIDR } from "@/lib/format";
+import { roomTypeName } from "@/lib/labels";
 import type { ReportDay, RoomTypeReport } from "@/lib/api/types";
 
 type Range = 7 | 30 | 90;
@@ -121,7 +122,7 @@ function BreakdownChart({ data }: { data: RoomTypeReport[] }) {
       {data.map((item) => (
         <li key={item.room_type}>
           <div className="flex flex-wrap items-baseline justify-between gap-3 text-sm">
-            <span className="font-medium text-charcoal">{item.room_type}</span>
+            <span className="font-medium text-charcoal">{roomTypeName(item.room_type)}</span>
             <span className="tabular-nums text-ink-secondary">
               {item.bookings} reservasi · {formatIDR(item.value)}
             </span>
@@ -150,7 +151,7 @@ function buildCsv(days: Range, series: ReportDay[], breakdown: RoomTypeReport[])
     ...series.map((item) => [item.date, item.bookings, item.revenue]),
     [],
     ["Tipe kamar", "Reservasi", "Total nilai reservasi (IDR)"],
-    ...breakdown.map((item) => [item.room_type, item.bookings, item.value]),
+    ...breakdown.map((item) => [roomTypeName(item.room_type), item.bookings, item.value]),
   ];
   return `\uFEFF${rows.map((row) => row.map(csvCell).join(";")).join("\r\n")}\r\n`;
 }

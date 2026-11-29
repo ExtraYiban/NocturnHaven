@@ -1,17 +1,8 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 
-import { site } from "@/lib/site";
+import { AnimatedRoosterLogo } from "@/components/brand/animated-rooster-logo";
 import { photos } from "@/lib/photos";
-
-function HotelMark() {
-  return (
-    <svg width="36" height="36" viewBox="0 0 36 36" role="img" aria-label={`Logo ${site.name}`}>
-      <rect x="1" y="1" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M11 26V10l14 16V10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 interface AuthCardProps {
   eyebrow: string;
@@ -45,13 +36,13 @@ export function AuthCard({ eyebrow, title, description, children, footer }: Auth
 
       <div className="flex items-center lg:col-span-6">
         <div className="w-full border border-line bg-white p-7 sm:p-10">
-          <div className="flex items-center gap-3 text-charcoal">
-            <HotelMark />
-            <div>
-              <p className="font-serif text-lg leading-none tracking-[0.04em]">{site.name}</p>
-              <p className="mt-1 text-sm text-ink-muted">{eyebrow}</p>
-            </div>
+          <div className="md:hidden text-charcoal">
+            <AnimatedRoosterLogo variant="icon" size="md" decorative />
           </div>
+          <div className="hidden text-charcoal md:inline-flex">
+            <AnimatedRoosterLogo variant="full" size="sm" />
+          </div>
+          <p className="mt-5 text-sm text-ink-muted">{eyebrow}</p>
 
           <h1 className="signature-rule mt-8 font-serif text-3xl font-normal text-charcoal sm:text-4xl">
             {title}

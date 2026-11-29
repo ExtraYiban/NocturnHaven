@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/ui/badge";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { api, errorMessage } from "@/lib/api/client";
 import { formatDateShort, formatIDR } from "@/lib/format";
+import { roomTypeName } from "@/lib/labels";
 import type { BookingStatus } from "@/lib/api/types";
 
 const STATUS_OPTIONS: { value: BookingStatus | ""; label: string }[] = [
@@ -95,7 +96,7 @@ export function BookingList() {
                   <tr key={booking.id} className="border-t border-line">
                     <td className="px-5 py-4">
                       <p className="font-medium text-charcoal">Kamar {booking.room.room_number}</p>
-                      <p className="mt-1 text-sm text-ink-muted">{booking.room.room_type_name}</p>
+                      <p className="mt-1 text-sm text-ink-muted">{roomTypeName(booking.room.room_type_name)}</p>
                     </td>
                     <td className="px-5 py-4 tabular-nums text-ink-secondary">
                       {formatDateShort(booking.check_in_date)} — {formatDateShort(booking.check_out_date)}

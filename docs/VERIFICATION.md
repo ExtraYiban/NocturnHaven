@@ -158,24 +158,25 @@ Kode yang dipakai: `VALIDATION_ERROR`, `UNAUTHENTICATED`, `PERMISSION_DENIED`, `
 | Grafik & ekspor | SVG ber-`role="img"` dengan `<title>`/`<desc>` berisi data harian, tabel-data alternatif di dalam `<details>`, CSV diunduh lewat `Blob` ber-UTF-8 BOM |
 | Format | `formatIDR` memakai `Intl.NumberFormat("id-ID")`, tanggal memakai `Intl.DateTimeFormat("id-ID")` zona `Asia/Jakarta` |
 
-## 8. Redesign Aurelia Grand + shadcn/ui dan keterbacaan (T-14/T-15/T-16)
+## 8. Redesign Aurelia Grand + shadcn/ui, keterbacaan, dan lambang Royal Rooster (T-14/T-15/T-16/T-17/T-18)
 
-Gate dijalankan ulang setelah redesign, dengan backend dan server Next.js development dihentikan lebih dulu:
+Gate dijalankan ulang setelah redesign, perubahan keterbacaan, dan penambahan lambang; database dikembalikan ke seed sebelum e2e, backend dan server Next.js development dihentikan lebih dulu:
 
 ```text
 npm run lint            → 0 error, 0 warning
 npx tsc --noEmit        → 0 error
-npm run build           → compiled successfully, 15 rute + Proxy
-npm run test:e2e        → 6 passed (30.0s)
+npm run build           → compiled successfully, 15 rute + Proxy + /icon.svg
+npm run test:e2e        → 6 passed (40.6s)
 pytest -q               → 64 passed, 1 deprecation warning (httpx/starlette)
 ```
 
 Pemeriksaan tambahan (spesifikasi sementara, dihapus setelah dijalankan):
 
-- **Responsivitas:** `/`, `/login`, `/register`, `/room-types/1`, dan `/rooms` pada 1440/1024/768/390px; tujuh halaman Admin setelah login pada 1440/768/390px — `h1` terlihat dan `scrollWidth - innerWidth <= 2px` pada semua kombinasi. Navigasi Admin diberi `min-w-0` agar gulir horizontal tidak melebarkan halaman.
+- **Responsivitas:** `/`, `/login`, `/register`, `/room-types/1`, dan `/rooms` pada 1440/1024/768/390px; tujuh halaman Admin setelah login pada 1440/768/390px — `h1` terlihat dan `scrollWidth - innerWidth <= 2px` pada semua kombinasi. Setelah lambang ditambahkan, lima halaman publik diuji ulang pada 1440/768/390px, demikian pula menu seluler, footer, halaman reservasi, dan panel Admin; header serta kartu auth memakai lambang ikon saja di layar sempit agar tidak meluap. Navigasi Admin diberi `min-w-0` agar gulir horizontal tidak melebarkan halaman.
 - **Token terhitung:** `html` = 18px, `body` = Warm Ivory `rgb(247, 244, 237)` dengan teks 18px Charcoal `rgb(34, 35, 33)`, font isi `Inter`, font judul `Playfair Display`, CTA = Muted Gold `rgb(180, 154, 101)` setinggi ≥48px, input ≥48px dengan font 18px, label kecil ≥15,75px, dan outline fokus 3px.
 - **Konsol:** peringatan Next.js tentang LCP `loading="eager"` dan atribut `data-scroll-behavior="smooth"` sudah ditangani; tidak ada galat browser pada enam skenario e2e.
-- **Bahasa:** seluruh teks UI, label, placeholder, dan `aria-label` berbahasa Indonesia; `aria-label` breadcrumb Admin diubah dari `Breadcrumb` menjadi `Rute halaman`. Identifier kode tetap Bahasa Inggris.
+- **Lambang (spesifikasi sementara, dihapus setelah dijalankan):** enam lapis animasi pada header (`nh-feather`, `nh-head`, `nh-shimmer`, `nh-orbit`, `nh-batik`, `nh-sheen`) memiliki `animation-name` aktif dan `animation-iteration-count: infinite`; tiga bulu memakai delay berbeda. `Animation.currentTime` pada bulu header terus bertambah setelah navigasi klien, jadi animasi tidak direset oleh route. Semua instance `.nh-rooster` ber-`data-animated="true"`; bagian dekoratif ber-`aria-hidden="true"`. Dengan `reducedMotion: reduce`, animasi menjadi `none`, tirai transisi `visibility: hidden`, dan subtitle tetap terbaca. `/icon.svg` merespons 200 `image/svg+xml`. Menu seluler dan footer pada 390px tidak meluap.
+- **Bahasa:** seluruh teks UI, label, placeholder, dan `aria-label` berbahasa Indonesia; `aria-label` breadcrumb Admin diubah dari `Breadcrumb` menjadi `Rute halaman`. T-18 menerjemahkan tampilan tipe kamar (`Standar`, `Mewah`, `Ruang Keluarga`, `Utama`, `Keluarga`) tanpa mengubah nilai API; `Hotel & Suites` menjadi `Hotel dan Kamar Mewah`, `Kamar & suite...` menjadi `Akomodasi yang dipilih dengan saksama`, dan `Rating` menjadi `Penilaian`. Identifier kode tetap Bahasa Inggris.
 - **Fotografi:** seluruh gambar berasal dari `frontend/public/images/`; tidak ada permintaan ke host gambar eksternal saat runtime.
 
 Teks dan selector yang dipakai e2e tetap persis (`Pendaftaran Akun Tamu Baru`, `Kamar tersedia`, `Konfirmasi reservasi`, `Cari kamar tersedia`, `Lihat detail tipe kamar`, `Masuk`, `Buat Akun`, `Keluar`, `Buat Reservasi`, `Kirim pembayaran`, `Setujui`, `Tolak`, `Simpan perubahan`, `Check-in`, `Check-out`, `Kirim ulasan`, `Batalkan reservasi`, `Ekspor CSV`, dan lain-lain), demikian pula `input[name="password"]`, `select#status`, `input[type="file"]`, dan struktur `tbody tr` / `article` / `ol li`.

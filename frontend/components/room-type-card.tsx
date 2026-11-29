@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { formatIDR } from "@/lib/format";
 import type { RoomType } from "@/lib/api/types";
+import { roomTypeName } from "@/lib/labels";
 import { roomPhoto } from "@/lib/photos";
 
 export function RoomGlyph({ name }: { name: string }) {
@@ -32,7 +33,7 @@ export function RoomTypeCard({ roomType }: { roomType: RoomType }) {
       <div className="relative aspect-[4/3] overflow-hidden bg-beige">
         <Image
           src={roomPhoto(roomType.name, roomType.id)}
-          alt={`Suasana kamar ${roomType.name}`}
+          alt={`Suasana kamar ${roomTypeName(roomType.name)}`}
           fill
           loading="eager"
           sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
@@ -43,7 +44,7 @@ export function RoomTypeCard({ roomType }: { roomType: RoomType }) {
         <p className="text-sm uppercase tracking-[0.14em] text-gold-deep">
           {roomType.capacity} tamu · per malam
         </p>
-        <h3 className="mt-3 font-serif text-2xl font-normal text-charcoal">{roomType.name}</h3>
+        <h3 className="mt-3 font-serif text-2xl font-normal text-charcoal">{roomTypeName(roomType.name)}</h3>
         <p className="mt-3 min-h-12 text-sm leading-6 text-ink-muted">
           {roomType.description ?? "Kamar dengan fasilitas standar hotel."}
         </p>

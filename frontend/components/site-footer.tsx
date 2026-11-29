@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { AnimatedRoosterLogo } from "@/components/brand/animated-rooster-logo";
 import { site } from "@/lib/site";
 
 export function SiteFooter() {
@@ -7,9 +8,8 @@ export function SiteFooter() {
     <footer className="border-t border-line bg-charcoal text-beige">
       <div className="mx-auto grid w-full max-w-[1440px] gap-10 px-6 py-16 lg:grid-cols-12 lg:px-10">
         <div className="lg:col-span-5">
-          <p className="font-serif text-2xl tracking-[0.1em] text-white">{site.name}</p>
-          <span className="mt-3 block h-px w-12 bg-gold" aria-hidden />
-          <p className="mt-5 max-w-sm text-sm leading-7 text-beige/70">
+          <AnimatedRoosterLogo variant="full" size="md" tone="light" className="text-white" />
+          <p className="mt-6 max-w-sm text-sm leading-7 text-beige/70">
             Hotel butik untuk perjalanan yang tenang: kamar terkurasi, reservasi jelas, dan layanan yang mengerti kapan harus hadir dan kapan memberi ruang.
           </p>
         </div>

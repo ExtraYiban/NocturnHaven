@@ -14,6 +14,7 @@ import { ErrorState, LoadingState } from "@/components/ui/states";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { api, errorMessage, fieldErrors } from "@/lib/api/client";
 import { formatDate, formatIDR } from "@/lib/format";
+import { roomTypeName } from "@/lib/labels";
 import type { Booking, BookingStatus, Role } from "@/lib/api/types";
 import {
   paymentSchema,
@@ -175,7 +176,7 @@ export function BookingDetail({ id, role }: { id: number; role: Role }) {
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-ink-secondary">Tipe</dt>
-              <dd className="text-charcoal">{booking.room.room_type_name}</dd>
+              <dd className="text-charcoal">{roomTypeName(booking.room.room_type_name)}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-ink-secondary">Check-in</dt>
@@ -221,7 +222,7 @@ export function BookingDetail({ id, role }: { id: number; role: Role }) {
                   Terima kasih, ulasan Anda tersimpan.
                 </p>
               )}
-              <p className="mt-3 text-sm font-medium text-charcoal">Rating {booking.review.rating}/5</p>
+              <p className="mt-3 text-sm font-medium text-charcoal">Penilaian {booking.review.rating}/5</p>
               {booking.review.comment && (
                 <p className="mt-2 text-sm leading-6 text-ink-secondary">{booking.review.comment}</p>
               )}
@@ -594,7 +595,7 @@ function ReviewPanel({ id, onSaved }: { id: number; onSaved: () => void }) {
       </p>
 
       <fieldset className="mt-5">
-        <legend className="text-sm font-medium text-charcoal-soft">Rating</legend>
+        <legend className="text-sm font-medium text-charcoal-soft">Penilaian</legend>
         <div className="mt-3 flex gap-2">
           {[1, 2, 3, 4, 5].map((value) => (
             <button

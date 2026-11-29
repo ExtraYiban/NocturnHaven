@@ -17,6 +17,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { api, errorMessage } from "@/lib/api/client";
 import type { Booking } from "@/lib/api/types";
 import { formatDateShort, formatIDR } from "@/lib/format";
+import { roomTypeName } from "@/lib/labels";
 
 const QUICK_LINKS: { href: string; label: string; detail: string; icon: LucideIcon }[] = [
   {
@@ -235,7 +236,7 @@ export function ReportDashboard() {
                         <p className="font-medium text-charcoal">Kamar {room.room_number}</p>
                         <StatusBadge status={room.status} />
                       </div>
-                      <p className="mt-2 text-sm text-ink-muted">{room.room_type_name}</p>
+                      <p className="mt-2 text-sm text-ink-muted">{roomTypeName(room.room_type_name)}</p>
                     </Link>
                   </li>
                 ))}

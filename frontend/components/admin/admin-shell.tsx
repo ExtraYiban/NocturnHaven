@@ -18,8 +18,8 @@ import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 
 import { CommandPalette } from "@/components/admin/command-palette";
+import { AnimatedRoosterLogo } from "@/components/brand/animated-rooster-logo";
 import { ADMIN_LINKS, breadcrumbsFor } from "@/lib/admin-nav";
-import { site } from "@/lib/site";
 import type { User } from "@/lib/api/types";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -59,7 +59,7 @@ export function AdminShell({ children, user }: { children: React.ReactNode; user
       <aside className="min-w-0 bg-charcoal px-4 py-8 text-beige lg:min-h-screen">
         <div className="px-3">
           <p className="text-sm uppercase tracking-[0.12em] text-beige/60">Panel administrasi</p>
-          <p className="signature-rule mt-2 font-serif text-xl text-gold">{site.name}</p>
+          <AnimatedRoosterLogo variant="full" size="sm" tone="light" className="mt-3 text-white" />
         </div>
         <nav
           aria-label="Navigasi administrasi"

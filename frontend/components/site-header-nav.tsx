@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
+import { AnimatedRoosterLogo } from "@/components/brand/animated-rooster-logo";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { Button } from "@/components/ui/button";
 import {
@@ -77,8 +78,8 @@ export function SiteHeaderNav({ user }: { user: User | null }) {
           </SheetTrigger>
           <SheetContent side="right" className="w-[min(20rem,88vw)] border-line bg-white p-0">
             <SheetHeader className="border-b border-line px-6 py-6 text-left">
-              <SheetTitle className="font-serif text-xl font-normal tracking-[0.12em] text-charcoal">
-                Nocturn Haven
+              <SheetTitle className="text-charcoal">
+                <AnimatedRoosterLogo variant="full" size="sm" />
               </SheetTitle>
             </SheetHeader>
             <nav aria-label="Navigasi seluler" className="flex flex-col gap-1 px-6 py-6">

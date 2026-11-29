@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 
+import { AnimatedRoosterLogo } from "@/components/brand/animated-rooster-logo";
 import { RoomCatalog } from "@/components/room-catalog";
 import { SearchForm } from "@/components/search-form";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -32,6 +33,13 @@ export default async function HomePage() {
           className="object-cover"
         />
         <div className="absolute inset-0 bg-charcoal/55" aria-hidden />
+        <AnimatedRoosterLogo
+          variant="icon"
+          size="xl"
+          tone="light"
+          decorative
+          className="pointer-events-none absolute bottom-10 right-10 hidden opacity-20 lg:block"
+        />
         <div className="relative mx-auto w-full max-w-[1440px] px-6 pb-16 pt-32 lg:px-10 lg:pb-24">
           <p className="text-sm uppercase tracking-[0.4em] text-beige">
             {site.name} · Hotel butik
@@ -40,7 +48,7 @@ export default async function HomePage() {
             Di mana setiap menginap <em className="text-gold">menjadi kenangan</em>
           </h1>
           <p className="mt-7 max-w-xl text-base leading-8 text-beige/90">
-            Ruang yang tenang, detail yang dipikirkan matang, dan reservasi yang jelas dari awal hingga check-out.
+            Ruang yang tenang, detail yang dipikirkan matang, dan reservasi yang jelas dari awal hingga akhir menginap.
           </p>
           <div className="mt-9 flex flex-wrap gap-4">
             <Button asChild size="lg">
@@ -77,7 +85,7 @@ export default async function HomePage() {
         <div className="mx-auto w-full max-w-[1440px]">
           <SectionHeading
             eyebrow="Akomodasi"
-            title="Kamar & suite yang dipilih dengan saksama"
+            title="Akomodasi yang dipilih dengan saksama"
             description="Setiap tipe kamar menawarkan keseimbangan antara ketenangan, kenyamanan, dan ruang untuk benar-benar beristirahat."
           />
           <RoomCatalog roomTypes={roomTypes} />

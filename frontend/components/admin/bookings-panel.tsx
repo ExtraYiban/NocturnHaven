@@ -12,6 +12,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { api, errorMessage } from "@/lib/api/client";
 import { formatDate, formatDateShort, formatIDR } from "@/lib/format";
+import { roomTypeName } from "@/lib/labels";
 import type { Booking, BookingStatus } from "@/lib/api/types";
 
 const STATUS_OPTIONS: { value: BookingStatus | ""; label: string }[] = [
@@ -243,7 +244,7 @@ export function AdminBookingsPanel() {
       <Drawer
         open={selectedBooking !== null}
         title={selectedBooking ? `Reservasi #${selectedBooking.id}` : "Detail reservasi"}
-        description={selectedBooking ? `Kamar ${selectedBooking.room.room_number} · ${selectedBooking.room.room_type_name}` : undefined}
+        description={selectedBooking ? `Kamar ${selectedBooking.room.room_number} · ${roomTypeName(selectedBooking.room.room_type_name)}` : undefined}
         onClose={() => setSelectedId(null)}
       >
         {selectedBooking && (

@@ -14,6 +14,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { api, errorMessage, fieldErrors } from "@/lib/api/client";
 import { formatIDR } from "@/lib/format";
+import { roomTypeName } from "@/lib/labels";
 import type { RoomType } from "@/lib/api/types";
 import { roomTypeSchema, type RoomTypeValues } from "@/lib/validations/forms";
 
@@ -128,7 +129,7 @@ export function RoomTypesPanel() {
             <tbody>
               {query.data.map((item) => (
                 <tr key={item.id} className="border-t border-line">
-                  <td className="px-5 py-4 font-medium text-charcoal">{item.name}</td>
+                  <td className="px-5 py-4 font-medium text-charcoal">{roomTypeName(item.name)}</td>
                   <td className="max-w-xs px-5 py-4 text-ink-secondary">{item.description ?? "—"}</td>
                   <td className="px-5 py-4 tabular-nums text-ink-secondary">{item.capacity} tamu</td>
                   <td className="px-5 py-4 text-right tabular-nums text-charcoal">{formatIDR(item.price_per_night)}</td>
@@ -137,7 +138,7 @@ export function RoomTypesPanel() {
                       <button
                         type="button"
                         onClick={() => setEditor({ mode: "edit", item })}
-                        aria-label={`Ubah ${item.name}`}
+                        aria-label={`Ubah ${roomTypeName(item.name)}`}
                         className="grid h-12 w-12 place-items-center rounded-[2px] border border-line text-charcoal transition-colors hover:bg-ivory"
                       >
                         <Pencil size={18} strokeWidth={1.5} aria-hidden />
@@ -145,7 +146,7 @@ export function RoomTypesPanel() {
                       <button
                         type="button"
                         onClick={() => setDeleting(item)}
-                        aria-label={`Hapus ${item.name}`}
+                        aria-label={`Hapus ${roomTypeName(item.name)}`}
                         className="grid h-12 w-12 place-items-center rounded-[2px] border border-danger/30 text-danger transition-colors hover:bg-danger/10"
                       >
                         <Trash2 size={18} strokeWidth={1.5} aria-hidden />
