@@ -1,20 +1,15 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-
 import { AnimatedRoosterLogo } from "@/components/brand/animated-rooster-logo";
 
 /**
- * Transisi halaman ringan: tirai krem dengan lambang yang tetap beranimasi.
- * overlay tidak menerima klik dan tidak diumumkan pembaca layar; lambang di
- * header/footer tetap hidup karena berada di layout yang tidak berganti.
+ * Tirai krem singkat saat aplikasi dimuat. Overlay tidak menerima klik dan
+ * tidak diumumkan pembaca layar; navigasi berikutnya langsung memakai halaman
+ * yang sudah disiapkan Next.js tanpa menunggu tirai.
  */
 export function PageTransition() {
-  const pathname = usePathname();
-
   return (
     <div
-      key={pathname}
       className="nh-page-veil pointer-events-none fixed inset-0 z-[70] grid place-items-center bg-ivory/95"
       aria-hidden="true"
     >

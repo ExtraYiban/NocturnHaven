@@ -309,8 +309,13 @@ section[id] {
 }
 
 .nh-rooster .nh-feather,
-.nh-rooster .nh-head {
+.nh-rooster .nh-head,
+.nh-rooster .nh-tail {
   transform-box: view-box;
+}
+
+.nh-rooster .nh-tail {
+  transform-origin: 40px 88px;
 }
 
 .nh-rooster .nh-eye {
@@ -396,8 +401,16 @@ section[id] {
   opacity: 0;
 }
 
+.nh-rooster[data-animated="true"] .nh-rooster__emblem {
+  animation: nh-emblem-breathe 6s ease-in-out infinite;
+}
+
+.nh-rooster[data-animated="true"] .nh-tail {
+  animation: nh-tail-sway 5s ease-in-out infinite;
+}
+
 .nh-rooster[data-animated="true"] .nh-feather {
-  animation: nh-feather-rise 5s cubic-bezier(0.42, 0, 0.28, 1) infinite;
+  animation: nh-feather-rise 4s cubic-bezier(0.42, 0, 0.28, 1) infinite;
 }
 
 .nh-rooster[data-animated="true"] .nh-feather--2,
@@ -411,7 +424,13 @@ section[id] {
 }
 
 .nh-rooster[data-animated="true"] .nh-shimmer {
-  animation: nh-shimmer 5s linear infinite;
+  animation: nh-shimmer 4s linear infinite;
+}
+
+.nh-rooster[data-animated="true"]:hover .nh-feather,
+.nh-rooster[data-animated="true"]:hover .nh-shimmer,
+.nh-rooster[data-animated="true"]:hover .nh-tail {
+  animation-duration: 2.4s;
 }
 
 .nh-rooster[data-animated="true"] .nh-head {
@@ -434,22 +453,45 @@ section[id] {
   animation: nh-sheen-travel 6s linear infinite;
 }
 
+@keyframes nh-emblem-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.025);
+  }
+}
+
+@keyframes nh-tail-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(-3deg);
+  }
+  65% {
+    transform: rotate(2deg);
+  }
+}
+
 @keyframes nh-feather-rise {
   0%,
   100% {
     transform: translateY(0) rotate(0deg);
   }
   18% {
-    transform: translateY(-3px) rotate(-2deg);
+    transform: translateY(-5px) rotate(-3deg);
   }
   42% {
-    transform: translateY(-7px) rotate(2deg);
+    transform: translateY(-11px) rotate(4deg);
   }
   56% {
-    transform: translateY(-8px) rotate(-1deg);
+    transform: translateY(-13px) rotate(-2deg);
   }
   72% {
-    transform: translateY(-2px) rotate(1deg);
+    transform: translateY(-3px) rotate(2deg);
   }
 }
 
@@ -460,10 +502,10 @@ section[id] {
     opacity: 0;
   }
   18% {
-    opacity: 0.75;
+    opacity: 0.95;
   }
   62% {
-    opacity: 0.65;
+    opacity: 0.8;
   }
   74%,
   100% {
@@ -479,13 +521,13 @@ section[id] {
     transform: rotate(0deg);
   }
   76% {
-    transform: rotate(1.4deg);
+    transform: rotate(3deg);
   }
   84% {
-    transform: rotate(-0.8deg);
+    transform: rotate(-1.8deg);
   }
   92% {
-    transform: rotate(0.3deg);
+    transform: rotate(0.6deg);
   }
 }
 
@@ -547,6 +589,8 @@ section[id] {
   }
 }
 
+.nh-rooster[data-animated="false"] .nh-rooster__emblem,
+.nh-rooster[data-animated="false"] .nh-tail,
 .nh-rooster[data-animated="false"] .nh-feather,
 .nh-rooster[data-animated="false"] .nh-head,
 .nh-rooster[data-animated="false"] .nh-eye,
@@ -557,6 +601,8 @@ section[id] {
   animation: none !important;
 }
 
+.nh-rooster[data-animated="false"] .nh-rooster__emblem,
+.nh-rooster[data-animated="false"] .nh-tail,
 .nh-rooster[data-animated="false"] .nh-feather,
 .nh-rooster[data-animated="false"] .nh-head {
   transform: none !important;
@@ -577,12 +623,11 @@ section[id] {
 }
 
 .nh-page-veil {
-  animation: nh-page-veil 420ms ease-out both;
+  animation: nh-page-veil 150ms ease-out both;
 }
 
 @keyframes nh-page-veil {
-  0%,
-  55% {
+  0% {
     opacity: 1;
     visibility: visible;
   }
@@ -593,6 +638,8 @@ section[id] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .nh-rooster .nh-rooster__emblem,
+  .nh-rooster .nh-tail,
   .nh-rooster .nh-feather,
   .nh-rooster .nh-head,
   .nh-rooster .nh-eye,
@@ -603,6 +650,8 @@ section[id] {
     animation: none !important;
   }
 
+  .nh-rooster .nh-rooster__emblem,
+  .nh-rooster .nh-tail,
   .nh-rooster .nh-feather,
   .nh-rooster .nh-head {
     transform: none !important;

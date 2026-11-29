@@ -4,6 +4,7 @@ const databaseUrl =
   process.env.DATABASE_URL ??
   "postgresql+psycopg://nocturnhaven@/nocturnhaven?host=/tmp/opencode&port=55432";
 const python = process.env.PYTHON_BIN ?? "/tmp/opencode/hms-venv/bin/python";
+const backendPort = process.env.BACKEND_PORT ?? "8000";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -24,7 +25,7 @@ export default defineConfig({
   projects: [{ name: "chromium" }],
   webServer: [
     {
-      command: `${python} -m uvicorn app.main:app --host 127.0.0.1 --port 8000`,
+      command: `${python} -m uvicorn app.main:app --host 127.0.0.1 --port ${backendPort}`,
       cwd: "../backend",
       env: {
         DATABASE_URL: databaseUrl,
@@ -32,7 +33,7 @@ export default defineConfig({
         ENVIRONMENT: "development",
         PROOF_STORAGE_DIR: "./proofs",
       },
-      url: "http://127.0.0.1:8000/api/v1/room-types",
+      url: `http://127.0.0.1:${backendPort}/api/v1/room-types`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },

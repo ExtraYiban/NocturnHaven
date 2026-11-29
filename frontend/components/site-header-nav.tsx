@@ -50,7 +50,7 @@ export function SiteHeaderNav({ user }: { user: User | null }) {
           </Link>
         ))}
         <Button asChild size="sm" className="ml-2">
-          <Link href="/rooms">Reservasi</Link>
+          <Link href="/booking">Pesan kamar</Link>
         </Button>
         {user ? (
           <div className="flex items-center gap-4 border-l border-line pl-7">
@@ -104,7 +104,7 @@ export function SiteHeaderNav({ user }: { user: User | null }) {
                 </>
               )}
               <Button asChild className="mt-6 w-full" onClick={() => setMenuOpen(false)}>
-                <Link href="/rooms">Reservasi</Link>
+                <Link href="/booking">Pesan kamar</Link>
               </Button>
               {user && (
                 <div className="mt-4">

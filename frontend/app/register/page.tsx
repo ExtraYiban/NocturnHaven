@@ -1,20 +1,15 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import Link from "next/link";
 
 import { AuthCard } from "@/components/auth/auth-card";
 import { RegisterForm } from "@/components/auth/register-form";
-import { currentUser } from "@/lib/api/server";
 
 export const metadata: Metadata = {
   title: "Pendaftaran Akun Tamu Baru",
   description: "Buat akun tamu Nocturn Haven untuk memesan kamar.",
 };
 
-export default async function RegisterPage() {
-  const user = await currentUser();
-  if (user?.role === "ADMIN") redirect("/admin");
-
+export default function RegisterPage() {
   return (
     <AuthCard
       eyebrow="Reservasi tamu"

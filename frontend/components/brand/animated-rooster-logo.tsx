@@ -1,7 +1,5 @@
-"use client";
-
 import { cn } from "cn";
-import { memo, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 
 import { site } from "@/lib/site";
 
@@ -85,7 +83,7 @@ function RoosterArtwork() {
   );
 }
 
-export const AnimatedRoosterLogo = memo(function AnimatedRoosterLogo({
+export function AnimatedRoosterLogo({
   variant = "full",
   size = "sm",
   animated,
@@ -129,4 +127,4 @@ export const AnimatedRoosterLogo = memo(function AnimatedRoosterLogo({
       )}
     </span>
   );
-});
+}

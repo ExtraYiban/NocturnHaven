@@ -42,7 +42,6 @@ export function RegisterForm() {
         email: values.email,
       });
       router.push(`/login?${query.toString()}`);
-      router.refresh();
     },
     onError: (error: unknown) => {
       const mapped = fieldErrors(error);

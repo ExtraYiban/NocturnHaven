@@ -13,7 +13,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Field, TextInput } from "@/components/ui/field";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useHydrated } from "@/hooks/use-hydrated";
-import { toISODate } from "@/lib/format";
+import { fromISODate, toISODate } from "@/lib/format";
 import { searchSchema, type SearchValues } from "@/lib/validations/forms";
 
 const dateLabel = (date: Date | undefined) =>
@@ -21,18 +21,30 @@ const dateLabel = (date: Date | undefined) =>
     ? date.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })
     : "Belum dipilih";
 
-export function SearchForm() {
+interface SearchFormProps {
+  destination?: string;
+  submitLabel?: string;
+  heading?: string;
+  initialValues?: { check_in: string; check_out: string; guests: number };
+}
+
+export function SearchForm({
+  destination = "/rooms",
+  submitLabel = "Lihat kamar tersedia",
+  heading = "Rencanakan menginap Anda",
+  initialValues,
+}: SearchFormProps) {
   const router = useRouter();
   const hydrated = useHydrated();
   const today = new Date();
-  const initial = {
+  const initial = initialValues ?? {
     check_in: toISODate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)),
     check_out: toISODate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 3)),
     guests: 2,
   };
   const [range, setRange] = useState<DateRange>({
-    from: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1),
-    to: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 3),
+    from: fromISODate(initial.check_in),
+    to: fromISODate(initial.check_out),
   });
   const {
     register,
@@ -52,7 +64,7 @@ export function SearchForm() {
       check_out: values.check_out,
       guests: String(values.guests),
     });
-    router.push(`/rooms?${query.toString()}`);
+    router.push(`${destination}?${query.toString()}`);
   });
 
   return (
@@ -61,7 +73,7 @@ export function SearchForm() {
         <div>
           <p className="eyebrow">Reservasi langsung</p>
           <h2 className="mt-3 font-serif text-2xl font-normal text-charcoal">
-            Rencanakan menginap Anda
+            {heading}
           </h2>
         </div>
         <CalendarDays size={22} strokeWidth={1.5} className="mt-1 shrink-0 text-gold-deep" aria-hidden />
@@ -125,7 +137,7 @@ export function SearchForm() {
           />
         </Field>
         <Button type="submit" size="lg" disabled={!hydrated} className="w-full sm:w-auto">
-          Lihat kamar tersedia <ArrowRight size={18} strokeWidth={1.5} aria-hidden />
+          {submitLabel} <ArrowRight size={18} strokeWidth={1.5} aria-hidden />
         </Button>
       </div>
     </form>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 
 import { AnimatedRoosterLogo } from "@/components/brand/animated-rooster-logo";
 import { RoomCatalog } from "@/components/room-catalog";
@@ -60,7 +61,7 @@ export default async function HomePage() {
               variant="outline"
               className="border-beige/60 text-white hover:border-white hover:bg-white hover:text-charcoal"
             >
-              <a href="#reservasi">Rencanakan menginap</a>
+              <Link href="/booking">Rencanakan menginap</Link>
             </Button>
           </div>
         </div>

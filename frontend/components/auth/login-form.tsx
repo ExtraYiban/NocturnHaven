@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Eye, EyeOff } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -22,7 +22,6 @@ export function LoginForm() {
   const router = useRouter();
   const hydrated = useHydrated();
   const searchParams = useSearchParams();
-  const queryClient = useQueryClient();
   const [showPassword, setShowPassword] = useState(false);
   const {
     register,
@@ -41,7 +40,6 @@ export function LoginForm() {
   const mutation = useMutation({
     mutationFn: (values: LoginValues) => api.login(values),
     onSuccess: (user) => {
-      queryClient.invalidateQueries();
       router.replace(safeDestination(searchParams.get("next"), user.role));
       router.refresh();
     },

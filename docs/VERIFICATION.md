@@ -181,7 +181,32 @@ Pemeriksaan tambahan (spesifikasi sementara, dihapus setelah dijalankan):
 
 Teks dan selector yang dipakai e2e tetap persis (`Pendaftaran Akun Tamu Baru`, `Kamar tersedia`, `Konfirmasi reservasi`, `Cari kamar tersedia`, `Lihat detail tipe kamar`, `Masuk`, `Buat Akun`, `Keluar`, `Buat Reservasi`, `Kirim pembayaran`, `Setujui`, `Tolak`, `Simpan perubahan`, `Check-in`, `Check-out`, `Kirim ulasan`, `Batalkan reservasi`, `Ekspor CSV`, dan lain-lain), demikian pula `input[name="password"]`, `select#status`, `input[type="file"]`, dan struktur `tbody tr` / `article` / `ol li`.
 
-## 9. Gate yang tidak dapat dijalankan
+## 9. Pemisahan CTA, alur berlangkah, dan latensi yang dirasakan (T-19/T-20/T-21)
+
+Gate dijalankan ulang setelah perubahan navigasi, penambahan lima rute reservasi berlangkah, perbaikan tirai/form auth, dan penguatan animasi lambang. Database di-reset ke seed sebelum e2e; port backend 8000 dipakai server lain sehingga e2e memakai `BACKEND_PORT=8001` dan `BACKEND_ORIGIN=http://127.0.0.1:8001` (konfigurasi kini mendukung keduanya).
+
+```text
+npm run lint            → 0 error, 0 warning
+npx tsc --noEmit        → 0 error
+npm run build           → compiled successfully, 22 entri rute (termasuk /icon.svg) + Proxy
+npm run test:e2e        → 6 passed (35.9s), tanpa peringatan LCP
+pytest -q               → 64 passed, 1 deprecation warning (httpx/starlette)
+```
+
+Selama e2e, dev server Next sesekali mencatat `destination stream errored while writing data`; tidak ada test yang gagal dan pesan itu tidak muncul pada `next build`.
+
+Pemeriksaan tambahan (spesifikasi sementara, dihapus setelah dijalankan):
+
+- **Peta CTA:** `Kamar`/`Lihat kamar` → `/rooms`; `Pesan kamar` dan `Rencanakan menginap` → `/booking`; `Reservasi saya` → `/bookings`; `Ubah pencarian` → `/#reservasi`; `Ubah tanggal` → `/booking?...`; `Pesan Kamar {n}` → `/booking/new`. Tidak ada `href="#"` atau CTA tanpa tujuan.
+- **Alur baru:** tiga pemeriksaan sementara lolos (14,3 s). Dengan akun Guest demo, alur `/booking` → `guest-details` → `review` → `payment` → `confirmation` → `/bookings/{id}?payment=1` berhasil; kamar dan harga diambil dari `/availability`, identitas dari `/auth/me`, reservasi dibuat sekali lewat `POST /bookings`, dan konfirmasi menampilkan Booking dari API. Konfirmasi menggantikan langkah bayar pada riwayat peramban sehingga tombol kembali tidak mengirim POST kedua. Query URL menjaga tanggal/tamu/kamar saat tombol kembali atau langkah lain diklik. Rute legacy `/booking/new` dan `/bookings/[id]` tetap dipakai enam skenario e2e.
+- **Tanggal:** `/booking?check_in=...` tanpa `check_out` menghasilkan `check_out` dua hari setelah `check_in`, bukan tanggal default yang bisa mendahului `check_in`. Nilai tanggal tidak valid ditolak sebelum dipakai.
+- **Responsivitas:** kelima halaman alur baru diuji pada 1440/1024/768/390px; `h1` terlihat dan `scrollWidth - innerWidth <= 2px` pada semua kombinasi.
+- **Animasi:** `animationName` pada `.nh-rooster__emblem` = `nh-emblem-breathe` dan pada bulu = `nh-feather-rise`, keduanya `infinite`; hover pada lambang yang terlihat mengubah durasi bulu menjadi `2,4 s`. Dengan `reducedMotion: reduce`, keduanya menjadi `none` dan tirai ber-`visibility: hidden`. Gerakan mencakup jengger, ekor, head tilt, kilau, dan “napas” lambang; hover mempercepat siklus tanpa menjadi syarat animasi pertama.
+- **Auth:** tirai hanya 150 ms sekali saat aplikasi dimuat dan tidak dibuat ulang per `pathname`; halaman login/register tidak lagi menunggu `currentUser()` dari server; `router.refresh()` ganda dihapus; permintaan backend punya timeout 3 s (server) / 10 s (client); foto auth tetap `eager` dengan `sizes` dibatasi sehingga peringatan LCP tidak muncul.
+
+Teks dan selector e2e tetap persis, termasuk `Masuk`, `Buat Akun`, `Pendaftaran Akun Tamu Baru`, `Kamar tersedia`, `/^Pesan Kamar \d+/`, `Konfirmasi reservasi`, `Buat Reservasi`, `input[name="password"]`, `input[type="file"]`, `Kirim pembayaran`, `Menunggu verifikasi Admin`, `Setujui`, `Pembayaran berhasil diverifikasi.`, `Setujui`/`Tolak`, `Alasan penolakan`, `Ekspor CSV`, dan `/login?next=`.
+
+## 10. Gate yang tidak dapat dijalankan
 
 - Docker CLI tidak tersedia, sehingga `docker-compose.yml` tidak dijalankan. File tetap dibuat dan strukturnya diperiksa; seluruh verifikasi di atas memakai PostgreSQL lokal dan Uvicorn langsung.
 - Tidak ada pengujian pada Safari/Firefox; hanya Chrome yang tersedia. Klaim kompatibilitas dibatasi pada peramban modern desktop/mobile menurut desain responsif, bukan hasil uji lintas-peramban.

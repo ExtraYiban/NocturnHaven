@@ -21,7 +21,7 @@ export function AuthCard({ eyebrow, title, description, children, footer }: Auth
           alt="Interior kamar Nocturn Haven"
           fill
           loading="eager"
-          sizes="50vw"
+          sizes="(max-width: 1180px) 0px, 42vw"
           className="object-cover"
         />
         <div className="absolute inset-0 bg-charcoal/35" aria-hidden />

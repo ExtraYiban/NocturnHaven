@@ -14,6 +14,7 @@ async function backendFetch(path: string, init: RequestInit = {}): Promise<Respo
     return await fetch(`${BASE}${path}`, {
       ...init,
       cache: "no-store",
+      signal: AbortSignal.timeout(3_000),
       headers: {
         ...(init.body ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Cookie: `hotel_session=${token}` } : {}),

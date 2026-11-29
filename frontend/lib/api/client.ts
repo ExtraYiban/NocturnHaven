@@ -31,6 +31,7 @@ export class ApiClientError extends Error {
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${BASE}${path}`, {
     ...init,
+    signal: init.signal ?? AbortSignal.timeout(10_000),
     headers: {
       ...(init.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
       ...init.headers,

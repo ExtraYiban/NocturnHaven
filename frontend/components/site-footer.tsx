@@ -21,7 +21,13 @@ export function SiteFooter() {
         <nav aria-label="Navigasi kaki halaman" className="flex flex-col gap-3 lg:col-span-3">
           <p className="text-sm uppercase tracking-[0.14em] text-gold">Jelajahi</p>
           <Link href="/rooms" className="inline-flex min-h-12 items-center text-sm text-beige/80 hover:text-white">
-            Kamar
+            Lihat kamar
+          </Link>
+          <Link href="/booking" className="inline-flex min-h-12 items-center text-sm text-beige/80 hover:text-white">
+            Pesan kamar
+          </Link>
+          <Link href="/bookings" className="inline-flex min-h-12 items-center text-sm text-beige/80 hover:text-white">
+            Reservasi saya
           </Link>
           <Link href="/login" className="inline-flex min-h-12 items-center text-sm text-beige/80 hover:text-white">
             Masuk

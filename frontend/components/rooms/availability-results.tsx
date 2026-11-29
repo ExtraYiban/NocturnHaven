@@ -58,6 +58,12 @@ export function AvailabilityResults({ checkIn, checkOut, guests, role }: Availab
     return [...result.values()];
   }, [query.data]);
 
+  const flowQuery = new URLSearchParams({
+    check_in: checkIn,
+    check_out: checkOut,
+    guests: String(guests),
+  });
+  const changeDatesHref = `/booking?${flowQuery.toString()}`;
   const next = selectedRoom
     ? `/booking/new?room_id=${selectedRoom.id}&check_in_date=${checkIn}&check_out_date=${checkOut}&guests=${guests}`
     : "";
@@ -85,7 +91,7 @@ export function AvailabilityResults({ checkIn, checkOut, guests, role }: Availab
             <p className="text-sm uppercase tracking-[0.1em] text-ink-muted">Tamu</p>
             <p className="mt-1 tabular-nums text-charcoal">{guests} orang</p>
           </div>
-          <Link href="/" className="inline-flex min-h-12 items-center border-b border-gold text-charcoal">
+          <Link href="/#reservasi" className="inline-flex min-h-12 items-center border-b border-gold text-charcoal">
             Ubah pencarian
           </Link>
         </div>
@@ -108,7 +114,7 @@ export function AvailabilityResults({ checkIn, checkOut, guests, role }: Availab
           <p className="font-serif text-xl text-charcoal">Tidak ada kamar untuk tanggal ini</p>
           <p className="mt-2 text-sm text-ink-muted">Coba ubah tanggal atau kurangi jumlah tamu.</p>
           <Button asChild className="mt-6">
-            <Link href="/">Ubah tanggal</Link>
+            <Link href={changeDatesHref}>Ubah tanggal</Link>
           </Button>
         </div>
       )}
