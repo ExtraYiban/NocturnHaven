@@ -52,7 +52,12 @@ export default async function HomePage() {
             Ruang yang tenang, detail yang dipikirkan matang, dan reservasi yang jelas dari awal hingga akhir menginap.
           </p>
           <div className="mt-9 flex flex-wrap gap-4">
-            <Button asChild size="lg">
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="border-beige/60 text-white hover:border-white hover:bg-white hover:text-charcoal"
+            >
               <a href="#akomodasi">Jelajahi kamar</a>
             </Button>
             <Button

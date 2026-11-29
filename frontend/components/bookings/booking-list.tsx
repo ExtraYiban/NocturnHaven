@@ -10,7 +10,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { api, errorMessage } from "@/lib/api/client";
 import { formatDateShort, formatIDR } from "@/lib/format";
 import { roomTypeName } from "@/lib/labels";
-import type { BookingStatus } from "@/lib/api/types";
+import type { Booking, BookingStatus } from "@/lib/api/types";
 
 const STATUS_OPTIONS: { value: BookingStatus | ""; label: string }[] = [
   { value: "", label: "Semua status" },
@@ -20,6 +20,21 @@ const STATUS_OPTIONS: { value: BookingStatus | ""; label: string }[] = [
   { value: "CHECKED_OUT", label: "Check-out" },
   { value: "CANCELLED", label: "Dibatalkan" },
 ];
+
+/** NFR-USE-02: aksi mengikuti status; invoice masuk Gate 3 sehingga belum tersedia. */
+function contextualAction(booking: Booking): { label: string; href: string } | null {
+  const paymentStatus = booking.payment?.status;
+  if (
+    paymentStatus === "REJECTED" ||
+    (booking.status === "PENDING_PAYMENT" && paymentStatus !== "PENDING_VERIFICATION")
+  ) {
+    return { label: "Bayar Sekarang", href: `/bookings/${booking.id}#pembayaran` };
+  }
+  if (booking.status === "CHECKED_OUT" && booking.actions.review.allowed && !booking.review) {
+    return { label: "Beri Ulasan", href: `/bookings/${booking.id}#ulasan` };
+  }
+  return null;
+}
 
 export function BookingList() {
   const [status, setStatus] = useState<BookingStatus | "">("");
@@ -92,27 +107,40 @@ export function BookingList() {
                 </tr>
               </thead>
               <tbody>
-                {data.items.map((booking) => (
-                  <tr key={booking.id} className="border-t border-line">
-                    <td className="px-5 py-4">
-                      <p className="font-medium text-charcoal">Kamar {booking.room.room_number}</p>
-                      <p className="mt-1 text-sm text-ink-muted">{roomTypeName(booking.room.room_type_name)}</p>
-                    </td>
-                    <td className="px-5 py-4 tabular-nums text-ink-secondary">
-                      {formatDateShort(booking.check_in_date)} — {formatDateShort(booking.check_out_date)}
-                    </td>
-                    <td className="px-5 py-4"><StatusBadge status={booking.status} /></td>
-                    <td className="px-5 py-4 text-right tabular-nums text-charcoal">{formatIDR(booking.total_amount)}</td>
-                    <td className="px-5 py-4 text-right">
-                      <Link
-                        href={`/bookings/${booking.id}`}
-                        className="inline-flex min-h-12 items-center text-charcoal underline underline-offset-4"
-                      >
-                        Detail
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
+                {data.items.map((booking) => {
+                  const action = contextualAction(booking);
+                  return (
+                    <tr key={booking.id} className="border-t border-line">
+                      <td className="px-5 py-4">
+                        <p className="font-medium text-charcoal">Kamar {booking.room.room_number}</p>
+                        <p className="mt-1 text-sm text-ink-muted">{roomTypeName(booking.room.room_type_name)}</p>
+                      </td>
+                      <td className="px-5 py-4 tabular-nums text-ink-secondary">
+                        {formatDateShort(booking.check_in_date)} — {formatDateShort(booking.check_out_date)}
+                      </td>
+                      <td className="px-5 py-4"><StatusBadge status={booking.status} /></td>
+                      <td className="px-5 py-4 text-right tabular-nums text-charcoal">{formatIDR(booking.total_amount)}</td>
+                      <td className="px-5 py-4 text-right">
+                        <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-2">
+                          {action && (
+                            <Link
+                              href={action.href}
+                              className="inline-flex min-h-12 items-center border-b border-gold text-charcoal"
+                            >
+                              {action.label}
+                            </Link>
+                          )}
+                          <Link
+                            href={`/bookings/${booking.id}`}
+                            className="inline-flex min-h-12 items-center text-charcoal underline underline-offset-4"
+                          >
+                            Detail
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -2,12 +2,10 @@ import Link from "next/link";
 
 import { AnimatedRoosterLogo } from "@/components/brand/animated-rooster-logo";
 import { SiteHeaderNav } from "@/components/site-header-nav";
-import { currentUser } from "@/lib/api/server";
+import type { User } from "@/lib/api/types";
 import { site } from "@/lib/site";
 
-export async function SiteHeader() {
-  const user = await currentUser();
-
+export function SiteHeader({ user }: { user: User | null }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ivory/95">
       <div className="mx-auto flex h-[76px] w-full max-w-[1440px] items-center gap-8 px-6 lg:px-10">

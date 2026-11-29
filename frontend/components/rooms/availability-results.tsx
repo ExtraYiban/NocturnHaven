@@ -140,6 +140,12 @@ export function AvailabilityResults({ checkIn, checkOut, guests, role }: Availab
                   <p className="mt-3 max-w-xl text-sm leading-6 text-ink-muted">
                     {group.description ?? "Kamar dengan fasilitas standar hotel."}
                   </p>
+                  <Link
+                    href={`/rooms/${group.id}`}
+                    className="mt-4 inline-flex min-h-12 items-center border-b border-gold text-sm text-charcoal"
+                  >
+                    Lihat detail tipe kamar
+                  </Link>
                 </div>
                 <div className="text-right">
                   <p className="text-sm text-ink-muted">Kapasitas · {group.capacity} tamu</p>

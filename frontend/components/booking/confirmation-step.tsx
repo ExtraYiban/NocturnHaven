@@ -71,7 +71,7 @@ export function ConfirmationStep({ bookingId }: { bookingId: string | null }) {
         </div>
       </dl>
       <Button asChild size="lg" className="mt-8">
-        <Link href={`/bookings/${data.id}?payment=1`}>Lihat instruksi pembayaran</Link>
+        <Link href={`/bookings/${data.id}#pembayaran`}>Lihat instruksi pembayaran</Link>
       </Button>
     </section>
   );

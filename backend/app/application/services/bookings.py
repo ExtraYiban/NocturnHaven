@@ -73,7 +73,7 @@ class BookingService:
                 total=total, now=self._clock.now(),
             )
             saved = uow.booking_writer.add(booking)
-            # BR-05: Payment UNPAID/UNSET dibuat otomatis dalam UoW yang sama.
+            # FR-BOOK-01 / D-02: Payment UNPAID/UNSET dibuat dalam UoW yang sama.
             from app.domain.entities.payment import Payment
 
             uow.payments.add(Payment.create(booking=saved, amount=Decimal(str(total.amount))))

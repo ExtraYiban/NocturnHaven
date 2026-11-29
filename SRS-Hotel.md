@@ -1,671 +1,242 @@
-## **SOFTWARE REQUIREMENTS SPECIFICATION** 
-
-## **HOTEL MANAGEMENT SYSTEM** 
-
-# **1. Pendahuluan** 
-
-### **1.1 Tujuan Dokumen** 
-
-SRS ini mendefinisikan kebutuhan fungsional dan non-fungsional Hotel Management System sebagai acuan bersama bagi tim pengembang, penguji, dan pihak yang melakukan review proyek. Dokumen digunakan untuk memastikan bahwa seluruh anggota memiliki pemahaman yang sama mengenai ruang lingkup, perilaku, aturan, dan kriteria penerimaan sistem. 
-
-### **1.2 Tujuan Sistem** 
-
-1. Menyediakan pengelolaan informasi kamar dan tipe kamar secara terstruktur. 
-
-2. Memfasilitasi proses reservasi tamu dari pemilihan kamar sampai konfirmasi pemesanan. 
-
-3. Mencatat dan mengelola pembayaran yang berkaitan dengan reservasi. 
-
-4. Mendukung proses operasional check-in dan check-out. 
-
-5. Menyediakan riwayat reservasi bagi Guest. 
-
-6. Memungkinkan Guest memberikan ulasan setelah menyelesaikan masa menginap. 
-
-7. Menyediakan informasi dan laporan dasar yang dibutuhkan Admin untuk operasional hotel. 
-
-### **1.3 Ruang Lingkup** 
-
-1. MVP mencakup pengunjung, akun Guest dan Admin, pengelolaan tipe kamar, pengelolaan unit kamar, ketersediaan kamar, reservasi, pembayaran dan verifikasi pembayaran, check-in, check-out, riwayat reservasi, ulasan, serta laporan dasar. 
-
-### **1.4 Di Luar Ruang Lingkup MVP** 
-
-1. OTP melalui email atau WhatsApp. 
-
-2. Integrasi payment gateway dan verifikasi pembayaran otomatis. 
-
-3. Integrasi WhatsApp dan notifikasi email otomatis. 
-
-4. Reschedule otomatis dan mekanisme refund lanjutan. 
-
-5. QR/e-voucher sebagai mekanisme utama kedatangan. 
-
-6. Program loyalty point dan membership tier. 
-
-7. Dynamic pricing kompleks berdasarkan weekend/peak season. 
-
-8. Analitik lanjutan dan forecasting. 
-
-Fitur-fitur tersebut tidak dianggap tidak berguna. Fitur tersebut ditempatkan sebagai kandidat pengembangan berikutnya agar MVP dapat diselesaikan dengan ruang lingkup yang terkendali. 
-
-### **1.5 Definisi Dan Istilah** 
-
-|**Istilah**|**Definisi**|
-|---|---|
-|Visitor|Pengunjung yang belum memiliki sesi akun dan<br>hanya mengakses informasi publik.|
-|User|Istilah umum untuk pengguna sistem.|
-|Guest|Pengguna terdaftar yang melakukan aktivitas<br>sebagai tamu hotel.|
-|Admin|Pengguna yang memiliki wewenang untuk<br>mengelola data dan operasional hotel.|
-|Room Type|Kategori kamar seperti Standard, Deluxe, atau<br>Suite.|
-|Room|Unit kamar fisik yang memiliki nomor kamar<br>dan termasuk dalam satu Room Type.|
-|Booking|Data reservasi yang dibuat Guest untuk periode<br>menginap tertentu.|
-|Payment|Data pembayaran yang berkaitan dengan suatu<br>Booking.|
-|Check-in|Proses konfirmasi kedatangan dan dimulainya<br>masa menginap.|
-|Check-out|Proses konfirmasi berakhirnya masa menginap.|
-|Review|Ulasan dan rating yang diberikan Guest setelah<br>menyelesaikan masa menginap.|
-
-
-
-## **1. Deskripsi Umum Sistem** 
-
-### **2.1 Perspektif Produk** 
-
-Hotel Management System merupakan sistem terintegrasi untuk mendukung alur utama operasional reservasi hotel. Sistem memiliki dua kelompok pengguna terautentikasi utama, yaitu Guest dan Admin, serta Visitor sebagai pengunjung publik. 
-
-### **2.2 Aktor Sistem** 
-
-|**Aktor**|**Deskripsi**|**Akses Utama**|
-|---|---|---|
-|Visitor|Pengunjung yang belum login.|Informasi publik, tipe kamar,<br>informasi hotel, registrasi,<br>login.|
-|Guest|Pengguna terdaftar yang<br>melakukan reservasi.|Kamar, availability, booking,<br>pembayaran, riwayat, review.|
-|Admin|Pengelola sistem dan<br>operasional hotel.|User, kamar, booking,<br>payment, check-in/out, laporan.|
-
-
-
-### **2.3 Alur Utama Sistem** 
-
-Alur utama MVP ditetapkan sebagai berikut: 
-
-Visitor → Register/Login → Melihat Kamar → Booking → Pembayaran → Verifikasi → Check-in → Menginap → Check-out → Review 
-
-### **2.4 Asumsi** 
-
-- Hotel memiliki daftar tipe kamar dan unit kamar yang dapat dikelola Admin. 
-
-- Setiap unit kamar memiliki nomor unik. 
-
-- Guest harus memiliki akun sebelum membuat Booking. 
-
-- Satu Booking berkaitan dengan satu Guest dan satu unit kamar pada MVP. 
-
-- Pembayaran untuk MVP dapat diverifikasi oleh Admin berdasarkan data atau bukti pembayaran yang diberikan Guest. 
-
-- Review hanya dapat diberikan setelah Guest menyelesaikan proses check-out. 
-
-### **2.5 Batasan** 
-
-- MVP berfokus pada satu hotel dan satu lingkungan operasional hotel. 
-
-- MVP tidak mendefinisikan integrasi pihak ketiga sebagai kebutuhan wajib. 
-
-- Aturan pajak, refund, reschedule, dan promo kompleks belum menjadi bagian inti MVP. 
-
-- SRS ini mendefinisikan perilaku sistem, bukan rancangan implementasi teknis.\ 
-
-### **3. Kebutuhan Fungsional** 
-
-Setiap requirement berikut ditulis agar dapat diuji. Format umum meliputi ID, nama, aktor, tujuan, input, proses, output, precondition, postcondition, dan alur alternatif bila diperlukan. 
-
-#### **a. FR-AUTH-01 - Registrasi Akun** 
-
-|**Atribut**|**Spesifikasi**|
-|---|---|
-|Actor|Visitor|
-|Tujuan|Membuat akun Guest baru.|
-|Input|Nama lengkap, email, nomor telepon, password.|
-|Proses|Sistem memvalidasi data wajib. Sistem memeriksa keunikan<br>email. Sistem membuat akun.|
-|Precondition|Akun dengan email tersebut belum terdaftar.|
-|Output|Akun Guest berhasil dibuat.|
-|Postcondition|Akun Guest berhasil dibuat.|
-|Alternative/Exception Flow|Jika email sudah terdaftar atau data tidak valid, sistem<br>menolak registrasi dan menampilkan alasan.|
-
-
-
-#### **b. FR-AUTH-02 - Login** 
-
-|**Atribut**|**Spesifikasi**|
-|---|---|
-|Actor|Guest/Admin|
-|Tujuan|Mengakses fungsi sesuai hak akses.|
-|Input|Email, password.|
-|Proses|Sistem memvalidasi kredensial. Sistem menentukan hak akses<br>berdasarkan peran.|
-|Precondition|Akun terdaftar dan aktif.|
-|Output|Pengguna masuk ke area sesuai perannya.|
-|Postcondition|Pengguna masuk ke area sesuai perannya.|
-|Alternative/Exception Flow|Jika kredensial salah atau akun nonaktif, akses ditolak.|
-
-
-
-#### **c. FR-AUTH-03 - Logout** 
-
-|**Atribut**|**Spesifikasi**|
-|---|---|
-|Actor|Guest/Admin|
-|Tujuan|Mengakhiri sesi pengguna.|
-|Input|Tidak ada input langsung.|
-|Proses|Sistem mengakhiri sesi aktif.|
-|Precondition|Pengguna sedang login.|
-|Output|Sesi pengguna berakhir.|
-|Postcondition|Sesi pengguna berakhir.|
-|Alternative/Exception Flow|Tidak ada alur alternatif khusus yang ditetapkan.|
-
-
-
-#### **d. FR-USER-01 - Melihat Daftar Pengguna** 
-
-|**Atribut**|**Spesifikasi**|
-|---|---|
-|Actor|Admin|
-|Tujuan|Melihat akun Guest yang terdaftar.|
-|Input|Tidak ada input langsung.|
-|Proses|Sistem menampilkan daftar pengguna sesuai kewenangan<br>Admin.|
-|Precondition|Admin sudah login.|
-|Output|Daftar pengguna ditampilkan.|
-|Postcondition|Daftar pengguna ditampilkan.|
-|Alternative/Exception Flow|Tidak ada alur alternatif khusus yang ditetapkan.|
-
-
-
-#### **e. FR-USER-02 - Mengaktifkan/Menonaktifkan Pengguna** 
-
-|**Atribut**|**Spesifikasi**|
-|---|---|
-|Actor|Admin|
-|Tujuan|Mengelola status akun Guest.|
-|Input|Identitas pengguna, status baru.|
-|Proses|Admin memilih pengguna. Admin mengubah status. Sistem<br>menyimpan perubahan.|
-|Precondition|Admin sudah login.|
-|Output|Status akun berubah.|
-|Postcondition|Status akun berubah.|
-|Alternative/Exception Flow|Akun yang dinonaktifkan tidak dapat melakukan login.|
-
-
-
-#### **f. FR-ROOMTYPE-01 - Membuat Tipe Kamar** 
-
-|**Atribut**|**Spesifikasi**|
-|---|---|
-|Actor|Admin|
-|Tujuan|Menambahkan kategori kamar.|
-|Input|Nama, deskripsi, kapasitas, harga per malam.|
-|Proses|Sistem memvalidasi data. Sistem menyimpan tipe kamar.|
-|Precondition|Admin sudah login.|
-|Output|Room Type tersedia untuk digunakan.|
-|Postcondition|Room Type tersedia untuk digunakan.|
-|Alternative/Exception Flow|Tidak ada alur alternatif khusus yang ditetapkan.|
-
-
-
-#### **g. FR-ROOMTYPE-02 - Mengelola Tipe Kamar** 
-
-|**Atribut**|**Spesifikasi**|
-|---|---|
-|Actor|Admin|
-|Tujuan|Melihat, mengubah, atau menghapus data tipe kamar.|
-|Input|Identitas dan data Room Type.|
-|Proses|Sistem menampilkan data. Admin dapat memperbarui data.<br>Sistem memvalidasi penghapusan terhadap data yang masih<br>digunakan.|
-|Precondition|Admin sudah login.|
-|Output|Data Room Type sesuai perubahan yang valid.|
-|Postcondition|Data Room Type sesuai perubahan yang valid.|
-|Alternative/Exception Flow|Penghapusan ditolak jika masih memiliki keterkaitan dengan data<br>yang tidak boleh terputus.|
-
-
-
-#### **h. FR-ROOM-01 - Mengelola Unit Kamar** 
-
-|**Atribut**|**Spesifikasi**|
-|---|---|
-|Actor|Admin|
-|Tujuan|Menambah, melihat, mengubah, dan menghapus unit kamar.|
-|Input|Nomor kamar, Room Type, status kamar.|
-|Proses|Sistem memvalidasi nomor kamar. Sistem menyimpan atau<br>memperbarui data.|
-|Precondition|Admin sudah login.|
-|Output|Data Room tersimpan atau diperbarui.|
-|Postcondition|Data Room tersimpan atau diperbarui.|
-|Alternative/Exception Flow|Nomor kamar yang sudah digunakan tidak boleh diduplikasi.|
-
-
-
-#### **i. FR-ROOM-02 - Melihat Ketersediaan Kamar** 
-
-|**Atribut**|**Spesifikasi**|
-|---|---|
-|Actor|Visitor/Guest|
-|Tujuan|Mengetahui kamar yang dapat dipesan pada periode tertentu.|
-|Input|Tanggal check-in, tanggal check-out.|
-|Proses|Sistem memeriksa periode booking yang sudah ada dan kondisi<br>unit kamar. Sistem menampilkan kamar yang memenuhi syarat.|
-|Precondition|Tanggal valid.|
-|Output|Daftar kamar yang tersedia ditampilkan.|
-|Postcondition|Daftar kamar yang tersedia ditampilkan.|
-|Alternative/Exception Flow|Jika tidak ada kamar tersedia, sistem menampilkan informasi<br>bahwa kamar tidak tersedia.|
-
-
-
-#### **j. FR-BOOK-01 - Membuat Booking** 
-
-|**Atribut**|**Spesifikasi**|
-|---|---|
-|Actor|Guest|
-|Tujuan|Membuat reservasi kamar.|
-|Input|Room, tanggal check-in, tanggal check-out, jumlah tamu.|
-|Proses|Sistem memvalidasi tanggal dan kapasitas. Sistem memeriksa<br>availability. Sistem menghitung total. Sistem membuat Booking.|
-|Precondition|Guest login; tanggal valid; kamar tersedia.|
-|Output|Booking dibuat dengan status pembayaran yang sesuai.|
-|Postcondition|Booking dibuat dengan status pembayaran yang sesuai.|
-|Alternative/Exception Flow|Jika kamar tidak tersedia atau data tidak valid, Booking tidak<br>dibuat.|
-
-
-
-#### **J. FR-BOOK-02 - Melihat Detail Booking** 
-
-|**Atribut**|**Spesifikasi**|
-|---|---|
-|Actor|Guest/Admin|
-|Tujuan|Melihat informasi reservasi.|
-|Input|Identitas Booking.|
-|Proses|Sistem mengambil dan menampilkan detail Booking sesuai hak<br>akses.|
-|Precondition|Booking tersedia dan pengguna berwenang.|
-|Output|Detail Booking ditampilkan.|
-|Postcondition|Detail Booking ditampilkan.|
-|Alternative/Exception Flow|Tidak ada alur alternatif khusus yang ditetapkan.|
-
-
-
-#### **k. FR-BOOK-03 - Melihat Riwayat Booking** 
-
-|**Atribut**|**Spesifikasi**|
-|---|---|
-|Actor|Guest|
-|Tujuan|Melihat Booking miliknya.|
-|Input|Tidak ada input langsung.|
-|Proses|Sistem menampilkan daftar Booking milik Guest berdasarkan<br>status atau waktu.|
-|Precondition|Guest login.|
-|Output|Riwayat ditampilkan.|
-|Postcondition|Riwayat ditampilkan.|
-|Alternative/Exception Flow|Tidak ada alur alternatif khusus yang ditetapkan.|
-
-
-
-#### **l. FR-BOOK-04 - Membatalkan Booking** 
-
-|**Atribut**|**Spesifikasi**|
-|---|---|
-|Actor|Guest|
-|Tujuan|Membatalkan Booking yang memenuhi aturan pembatalan.|
-|Input|Identitas Booking.|
-|Proses|Sistem memeriksa status dan aturan pembatalan. Sistem<br>mengubah status Booking jika memenuhi syarat.|
-|Precondition|Guest memiliki Booking yang dapat dibatalkan.|
-|Output|Booking berstatus Cancelled.|
-|Postcondition|Booking berstatus Cancelled.|
-|Alternative/Exception Flow|Jika Booking sudah tidak dapat dibatalkan, sistem menolak<br>permintaan.|
-
-
-
-#### **m. FR-PAY-01 - Mencatat Pembayaran** 
-
-|**Atribut**|**Spesifikasi**|
-|---|---|
-|Actor|Guest|
-|Tujuan|Mengirimkan informasi pembayaran untuk Booking.|
-|Input|Booking, metode pembayaran, bukti pembayaran jika diperlukan.|
-|Proses|Sistem menerima data pembayaran. Sistem mengaitkan Payment<br>dengan Booking.|
-|Precondition|Booking dibuat dan dapat dibayar.|
-|Output|Payment tercatat.|
-|Postcondition|Payment tercatat.|
-|Alternative/Exception Flow|Tidak ada alur alternatif khusus yang ditetapkan.|
-
-
-
-#### **n. FR-PAY-02 - Memverifikasi Pembayaran** 
-
-|**Atribut**|**Spesifikasi**|
-|---|---|
-|Actor|Admin|
-|Tujuan|Memastikan pembayaran Booking.|
-|Input|Identitas Payment, keputusan verifikasi.|
-|Proses|Admin melihat data/bukti. Admin menyetujui atau menolak.<br>Sistem memperbarui status Payment dan Booking sesuai hasil.|
-|Precondition|Admin login; Payment tersedia untuk diverifikasi.|
-|Output|Status Payment dan Booking diperbarui.|
-|Postcondition|Status Payment dan Booking diperbarui.|
-|Alternative/Exception Flow|Payment yang ditolak tidak boleh membuat Booking menjadi<br>Confirmed.|
-
-
-
-#### **O. FR-CHECKIN-01 - Check-in** 
-
-|**Atribut**|**Spesifikasi**|
-|---|---|
-|Actor|Admin|
-|Tujuan|Mencatat kedatangan Guest.|
-|Input|Identitas Booking.|
-|Proses|Sistem memeriksa Booking sudah dikonfirmasi dan memenuhi<br>syarat. Admin melakukan check-in. Sistem mencatat waktu dan<br>perubahan status.|
-|Precondition|Booking Confirmed dan memenuhi aturan check-in.|
-|Output|Booking menjadi Checked-in.|
-|Postcondition|Booking menjadi Checked-in.|
-|Alternative/Exception Flow|Jika Booking belum memenuhi syarat, check-in ditolak.|
-
-
-
-#### **P. FR-CHECKOUT-01 - Check-out** 
-
-|**Atribut**|**Spesifikasi**|
-|---|---|
-|Actor|Admin|
-|Tujuan|Mencatat Guest selesai menginap.|
-|Input|Identitas Booking.|
-|Proses|Sistem memeriksa Booking sedang Checked-in. Admin<br>melakukan check-out. Sistem mencatat waktu dan perubahan<br>status.|
-|Precondition|Booking Checked-in.|
-|Output|Booking menjadi Checked-out dan kondisi kamar diperbarui<br>sesuai aturan operasional.|
-|Postcondition|Booking menjadi Checked-out dan kondisi kamar diperbarui<br>sesuai aturan operasional.|
-|Alternative/Exception Flow|Jika Booking belum check-in, check-out ditolak.|
-
-
-
-#### **Q. FR-REVIEW-01 - Memberikan Review** 
-
-|**Atribut**|**Spesifikasi**|
-|---|---|
-|Actor|Guest|
-|Tujuan|Memberikan penilaian setelah menginap.|
-|Input|Rating 1–5, komentar.|
-|Proses|Sistem memeriksa kelayakan Guest. Sistem menyimpan review.|
-|Precondition|Guest memiliki Booking yang sudah Checked-out dan belum<br>memiliki review untuk Booking tersebut.|
-|Output|Review tersimpan.|
-|Postcondition|Review tersimpan.|
-|Alternative/Exception Flow|Review sebelum check-out atau review kedua untuk Booking<br>yang sama ditolak.|
-
-
-
-#### **R. FR-REPORT-01 - Melihat Laporan Dasar** 
-
-|**Atribut**|**Spesifikasi**|
-|---|---|
-|Actor|Admin|
-|Tujuan|Melihat ringkasan operasional.|
-|Input|Tidak ada input langsung.|
-|Proses|Sistem menghitung dan menampilkan ringkasan Booking,<br>pembayaran terverifikasi, dan kondisi kamar.|
-|Precondition|Admin login.|
-|Output|Laporan dasar ditampilkan.|
-|Postcondition|Laporan dasar ditampilkan.|
-|Alternative/Exception Flow|Tidak ada alur alternatif khusus yang ditetapkan.|
-
-
-
-### **4. Kebutuhan Non-Fungsional** 
-
-|**ID**|**Kategori / Nama**|**Requirement**|
-|---|---|---|
-|NFR-SEC-01|Keamanan Password|Password pengguna tidak boleh disimpan atau<br>ditampilkan sebagai teks biasa.|
-|NFR-SEC-02|Kontrol Akses|Fungsi Admin hanya dapat diakses oleh<br>pengguna yang memiliki hak Admin.|
-|NFR-SEC-03|Privasi Data|Guest hanya dapat melihat dan mengelola data<br>reservasi yang menjadi kewenangannya.|
-|NFR-PERF-01|Kinerja|Halaman utama dan pencarian kamar ditargetkan<br>dapat diproses dalam waktu kurang dari 2 detik<br>pada kondisi pengujian yang ditentukan.|
-|NFR-REL-01|Keandalan Data|Sistem harus menjaga konsistensi data Booking,<br>Payment, Room, dan Review.|
-|NFR-USE-01|Kemudahan<br>Penggunaan|Alur utama reservasi harus dapat dilakukan tanpa<br>memerlukan pengetahuan teknis dari pengguna.|
-|NFR-USE-02|Validasi Input|Sistem harus memberikan pesan yang jelas ketika<br>input tidak valid.|
-|NFR-MAIN-01|Maintainability|Requirement dan aturan bisnis harus<br>terdokumentasi agar perubahan berikutnya dapat<br>dilakukan secara terkontrol.|
-|NFR-COMP-01|Kompatibilitas|Antarmuka harus dapat digunakan pada<br>peramban modern pada perangkat desktop dan<br>mobile.|
-
-
-
-### **5. Aturan Bisnis** 
-
-|**ID**|**Aturan**|
-|---|---|
-|BR-01|Tanggal check-out harus lebih besar daripada tanggal check-in.|
-|BR-02|Jumlah tamu tidak boleh melebihi kapasitas Room Type yang dipilih.|
-|BR-03|Kamar dalam kondisi Maintenance tidak dapat digunakan untuk reservasi.|
-|BR-04|Satu unit kamar tidak boleh digunakan oleh dua Booking yang periode<br>menginapnya saling bertumpang tindih.|
-|BR-05|Booking harus memiliki data Payment yang terkait.|
-|BR-06|Booking belum dapat berstatus Confirmed sebelum pembayaran memenuhi<br>aturan verifikasi.|
-|BR-07|Check-in hanya dapat dilakukan terhadap Booking yang telah memenuhi<br>syarat konfirmasi.|
-|BR-08|Check-out hanya dapat dilakukan terhadap Booking yang telah Check-in.|
-|BR-09|Review hanya dapat diberikan setelah Booking berstatus Checked-out.|
-|BR-10|Satu Booking hanya dapat memiliki satu Review.|
-|BR-11|Guest hanya dapat melihat Booking yang menjadi miliknya.|
-|BR-12|Nomor kamar harus unik.|
-
-
-
-### **6. Kebutuhan Data** 
-
-|**Entitas**|**Data Utama**|**Relasi Konseptual**|
-|---|---|---|
-|User|Identitas, email, telepon, kredensial,<br>peran, status.|Dapat berperan sebagai Guest<br>atau Admin.|
-|Room Type|Nama, deskripsi, kapasitas, harga.|Memiliki<br>satu<br>atau<br>lebih<br>Room.|
-|Room|Nomor kamar, status, Room Type.|Termasuk dalam satu Room<br>Type dan dapat terkait dengan<br>Booking.|
-|Booking|Guest, Room, tanggal, jumlah tamu,<br>status, total.|Dimiliki Guest dan terkait<br>dengan Payment serta Review.|
-|Payment|Booking, metode, nominal, bukti,<br>status verifikasi.|Terkait dengan satu Booking.|
-|Review|Booking, Guest, rating, komentar,<br>waktu.|Berasal dari Booking yang<br>telah selesai.|
-
-
-
-Detail struktur penyimpanan data, atribut teknis, kunci, dan implementasi basis data belum ditetapkan dalam SRS ini. Detail tersebut menjadi bagian dari tahap perancangan setelah requirement disepakati. 
-
-### **7. Batasan Sistem** 
-
-- MVP berfokus pada proses inti satu hotel. 
-
-- Sistem harus menjaga pemisahan kewenangan antara Guest dan Admin. 
-
-- MVP tidak bergantung pada layanan eksternal sebagai syarat agar alur inti dapat berjalan. 
-
-- Kebijakan pembatalan, refund, pajak, dan promo lanjutan harus ditentukan secara eksplisit sebelum fitur tersebut dikembangkan. 
-
-- Requirement baru yang memengaruhi alur Booking harus ditinjau terhadap requirement, aturan bisnis, dan test scenario yang sudah ada. 
-
-### **8. Kriteria Penerimaan MVP** 
-
-|**ID**|**Area**|**Kriteria Penerimaan**|
-|---|---|---|
-|AC-01|Akun|Visitor dapat membuat akun dan Guest/Admin dapat<br>login sesuai hak akses.|
-|AC-02|Room|Admin dapat mengelola Room Type dan Room serta<br>melihat kondisi kamar.|
-|AC-03|Availability|Sistem tidak menawarkan unit kamar yang periode<br>pemesanannya bertabrakan.|
-|AC-04|Booking|Guest dapat membuat Booking valid dan melihat<br>riwayatnya.|
-|AC-05|Payment|Guest dapat mengirim data pembayaran dan Admin<br>dapat memverifikasi atau menolak.|
-|AC-06|Check-in|Admin dapat melakukan check-in terhadap Booking<br>yang memenuhi syarat.|
-|AC-07|Check-out|Admin dapat melakukan check-out terhadap Booking<br>yang sedang menginap.|
-|AC-08|Review|Guest yang sudah check-out dapat memberikan satu<br>Review.|
-|AC-09|Authorization|Guest tidak dapat mengakses fungsi Admin atau<br>melihat Booking Guest lain.|
-|AC-10|Reporting|Admin dapat melihat laporan dasar Booking,<br>pembayaran terverifikasi, dan kondisi kamar.|
-
-
-
-|AC-11|End-to-End|Satu skenario lengkap dari registrasi sampai review|
-|---|---|---|
-|||dapat diselesaikan tanpa proses manual di luar sistem|
-|||selain aktivitas pembayaran yang memang ditetapkan|
-|||dalam MVP.|
-
-
-
-### **9. Definisi Status Utama** 
-
-Untuk menghindari konflik antar status, status Booking dan kondisi Room diperlakukan sebagai konsep yang berbeda. 
-
-|**Objek**|**Status MVP**|**Makna**|
-|---|---|---|
-|Booking|PENDING_PAYMENT|Booking dibuat tetapi pembayaran belum<br>memenuhi syarat konfirmasi.|
-|Booking|CONFIRMED|Booking<br>telah<br>dikonfirmasi<br>setelah<br>pembayaran memenuhi aturan.|
-|Booking|CHECKED_IN|Guest telah melakukan check-in.|
-|Booking|CHECKED_OUT|Guest<br>telah<br>menyelesaikan<br>masa<br>menginap.|
-|Booking|CANCELLED|Booking dibatalkan sesuai aturan.|
-|Payment|UNPAID|Belum ada pembayaran yang memenuhi<br>syarat.|
-|Payment|PENDING_VERIFICATION|Pembayaran<br>menunggu<br>pemeriksaan<br>Admin.|
-|Payment|VERIFIED|Pembayaran telah diverifikasi.|
-|Payment|REJECTED|Pembayaran ditolak.|
-
-
-
-|Room|CLEAN|Kamar siap secara kondisi operasional.|
-|---|---|---|
-|Room|DIRTY|Kamar membutuhkan pembersihan setelah<br>penggunaan.|
-|Room|MAINTENANCE|Kamar tidak dapat digunakan karena<br>pemeliharaan.|
-
-
-
-### **10. Prioritas dan Pengembangan Lanjutan** 
-
-|**Prioritas**|**Fitur**|
-|---|---|
-|MUST HAVE - MVP|Authentication, user management dasar, Room Type, Room,<br>availability, Booking, Payment verification, Check-in, Check-out,<br>Review, laporan dasar.|
-|SHOULD HAVE - Tahap<br>berikutnya|Add-on Service, Promo Voucher, Pre Check-in, Review<br>Moderation, Audit Log, Customer Care.|
-|FUTURE|OTP, payment gateway, WhatsApp, email notification,<br>reschedule, advanced refund, QR/e-voucher, loyalty point,<br>membership tier, dynamic pricing.|
-
-
-
-### **11. Traceability Sederhana** 
-
-Setiap requirement harus dapat ditelusuri ke use case dan test case. Pemetaan lengkap dibuat setelah use case dan test plan difinalisasi. 
-
-|**Area**|**Requirement**|**Use Case Terkait**|**Test Area**|
-|---|---|---|---|
-|Authentication|FR-AUTH-01 s.d.<br>FR-AUTH-03|Register, Login, Logout|Register/Login|
-|Room|FR-ROOMTYPE-01<br>s.d. FR-ROOM-02|Manage Room, Check<br>Availability|Room<br>CRUD/Availability|
-|Booking|FR-BOOK-01 s.d.<br>FR-BOOK-04|Create/View/Cancel<br>Booking|Booking/Overlap|
-|Payment|FR-PAY-01 s.d.<br>FR-PAY-02|Submit/Verify Payment|Payment|
-|Operations|FR-CHECKIN-01 s.d.<br>FR-CHECKOUT-01|Check-in/Check-out|Operational flow|
-|Review|FR-REVIEW-01|Submit Review|Review eligibility|
-|Reporting|FR-REPORT-01|View Report|Report accuracy|
-
-
-
-
-
-### **a. Lampiran A - Ringkasan Alur MVP** 
-
-Visitor → Register/Login → Melihat Kamar → Memilih Periode → Sistem Memeriksa Availability → Membuat Booking → Pembayaran → Verifikasi Admin → Confirmed → 
-
-Check-in → Menginap → Check-out → Review 
-
-### **1. Daftar Tabel MVP** 
-
-- users 
-
-- room_types 
-
-- rooms 
-
-- bookings 
-
-- payments 
-
-- reviews 
-
-### **2. Tabel users** 
-
-Menyimpan data akun Guest dan Admin. Peran dibedakan melalui kolom role. 
-
-|**Kolom**|**Tipe Data**|**Key**|**Null**|**Keterangan**|
-|---|---|---|---|---|
-|id|BIGINT|PK|NO|ID unik pengguna|
-|name|VARCHAR(100)|-|NO|Nama pengguna|
-|email|VARCHAR(150)|UNIQUE|NO|Email login|
-|phone|VARCHAR(20)|-|YES|Nomor telepon|
-|password|VARCHAR(255)|-|NO|Password ter-hash|
-|role|VARCHAR(20)|-|NO|GUEST atau ADMIN|
-|status|VARCHAR(20)|-|NO|ACTIVE atau<br>INACTIVE|
-|created_at|DATETIME|-|NO|Waktu akun dibuat|
-
-
-
-### **3. Tabel room_types** 
-
-Menyimpan jenis kamar dan harga dasar per malam. 
-
-|**Kolom**|**Tipe Data**|**Key**|**Null**|**Keterangan**|
-|---|---|---|---|---|
-|id|BIGINT|PK|NO|ID tipe kamar|
-|name|VARCHAR(100)|UNIQUE|NO|Nama tipe kamar|
-|description|TEXT|-|YES|Deskripsi|
-|capacity|INT|-|NO|Kapasitas maksimum|
-|price_per_night|DECIMAL(12,2)|-|NO|Harga per malam|
-
-
-
-### **4. Tabel rooms** 
-
-Menyimpan kamar fisik. Setiap kamar memiliki satu tipe kamar. 
-
-|**Kolom**|**Tipe Data**|**Key**|**Null**|**Keterangan**|
-|---|---|---|---|---|
-|id|BIGINT|PK|NO|ID kamar|
-|room_type_id|BIGINT|FK|NO|→ room_types.id|
-|room_number|VARCHAR(20)|UNIQUE|NO|Nomor kamar|
-|status|VARCHAR(20)|-|NO|CLEAN, DIRTY, atau<br>MAINTENANCE|
-
-
-
-### **5. Tabel bookings** 
-
-Menyimpan transaksi reservasi dan menjadi pusat hubungan transaksi. 
-
-|**Kolom**|**Tipe Data**|**Key**|**Null**|**Keterangan**|
-|---|---|---|---|---|
-|id|BIGINT|PK|NO|ID booking|
-|guest_id|BIGINT|FK|NO|→ users.id (Guest)|
-|room_id|BIGINT|FK|NO|→rooms.id|
-|check_in_date|DATE|-|NO|Tanggal check-in|
-|check_out_date|DATE|-|NO|Tanggal check-out|
-|guest_count|INT|-|NO|Jumlah tamu|
-|status|VARCHAR(30)|-|NO|PENDING_PAYMEN<br>T / CONFIRMED /<br>CHECKED_IN /<br>CHECKED_OUT /<br>CANCELLED|
-|total_amount|DECIMAL(12,2)|-|NO|Total biaya|
-|created_at|DATETIME|-|NO|Waktu booking dibuat|
-
-
-
-### **6. Tabel payments** 
-
-Menyimpan pembayaran. Pada MVP, pembayaran diverifikasi secara manual oleh Admin. 
-
-|**Kolom**|**Tipe Data**|**Key**|**Null**|**Keterangan**|
-|---|---|---|---|---|
-|id|BIGINT|PK|NO|ID pembayaran|
-|booking_id|BIGINT|FK, UNIQUE|NO|→bookings.id|
-|amount|DECIMAL(12,2)|-|NO|Jumlah pembayaran|
-|method|VARCHAR(30)|-|NO|Metode pembayaran|
-|proof|VARCHAR(255)|-|YES|File buktitransfer|
-|status|VARCHAR(30)|-|NO|UNPAID /<br>PENDING_VERIFIC<br>ATION / VERIFIED /<br>REJECTED|
-|verified_at|DATETIME|-|YES|Waktu verifikasi|
-|verified_by|BIGINT|FK|YES|→ users.id (Admin)|
-
-
-
-### **7. Tabel reviews** 
-
-Menyimpan ulasan setelah booking selesai. 
-
-|**Kolom**|**Tipe Data**|**Key**|**Null**|**Keterangan**|
-|---|---|---|---|---|
-|id|BIGINT|PK|NO|ID review|
-|booking_id|BIGINT|FK, UNIQUE|NO|→ bookings.id|
-|guest_id|BIGINT|FK|NO|→users.id|
-|rating|INT|-|NO|Nilai 1–5|
-|comment|TEXT|-|YES|Komentar|
-|created_at|DATETIME|-|NO|Waktu review dibuat|
-
-
-
-### **8. Hubungan Relasi Antar Tabel** 
-
-|**Relasi**|**Kardinalitas**|**Foreign Key**|**Makna**|
-|---|---|---|---|
-|users → bookings|1 : N|bookings.guest_id → users.id|Satu Guest dapat memiliki<br>banyak booking|
-|room_types → rooms|1 : N|rooms.room_type_id →<br>room_types.id|Satu tipe memiliki banyak<br>kamar|
-|rooms → bookings|1 : N|bookings.room_id →<br>rooms.id|Kamar dapat memiliki<br>banyak booking pada tanggal<br>berbeda|
-|bookings → payments|1 : 1|payments.booking_id →<br>bookings.id|Satu booking memiliki satu<br>payment|
-|users → payments|1 : N|payments.verified_by →<br>users.id|Satu Admin dapat<br>memverifikasi banyak<br>payment|
-|bookings → reviews|1 : 0..1|reviews.booking_id →<br>bookings.id|Booking maksimal satu<br>review|
-|users → reviews|1 : N|reviews.guest_id → users.id|Guest dapat membuat banyak<br>review|
-
-
-
+# SOFTWARE REQUIREMENTS SPECIFICATION (SRS)
+## HOTEL MANAGEMENT SYSTEM (VERSI 3.0 - COMPLETE & PRODUCTION-READY)
+
+---
+
+## 1. Pendahuluan
+
+### 1.1 Tujuan Dokumen
+SRS ini mendefinisikan kebutuhan fungsional, non-fungsional, arsitektur halaman, aturan bisnis, skema basis data, serta protokol penjaminan kualitas (*Quality Gate*) untuk **Hotel Management System**. Dokumen ini menjadi acuan tunggal bagi tim pengembang (*frontend* dan *backend*), desainer UI/UX, dan penguji (*QA*) untuk membangun website hotel yang lengkap, terarah, dan bebas dari pengulangan aksi (*CTA redundancy*).
+
+### 1.2 Tujuan Sistem
+1. Menyediakan portal informasi publik hotel yang komprehensif (profil, galeri, fasilitas, promo aktif, ulasan tamu, dan FAQ).
+2. Memfasilitasi alur reservasi kamar secara mulus dari pencarian ketersediaan tanggal hingga konfirmasi pesanan.
+3. Mendukung penerapan kode promo/voucher untuk meningkatkan konversi pemesanan.
+4. Mencatat dan memverifikasi pembayaran reservasi secara transparan.
+5. Mendukung operasional resepsionis dalam proses *check-in*, pemenuhan layanan kamar digital (*SmartRoom Service*), dan *check-out*.
+6. Menyediakan dokumen *Invoice* digital siap cetak (*print-ready*) bagi tamu dan pengelola.
+7. Menyediakan ringkasan operasional dan fitur ekspor laporan keuangan (`.csv`) bagi Admin.
+
+### 1.3 Ruang Lingkup Sistem
+Sistem mencakup operasional satu properti hotel terpadu dengan tiga peran pengguna (**Visitor**, **Guest**, **Admin**) yang dibagi dalam tiga lapisan fitur:
+* **Lapisan 1 — Core Loop (Operasional Inti):** Autentikasi & Manajemen Pengguna, Manajemen Tipe Kamar & Unit Kamar, Cek Ketersediaan (*Availability*), Pembuatan & Pembatalan Booking, Pembayaran & Verifikasi Manual, Check-in, Check-out, dan Review Terverifikasi.
+* **Lapisan 2 — Hotel Experience (Pengalaman Menginap):** Katalog Fasilitas Hotel (*Amenities*), Layanan Kamar Digital (*SmartRoom Service* untuk makanan, *housekeeping*, dan *laundry* saat tamu menginap), serta Pusat Informasi & FAQ Hotel.
+* **Lapisan 3 — Conversion & Reporting (Nilai Tambah Website):** Sistem Kode Promo & Voucher, Cetak/Unduh Invoice Digital, dan Ekspor Laporan Operasional (`.csv`).
+
+### 1.4 Di Luar Ruang Lingkup (*Out of Scope*)
+Fitur berikut secara eksplisit dikeluarkan dari rilis ini guna menjaga stabilitas sistem dan ketepatan jadwal:
+1. Verifikasi OTP via SMS atau WhatsApp Gateway.
+2. Integrasi *payment gateway* otomatis (pembayaran menggunakan metode transfer dengan unggah bukti).
+3. Notifikasi email/WhatsApp otomatis pihak ketiga.
+4. *Reschedule* tanggal menginap mandiri dan *refund* otomatis lintas bank.
+5. Akses pintu kamar berbasis IoT / QR Code fisik.
+6. *Dynamic pricing* otomatis berbasis algoritma okupansi harian.
+
+### 1.5 Definisi dan Istilah
+
+| Istilah | Definisi |
+| :--- | :--- |
+| **Visitor** | Pengunjung publik tanpa sesi login yang dapat mengeksplorasi seluruh informasi publik dan ketersediaan kamar. |
+| **User** | Pengguna terdaftar dalam sistem (terdiri dari peran *Guest* dan *Admin*). |
+| **Guest** | Pengguna terdaftar yang melakukan reservasi, menerapkan promo, membayar, memesan layanan kamar, mencetak invoice, dan memberi ulasan. |
+| **Admin** | Staf/pengelola hotel yang mengatur data master, verifikasi pembayaran, operasional *check-in/out*, pesanan layanan, promo, dan laporan. |
+| **Room Type** | Kategori kamar berdasarkan spesifikasi dan tarif dasar per malam (contoh: *Standard*, *Deluxe*, *Executive Suite*). |
+| **Room** | Unit kamar fisik dengan nomor unik yang terikat pada satu *Room Type*. |
+| **Facility** | Sarana penunjang hotel (kolam renang, restoran, *gym*, spa, ruang rapat). |
+| **Promo** | Kode voucher potongan harga (persentase atau nominal tetap) dengan syarat minimum menginap dan kuota tertentu. |
+| **Booking** | Transaksi reservasi kamar oleh Guest untuk periode menginap tertentu. |
+| **Payment** | Data pembayaran yang terasosiasi dengan satu *Booking*. |
+| **Room Service** | Layanan tambahan yang dapat dipesan Guest selama berstatus `CHECKED_IN`. |
+| **Invoice** | Bukti tagihan dan pelunasan resmi yang dihasilkan sistem setelah pembayaran terverifikasi. |
+| **Review** | Penilaian (skala 1–5) dan ulasan teks yang diberikan Guest setelah status booking `CHECKED_OUT`. |
+
+---
+
+## 2. Deskripsi Umum Sistem
+
+### 2.1 Perspektif Produk
+Hotel Management System dirancang sebagai aplikasi web modern yang memisahkan secara tegas antara **area eksplorasi publik** dan **area transaksional**. Sistem menerapkan pola *Lazy Authentication* (pengunjung bebas menelusuri kamar, fasilitas, promo, dan mengecek ketersediaan tanggal sebelum diminta masuk/daftar) serta aturan ketat satu *Primary Call-to-Action* (CTA) per layar.
+
+### 2.2 Aktor Sistem
+
+| Aktor | Deskripsi | Hak Akses Utama |
+| :--- | :--- | :--- |
+| **Visitor** | Pengunjung publik belum login. | Beranda, Katalog Kamar, Detail Kamar, Cek Ketersediaan, Fasilitas Hotel, Katalog Layanan, Penawaran Promo, Ulasan Publik, FAQ, Registrasi, dan Login. |
+| **Guest** | Tamu hotel terautentikasi. | Seluruh akses Visitor + Buat/Batalkan Booking, Terapkan Kode Promo, Unggah Bukti Bayar, Pesan *Room Service* (saat `CHECKED_IN`), Cetak Invoice, Riwayat Booking, dan Beri Review. |
+| **Admin** | Pengelola operasional hotel. | Kelola User, *Room Type*, *Room*, *Facility*, *Room Service*, *Promo*, *FAQ*, Verifikasi Pembayaran, Proses *Check-in/out*, Proses Pesanan Layanan, Cetak Invoice, dan Export Laporan CSV. |
+
+### 2.3 Alur Utama Sistem (*End-to-End User Flow*)
+1. **Eksplorasi Publik (Visitor):** Membuka Beranda $\rightarrow$ Menjelajahi Fasilitas, Promo Aktif, atau Tipe Kamar $\rightarrow$ Memasukkan tanggal *check-in* & *check-out* untuk mengecek ketersediaan unit kamar.
+2. **Autentikasi Terpicu (*Lazy Auth*):** Saat Visitor menekan tombol **Lanjut Reservasi** pada kamar pilihan, sistem mengarahkan ke halaman Login/Registrasi jika belum memiliki sesi aktif, lalu mengembalikannya langsung ke form reservasi.
+3. **Reservasi, Promo & Pembayaran (Guest):** Guest mengisi jumlah tamu & kode promo opsional $\rightarrow$ Sistem membuat Booking (`PENDING_PAYMENT`) $\rightarrow$ Guest mengunggah bukti pembayaran (`PENDING_VERIFICATION`).
+4. **Verifikasi & Kedatangan (Admin):** Admin memverifikasi pembayaran (`VERIFIED` $\rightarrow$ Booking menjadi `CONFIRMED`, Invoice aktif) $\rightarrow$ Pada tanggal kedatangan, Admin melakukan **Check-in** (`CHECKED_IN`).
+5. **Masa Menginap (Guest & Admin):** Selama status `CHECKED_IN`, Guest memesan makanan/layanan via *SmartRoom Service*, dan Admin memperbarui status pengantaran hingga selesai (`DELIVERED`).
+6. **Kepulangan, Invoice & Ulasan (Admin & Guest):** Admin melakukan **Check-out** (`CHECKED_OUT`, status kamar otomatis menjadi `DIRTY`) $\rightarrow$ Guest dapat mengunduh **Invoice Akhir** dan memberikan **Review** terverifikasi.
+
+### 2.4 Asumsi & Batasan Sistem
+* Hotel beroperasi sebagai satu properti tunggal dengan nomor unit kamar yang unik.
+* Satu transaksi *Booking* pada versi ini mencakup satu unit kamar untuk satu akun *Guest*.
+* Pajak hotel dan biaya layanan dianggap sudah termasuk (*inclusive*) dalam harga kamar dan harga *Room Service*.
+* Pengembalian dana (*refund*) atas pembatalan yang sah diproses secara manual di luar sistem setelah status booking berubah menjadi `CANCELLED`.
+
+### 2.5 Arsitektur Halaman & Hierarki CTA (*Sitemap & Entry Points*)
+Untuk mencegah pengulangan tombol (*CTA redundancy*) pada antarmuka web, setiap halaman wajib mematuhi pembagian fungsi dan batas aksi utama berikut:
+
+| Halaman / Route | Aktor | Fokus Konten | Primary CTA (Maks. 1 per Viewport) | Secondary CTA / Aksi Lokal |
+| :--- | :--- | :--- | :--- | :--- |
+| **Beranda (`/`)** | Visitor / Guest | *Hero banner*, widget pencarian tanggal, *highlight* fasilitas, promo aktif, & ulasan pilihan. | **Cari Ketersediaan** (Submit form tanggal $\rightarrow$ `/rooms`) | Salin Kode Promo (aksi lokal), Lihat Fasilitas (`/facilities`), Lihat Kamar (`/rooms`) |
+| **Katalog Kamar (`/rooms`)** | Visitor / Guest | Daftar *Room Type* beserta jumlah unit tersedia pada tanggal terpilih. | **Lihat Detail & Pesan** (Arahkan ke `/rooms/:id`) | Ubah Filter Tanggal & Jumlah Tamu |
+| **Detail Kamar (`/rooms/:id`)** | Visitor / Guest | Galeri foto kamar, fasilitas kamar, kapasitas, harga, & ulasan spesifik kamar. | **Lanjut Reservasi** (Trigger login jika Visitor $\rightarrow$ `/booking/new`) | Kembali ke Daftar Kamar |
+| **Fasilitas Hotel (`/facilities`)** | Visitor / Guest | Daftar sarana publik hotel (kolam renang, restoran, *gym*, dll.) & jam operasional. | **Cek Ketersediaan Kamar** (Arahkan ke `/rooms`) | Kembali ke Beranda |
+| **Katalog Layanan (`/services`)** | Visitor / Guest | Daftar menu makanan, *laundry*, dan *housekeeping* hotel. | **Pesan Layanan** (Aktif hanya jika Guest berstatus `CHECKED_IN`) | Kembali ke Beranda |
+| **Bantuan & FAQ (`/faq`)** | Visitor / Guest | Pertanyaan umum seputar jam *check-in/out*, kebijakan pembatalan, dan pembayaran. | **Hubungi Resepsionis / Mulai Reservasi** | Filter Kategori FAQ |
+| **Form Reservasi (`/booking/new`)** | Guest | Ringkasan kamar, tanggal, jumlah tamu, input kode promo, & kalkulasi total akhir. | **Konfirmasi Pesanan** (Membuat Booking $\rightarrow$ `/my-bookings/:id`) | Terapkan Kode Promo (aksi lokal) |
+| **Riwayat Saya (`/my-bookings`)** | Guest | Daftar reservasi aktif & lampau dengan tombol aksi dinamis sesuai status. | **Kontekstual per Status:**<br>• `UNPAID`/`REJECTED` $\rightarrow$ **Bayar Sekarang**<br>• `CONFIRMED`/`CHECKED_IN` $\rightarrow$ **Cetak Invoice**<br>• `CHECKED_OUT` $\rightarrow$ **Beri Ulasan** | Lihat Detail / Batalkan Booking |
+| **Halaman Invoice (`/invoice/:id`)** | Guest / Admin | Dokumen rincian biaya kamar, diskon promo, tagihan *Room Service*, & status lunas. | **Cetak / Simpan PDF** (`window.print()`) | Kembali ke Detail Booking |
+| **Dashboard Admin (`/admin/*`)** | Admin | Panel operasional terpadu (Kamar, Booking, Pembayaran, Layanan, Promo, Laporan). | **Aksi Operasional Spesifik per Modul** (Verify, Check-in, Check-out, Export CSV) | Filter & Pencarian Data |
+
+---
+
+## 3. Kebutuhan Fungsional (*Functional Requirements*)
+
+### 3.1 Modul Autentikasi & Pengguna (`FR-AUTH` & `FR-USER`)
+* **FR-AUTH-01 - Registrasi Akun (Visitor):** Visitor dapat membuat akun *Guest* baru dengan input nama lengkap, email unik, nomor telepon, dan password.
+* **FR-AUTH-02 - Login Berbasis Peran (Guest/Admin):** Pengguna masuk menggunakan email dan password. Sistem mengarahkan *Guest* ke halaman sebelumnya/beranda dan *Admin* ke *Dashboard Admin*.
+* **FR-AUTH-03 - Logout (Guest/Admin):** Pengguna dapat mengakhiri sesi aktif dan menghapus token/sesi autentikasi.
+* **FR-USER-01 - Kelola Daftar Pengguna (Admin):** Admin dapat melihat daftar akun *Guest* dan mengubah status akun (`ACTIVE` atau `INACTIVE`). Akun `INACTIVE` ditolak saat mencoba login.
+
+### 3.2 Modul Kamar & Ketersediaan (`FR-ROOMTYPE` & `FR-ROOM`)
+* **FR-ROOMTYPE-01 - Kelola Tipe Kamar (Admin):** Admin dapat menambah, mengubah, dan menghapus *Room Type* (nama, deskripsi, kapasitas maksimal, harga per malam, fasilitas kamar). Penghapusan ditolak jika masih terikat dengan data *Room*.
+* **FR-ROOM-01 - Kelola Unit Kamar (Admin):** Admin dapat menambah, mengubah nomor kamar (unik), menetapkan *Room Type*, dan memperbarui status operasional kamar (`CLEAN`, `DIRTY`, `MAINTENANCE`).
+* **FR-ROOM-02 - Cek Ketersediaan Kamar (Visitor/Guest):** Pengguna memasukkan tanggal *check-in* dan *check-out* (serta jumlah tamu opsional). Sistem menampilkan daftar *Room Type* beserta jumlah unit kamar berstatus `CLEAN` atau `DIRTY` (selama tidak bertabrakan jadwal) yang tidak memiliki reservasi aktif pada rentang tanggal tersebut.
+* **FR-ROOM-03 - Lihat Katalog & Detail Kamar Publik (Visitor/Guest):** Pengguna dapat melihat detail spesifikasi, galeri, harga, dan ulasan setiap *Room Type* tanpa wajib memasukkan tanggal terlebih dahulu.
+
+### 3.3 Modul Fasilitas, Layanan Kamar & Informasi Publik (`FR-FACILITY`, `FR-SERVICE`, `FR-FAQ`)
+* **FR-FACILITY-01 - Kelola Fasilitas Hotel (Admin):** Admin dapat melakukan operasi CRUD pada data fasilitas hotel (nama fasilitas, deskripsi, jam operasional, lokasi/lantai, dan URL foto).
+* **FR-FACILITY-02 - Lihat Katalog Fasilitas (Visitor/Guest):** Pengunjung dapat melihat daftar lengkap fasilitas hotel pada halaman publik `/facilities`.
+* **FR-SERVICE-01 - Kelola Katalog Layanan Kamar (Admin):** Admin dapat melakukan CRUD item layanan kamar (nama item, kategori [`FOOD`, `HOUSEKEEPING`, `LAUNDRY`], harga, dan status ketersediaan).
+* **FR-SERVICE-02 - Pesan Layanan Kamar / *SmartRoom Service* (Guest):** Guest yang memiliki reservasi aktif berstatus `CHECKED_IN` dapat memesan satu atau beberapa item layanan ke nomor kamarnya.
+* **FR-SERVICE-03 - Proses Pesanan Layanan Kamar (Admin):** Admin melihat daftar pesanan layanan masuk dan memperbarui statusnya (`PENDING` $\rightarrow$ `PREPARING` $\rightarrow$ `DELIVERED` atau `CANCELLED`). Pesanan berstatus `DELIVERED` otomatis ditambahkan ke rincian tagihan booking.
+* **FR-FAQ-01 - Kelola & Tampilkan FAQ (Admin & Visitor/Guest):** Admin dapat mengelola daftar pertanyaan dan jawaban umum hotel; Visitor/Guest dapat membacanya pada halaman `/faq`.
+
+### 3.4 Modul Promo & Reservasi (`FR-PROMO` & `FR-BOOK`)
+* **FR-PROMO-01 - Kelola Kode Promo (Admin):** Admin dapat membuat dan mengelola kode promo (kode unik, jenis potongan [`PERCENT` atau `FIXED`], nilai potongan, minimal malam menginap, batas tanggal berlaku, kuota maksimal, dan status aktif).
+* **FR-PROMO-02 - Terapkan Kode Promo (Guest):** Pada halaman form reservasi, Guest dapat memasukkan kode promo. Sistem memvalidasi keaktifan, masa berlaku, syarat minimal malam, dan sisa kuota sebelum menghitung ulang `discount_amount` dan `final_amount`.
+* **FR-BOOK-01 - Membuat Booking (Guest):** Guest memilih *Room Type*, tanggal *check-in*, tanggal *check-out*, jumlah tamu, dan kode promo (opsional). Sistem secara otomatis mengalokasikan satu unit *Room* yang tersedia, menghitung total malam $\times$ harga kamar dikurangi diskon promo, mengurangi kuota promo jika dipakai, dan menyimpan Booking dengan status `PENDING_PAYMENT`.
+* **FR-BOOK-02 - Lihat Riwayat & Detail Booking (Guest/Admin):** Guest melihat daftar dan detail booking miliknya sendiri; Admin dapat melihat seluruh transaksi booking hotel.
+* **FR-BOOK-03 - Batalkan Booking (Guest):** Guest dapat membatalkan booking miliknya selama memenuhi aturan batas waktu pembatalan (`BR-13`). Status berubah menjadi `CANCELLED` dan kuota promo (jika ada) dikembalikan.
+
+### 3.5 Modul Pembayaran, Operasional Menginap & Invoice (`FR-PAY`, `FR-CHECK`, `FR-INVOICE`)
+* **FR-PAY-01 - Unggah Bukti Pembayaran (Guest):** Guest memilih metode pembayaran (Transfer Bank / E-Wallet) dan mengunggah bukti pembayaran untuk Booking berstatus `PENDING_PAYMENT` (atau `REJECTED`). Status Payment berubah menjadi `PENDING_VERIFICATION`.
+* **FR-PAY-02 - Verifikasi Pembayaran (Admin):** Admin memeriksa bukti pembayaran dan memilih **Setujui** atau **Tolak**.
+  * Jika disetujui: Status Payment menjadi `VERIFIED` dan status Booking otomatis berubah menjadi `CONFIRMED`.
+  * Jika ditolak: Status Payment menjadi `REJECTED` dan Booking tetap `PENDING_PAYMENT` agar Guest dapat mengunggah ulang bukti yang valid.
+* **FR-CHECKIN-01 - Proses Check-in (Admin):** Admin mencatat kedatangan tamu untuk Booking berstatus `CONFIRMED` pada tanggal kedatangan. Status Booking berubah menjadi `CHECKED_IN`.
+* **FR-CHECKOUT-01 - Proses Check-out (Admin):** Admin mencatat kepulangan tamu untuk Booking berstatus `CHECKED_IN`. Status Booking berubah menjadi `CHECKED_OUT` dan status unit *Room* terkait otomatis berubah menjadi `DIRTY`.
+* **FR-INVOICE-01 - Cetak / Lihat Invoice Digital (Guest/Admin):** Sistem menampilkan halaman invoice siap cetak (`print-ready`) untuk Booking dengan pembayaran `VERIFIED`, mencakup kode booking, data tamu, rincian malam menginap, potongan promo, rincian pesanan *Room Service* berstatus `DELIVERED`, serta total keseluruhan.
+
+### 3.6 Modul Ulasan & Pelaporan (`FR-REVIEW` & `FR-REPORT`)
+* **FR-REVIEW-01 - Beri Ulasan (Guest):** Guest memberikan rating (1–5) dan komentar untuk Booking miliknya yang sudah berstatus `CHECKED_OUT` dan belum pernah diulas.
+* **FR-REVIEW-02 - Tampilkan Ulasan Publik (Visitor/Guest):** Sistem menampilkan daftar ulasan terverifikasi beserta rata-rata rating pada halaman Beranda dan Detail Kamar.
+* **FR-REPORT-01 - Lihat Ringkasan Operasional (Admin):** Admin melihat statistik jumlah booking aktif, okupansi kamar (`CLEAN`, `DIRTY`, `MAINTENANCE`), dan total pendapatan terverifikasi.
+* **FR-REPORT-02 - Ekspor Laporan Keuangan CSV (Admin):** Admin dapat memilih rentang tanggal (`start_date` hingga `end_date`) dan mengunduh rekapitulasi transaksi pembayaran terverifikasi beserta pendapatan layanan kamar dalam format `.csv`.
+
+---
+
+## 4. Kebutuhan Non-Fungsional (*Non-Functional Requirements*)
+
+| ID | Kategori | Spesifikasi Requirement |
+| :--- | :--- | :--- |
+| **NFR-SEC-01** | Keamanan Kredensial | Password wajib disimpan menggunakan algoritma *hashing* satu arah yang aman (seperti `bcrypt` atau `Argon2`). |
+| **NFR-SEC-02** | Kontrol Akses (RBAC) | Seluruh *endpoint* dan halaman `/admin/*` wajib dilindungi *middleware* otorisasi peran `ADMIN`. |
+| **NFR-SEC-03** | Isolasi Data Tamu | Guest hanya dapat membaca, membatalkan, membayar, dan mencetak invoice milik `guest_id` dirinya sendiri. |
+| **NFR-USE-01** | Anti-Redundansi CTA | Setiap tampilan layar (*viewport*) dibatasi maksimal **satu** *Primary Call-to-Action* utama menuju tahap konversi berikutnya. |
+| **NFR-USE-02** | Aksi Dinamis Berbasis Status | Pada daftar reservasi, tombol aksi wajib menyesuaikan status transaksi secara kontekstual (tidak menampilkan tombol yang tidak relevan). |
+| **NFR-USE-03** | Penanganan State Kosong | Sistem wajib menampilkan pesan informatif dan navigasi alternatif saat hasil pencarian kamar kosong (*Empty State*) atau terjadi kesalahan input. |
+| **NFR-REL-01** | Integritas Transaksi | Proses alokasi unit kamar saat pembuatan Booking wajib menggunakan transaksi basis data (*database transaction/locking*) untuk mencegah *double booking* bersamaan. |
+| **NFR-PERF-01** | Waktu Respons | Pencarian ketersediaan kamar dan pemuatan halaman utama harus selesai dalam waktu $\le 2$ detik pada kondisi normal. |
+| **NFR-COMP-01** | Responsivitas Antarmuka | Seluruh halaman publik, form pemesanan, halaman cetak invoice, dan tabel Admin harus dapat digunakan dengan baik pada layar *desktop* maupun *mobile*. |
+
+---
+
+## 5. Aturan Bisnis (*Business Rules*)
+
+| ID | Aturan Bisnis |
+| :--- | :--- |
+| **BR-01** | Tanggal *check-out* wajib lebih besar minimal 1 hari daripada tanggal *check-in* ($\text{check\_out} > \text{check\_in}$). |
+| **BR-02** | Jumlah tamu (`guest_count`) tidak boleh melebihi kapasitas maksimal (`capacity`) dari *Room Type* yang dipilih. |
+| **BR-03** | Unit kamar dengan status `MAINTENANCE` tidak boleh dialokasikan ke dalam transaksi reservasi baru. |
+| **BR-04** | Satu unit kamar fisik tidak boleh memiliki dua transaksi Booking aktif (`PENDING_PAYMENT`, `CONFIRMED`, `CHECKED_IN`) dengan rentang tanggal yang saling bertumpang tindih. |
+| **BR-05** | Satu kode promo hanya berlaku satu kali per transaksi Booking dan tidak boleh menghasilkan total biaya akhir bernilai negatif ($\text{final\_amount} \ge 0$). |
+| **BR-06** | Kuota promo berkurang 1 saat Booking dibuat, dan wajib dikembalikan (`quota + 1`) apabila Booking dibatalkan (`CANCELLED`) sebelum diverifikasi. |
+| **BR-07** | Status Booking hanya dapat berubah menjadi `CONFIRMED` setelah Admin memverifikasi pembayaran (`VERIFIED`). |
+| **BR-08** | Proses *Check-in* hanya diizinkan untuk Booking berstatus `CONFIRMED` dengan unit kamar berstatus `CLEAN`. |
+| **BR-09** | Proses *Check-out* hanya diizinkan untuk Booking berstatus `CHECKED_IN`, dan secara otomatis mengubah status unit kamar menjadi `DIRTY`. |
+| **BR-10** | Pemesanan *SmartRoom Service* hanya dapat dilakukan oleh Guest pada Booking yang berstatus `CHECKED_IN`. |
+| **BR-11** | Review hanya dapat dikirimkan oleh Guest setelah Booking berstatus `CHECKED_OUT`, dengan batasan maksimal satu Review per Booking. |
+| **BR-12** | Pembatalan Booking mandiri oleh Guest hanya diizinkan jika status masih `PENDING_PAYMENT` atau `CONFIRMED` dan dilakukan minimal $H-1$ sebelum tanggal *check-in*. |
+| **BR-13** | Invoice resmi hanya dapat diterbitkan untuk Booking dengan status pembayaran `VERIFIED`. |
+
+---
+
+## 6. Definisi Status (*State Machine*)
+
+| Entitas | Status Valid | Keterangan & Transisi |
+| :--- | :--- | :--- |
+| **Booking** | `PENDING_PAYMENT` $\rightarrow$ `CONFIRMED` $\rightarrow$ `CHECKED_IN` $\rightarrow$ `CHECKED_OUT` (atau `CANCELLED`) | Mengatur siklus hidup reservasi tamu dari pemesanan hingga selesai menginap. |
+| **Payment** | `UNPAID` $\rightarrow$ `PENDING_VERIFICATION` $\rightarrow$ `VERIFIED` / `REJECTED` | Mengatur status validasi bukti transfer antara Guest dan Admin. |
+| **Room** | `CLEAN` / `DIRTY` / `MAINTENANCE` | Mengatur kesiapan fisik unit kamar untuk menerima tamu baru. |
+| **Service Order** | `PENDING` $\rightarrow$ `PREPARING` $\rightarrow$ `DELIVERED` / `CANCELLED` | Mengatur alur pemenuhan pesanan *SmartRoom Service* selama tamu menginap. |
+
+---
+
+## 7. Kebutuhan Data & Skema Basis Data (11 Tabel)
+
+### 7.1 Daftar Tabel Sistem
+1. `users` — Menyimpan akun *Guest* dan *Admin* (`id`, `name`, `email`, `phone`, `password`, `role`, `status`, `created_at`).
+2. `room_types` — Kategori kamar (`id`, `name`, `description`, `capacity`, `price_per_night`, `image_url`).
+3. `rooms` — Unit kamar fisik (`id`, `room_type_id`, `room_number`, `status`).
+4. `facilities` — Katalog fasilitas hotel (`id`, `name`, `description`, `operating_hours`, `location`, `image_url`).
+5. `faqs` — Pertanyaan umum hotel (`id`, `category`, `question`, `answer`, `is_published`).
+6. `promos` — Kode voucher diskon (`id`, `code`, `discount_type`, `discount_value`, `min_nights`, `quota`, `valid_until`, `is_active`).
+7. `bookings` — Transaksi reservasi utama (`id`, `booking_code`, `guest_id`, `room_id`, `promo_id`, `check_in_date`, `check_out_date`, `guest_count`, `base_amount`, `discount_amount`, `final_amount`, `status`, `created_at`).
+8. `payments` — Catatan pembayaran reservasi (`id`, `booking_id`, `amount`, `method`, `proof_url`, `status`, `verified_at`, `verified_by`).
+9. `room_services` — Katalog menu/layanan kamar (`id`, `name`, `category`, `price`, `is_available`).
+10. `room_service_orders` — Transaksi pesanan layanan saat menginap (`id`, `booking_id`, `room_service_id`, `quantity`, `subtotal`, `notes`, `status`, `created_at`).
+11. `reviews` — Ulasan pasca-menginap (`id`, `booking_id`, `guest_id`, `rating`, `comment`, `created_at`).
+
+### 7.2 Hubungan Relasi Utama
+* `users` ($1:N$) `bookings` & `reviews`
+* `room_types` ($1:N$) `rooms`
+* `rooms` ($1:N$) `bookings`
+* `promos` ($1:N$) `bookings` (opsional/nullable)
+* `bookings` ($1:1$) `payments`
+* `bookings` ($1:0..1$) `reviews`
+* `bookings` ($1:N$) `room_service_orders`
+* `room_services` ($1:N$) `room_service_orders`
+
+---
+
+## 8. Prioritas Pengembangan & Protokol *Quality Gate*
+
+Untuk memastikan penambahan fitur memperkaya kualitas website tanpa merusak stabilitas sistem, pengembangan **wajib** dieksekusi secara bertahap melalui tiga *Quality Gate*:
+
+| Tahap / Gate | Kategori MoSCoW | Fitur yang Dikerjakan | Syarat Lolos (*Definition of Done*) |
+| :--- | :--- | :--- | :--- |
+| **Gate 1: Core Loop** | **MUST HAVE** | Auth, *Room Type*, *Room*, *Availability*, *Booking*, *Payment Verification*, *Check-in*, *Check-out*, *Review*, & Sitemap Anti-Redundansi CTA. | 0% kegagalan pada uji *double-booking*; alur penuh dari registrasi hingga *review* berjalan lancar tanpa *error* 500. |
+| **Gate 2: Hotel Experience** | **SHOULD HAVE** | Katalog Fasilitas (`facilities`), Pusat Informasi & FAQ (`faqs`), serta *SmartRoom Service* (`room_services` & `room_service_orders`). | Tamu tidak dapat memesan layanan di luar status `CHECKED_IN`; tagihan layanan otomatis terakumulasi di detail booking. |
+| **Gate 3: Conversion & Polish** | **COULD HAVE** | Sistem Kode Promo (`promos`), Halaman Cetak Invoice Digital (`FR-INVOICE-01`), & Export Laporan Keuangan CSV (`FR-REPORT-02`). | Promo kadaluarsa/habis kuota tertolak di *backend*; invoice mencerminkan kalkulasi akurat; file CSV terunduh rapi. |
+| **Tahap Berikutnya** | **WON'T HAVE (Now)** | OTP WhatsApp/Email, Payment Gateway Otomatis, Dynamic Pricing, Loyalty Tier. | Dicatat sebagai *roadmap* pengembangan versi 4.0. |
+
+---
+
+## 9. Matriks *Traceability* & Kriteria Penerimaan
+
+| Area Modul | ID Requirement | Aturan Bisnis Terkait | Kriteria Penerimaan Utama (*Acceptance Criteria*) |
+| :--- | :--- | :--- | :--- |
+| **Autentikasi & User** | `FR-AUTH-01` s.d. `FR-USER-01` | `NFR-SEC-01`, `NFR-SEC-02` | Visitor dapat mendaftar; Guest dan Admin hanya mengakses halaman sesuai perannya; akun `INACTIVE` tertolak. |
+| **Kamar & Ketersediaan** | `FR-ROOMTYPE-01` s.d. `FR-ROOM-03` | `BR-01`, `BR-02`, `BR-03`, `BR-04` | Sistem hanya menampilkan unit yang tersedia pada rentang tanggal terpilih dan mencegah bentrok jadwal. |
+| **Fasilitas, Layanan & FAQ** | `FR-FACILITY-01` s.d. `FR-FAQ-01` | `BR-10` | Informasi fasilitas & FAQ tampil di halaman publik; pesanan *SmartRoom Service* hanya aktif saat `CHECKED_IN`. |
+| **Promo & Booking** | `FR-PROMO-01` s.d. `FR-BOOK-03` | `BR-05`, `BR-06`, `BR-12` | Kode promo valid memotong total harga; pembatalan valid mengubah status ke `CANCELLED` dan mengembalikan kuota promo. |
+| **Pembayaran & Operasional** | `FR-PAY-01` s.d. `FR-INVOICE-01` | `BR-07`, `BR-08`, `BR-09`, `BR-13` | Verifikasi Admin mengaktifkan status `CONFIRMED` & akses *Invoice*; *Check-out* otomatis mengubah kamar jadi `DIRTY`. |
+| **Ulasan & Pelaporan** | `FR-REVIEW-01` s.d. `FR-REPORT-02` | `BR-11` | Guest yang sudah `CHECKED_OUT` dapat memberi 1 ulasan; Admin dapat melihat ringkasan dan mengunduh laporan `.csv`. |

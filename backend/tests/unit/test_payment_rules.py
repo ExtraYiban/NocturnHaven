@@ -1,4 +1,4 @@
-"""Transisi Payment, BR-06, dan aturan metode bayar."""
+"""Transisi Payment, BR-07, dan aturan metode bayar."""
 
 from __future__ import annotations
 

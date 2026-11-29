@@ -1,4 +1,4 @@
-"""BR-09, BR-10, BR-11 untuk Review."""
+"""BR-11 dan NFR-SEC-03 untuk Review (penomoran SRS 3.0)."""
 
 from __future__ import annotations
 
@@ -31,9 +31,9 @@ class ReviewRule(ABC):
 
 
 class BookingCheckedOutRule(ReviewRule):
-    """BR-09."""
+    """BR-11: ulasan hanya setelah check-out."""
 
-    code: ClassVar[str] = "BR-09"
+    code: ClassVar[str] = "BR-11"
 
     def check(self, ctx: ReviewContext) -> None:
         ok, reason = ctx.booking.may_review(ctx.has_review)
@@ -42,9 +42,9 @@ class BookingCheckedOutRule(ReviewRule):
 
 
 class SingleReviewRule(ReviewRule):
-    """BR-10."""
+    """BR-11: satu booking hanya satu ulasan."""
 
-    code: ClassVar[str] = "BR-10"
+    code: ClassVar[str] = "BR-11"
 
     def check(self, ctx: ReviewContext) -> None:
         if ctx.has_review:
@@ -52,9 +52,9 @@ class SingleReviewRule(ReviewRule):
 
 
 class ReviewOwnerRule(ReviewRule):
-    """BR-11: hanya Guest pemilik Booking."""
+    """NFR-SEC-03: hanya Guest pemilik Booking."""
 
-    code: ClassVar[str] = "BR-11"
+    code: ClassVar[str] = "NFR-SEC-03"
 
     def check(self, ctx: ReviewContext) -> None:
         if ctx.booking.guest_id != ctx.guest.id:

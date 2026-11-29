@@ -20,6 +20,13 @@ class BookingState(ABC):
     code: ClassVar[BookingStatus]
     label: ClassVar[str]
 
+    @staticmethod
+    def can_cancel_before_check_in(booking: Booking, today: date) -> CheckResult:
+        """BR-12: pembatalan Guest paling lambat H-1 sebelum tanggal check-in."""
+        if today >= booking.check_in_date:
+            return False, "Pembatalan hanya dapat dilakukan sebelum tanggal check-in"
+        return True, ""
+
     @abstractmethod
     def can_cancel(self, booking: Booking, today: date) -> CheckResult:
         """Guest pemilik ingin membatalkan."""

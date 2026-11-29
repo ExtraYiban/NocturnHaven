@@ -16,9 +16,7 @@ class ConfirmedState(BookingState):
     label: ClassVar[str] = "Dikonfirmasi"
 
     def can_cancel(self, booking: Booking, today: date) -> CheckResult:
-        if today >= booking.check_in_date:
-            return False, "Pembatalan hanya dapat dilakukan sebelum tanggal check-in"
-        return True, ""
+        return self.can_cancel_before_check_in(booking, today)
 
     def can_confirm(self, booking: Booking, payment_status: str) -> CheckResult:
         if payment_status != PaymentStatus.VERIFIED.value:

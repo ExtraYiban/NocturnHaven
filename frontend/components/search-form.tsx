@@ -119,6 +119,11 @@ export function SearchForm({
         </div>
       </div>
 
+      {errors.check_in?.message && (
+        <p role="alert" className="mt-3 text-sm text-danger">
+          {errors.check_in.message}
+        </p>
+      )}
       {errors.check_out?.message && (
         <p role="alert" className="mt-3 text-sm text-danger">
           {errors.check_out.message}

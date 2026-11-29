@@ -332,7 +332,7 @@ function PaymentPanel({
   const status = payment?.status ?? "UNPAID";
 
   return (
-    <section className="rounded-[2px] border border-line bg-white p-6">
+    <section id="pembayaran" className="rounded-[2px] border border-line bg-white p-6">
       <h2 className="font-serif text-xl text-charcoal">Pembayaran</h2>
 
       {status === "REJECTED" && (
@@ -585,6 +585,7 @@ function ReviewPanel({ id, onSaved }: { id: number; onSaved: () => void }) {
 
   return (
     <form
+      id="ulasan"
       onSubmit={handleSubmit((values) => mutation.mutate(values))}
       noValidate
       className="rounded-[2px] border border-line bg-white p-6"

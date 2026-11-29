@@ -247,6 +247,22 @@ def test_ac04_booking_valid_riwayat_dan_pembatalan(client: TestClient, db_sessio
     assert client.post(f"/api/v1/bookings/{data['id']}/cancel").status_code == 409
 
 
+def test_br12_pembatalan_pending_payment_harus_sebelum_check_in(
+    client: TestClient, db_session
+) -> None:
+    rid = room_id(db_session)
+    login(client)
+    hari_ini = create_booking(client, rid, iso(0), iso(2))
+    assert hari_ini.status_code == 201, hari_ini.text
+    ditolak = client.post(f"/api/v1/bookings/{hari_ini.json()['id']}/cancel")
+    assert ditolak.status_code == 409
+    assert "sebelum tanggal check-in" in ditolak.json()["error"]["message"]
+
+    esok = create_booking(client, room_id(db_session, "202"), iso(1), iso(3))
+    assert esok.status_code == 201, esok.text
+    assert client.post(f"/api/v1/bookings/{esok.json()['id']}/cancel").status_code == 200
+
+
 def test_ac05_pembayaran_submisi_verifikasi_dan_penolakan(client: TestClient, db_session) -> None:
     rid = room_id(db_session)
     login(client)

@@ -28,11 +28,14 @@ export function SiteHeaderNav({ user }: { user: User | null }) {
 
   const items: NavItem[] = [
     { href: "/rooms", label: "Kamar" },
-    ...(user?.role === "GUEST" ? [{ href: "/bookings", label: "Reservasi Saya" }] : []),
+    ...(user?.role === "GUEST" ? [{ href: "/my-bookings", label: "Reservasi Saya" }] : []),
     ...(user?.role === "ADMIN" ? [{ href: "/admin", label: "Panel Admin" }] : []),
   ];
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = (href: string) => {
+    const aliases = href === "/my-bookings" ? [href, "/bookings"] : [href];
+    return aliases.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  };
 
   const linkClass = (href: string) =>
     `inline-flex min-h-12 items-center border-b text-base tracking-[0.04em] transition-colors ${
@@ -49,9 +52,11 @@ export function SiteHeaderNav({ user }: { user: User | null }) {
             {item.label}
           </Link>
         ))}
-        <Button asChild size="sm" className="ml-2">
-          <Link href="/booking">Pesan kamar</Link>
-        </Button>
+        {user?.role !== "ADMIN" && (
+          <Button asChild size="sm" variant="outline" className="ml-2">
+            <Link href="/booking">Pesan kamar</Link>
+          </Button>
+        )}
         {user ? (
           <div className="flex items-center gap-4 border-l border-line pl-7">
             <span className="hidden text-sm text-ink-muted xl:inline">{user.name}</span>
@@ -103,9 +108,16 @@ export function SiteHeaderNav({ user }: { user: User | null }) {
                   </Link>
                 </>
               )}
-              <Button asChild className="mt-6 w-full" onClick={() => setMenuOpen(false)}>
-                <Link href="/booking">Pesan kamar</Link>
-              </Button>
+              {user?.role !== "ADMIN" && (
+                <Button
+                  asChild
+                  variant="outline"
+                  className="mt-6 w-full"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <Link href="/booking">Pesan kamar</Link>
+                </Button>
+              )}
               {user && (
                 <div className="mt-4">
                   <LogoutButton />

@@ -1,4 +1,4 @@
-"""BR-09, BR-10, BR-11."""
+"""BR-11 dan NFR-SEC-03 untuk Review (penomoran SRS 3.0)."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ def checked_out():
     return b
 
 
-def test_br09_review_hanya_setelah_check_out() -> None:
+def test_br11_review_hanya_setelah_check_out() -> None:
     b = booking()
     ctx = ReviewContext(b, b.guest, Rating(5), False)
     with pytest.raises(BusinessRuleViolation, match="check-out"):
@@ -33,14 +33,14 @@ def test_br09_review_hanya_setelah_check_out() -> None:
     BookingCheckedOutRule().check(ReviewContext(checked_out(), guest(), Rating(4), False))
 
 
-def test_br10_satu_booking_satu_review() -> None:
+def test_br11_satu_booking_satu_review() -> None:
     b = checked_out()
     ctx = ReviewContext(b, b.guest, Rating(5), True)
     with pytest.raises(BusinessRuleViolation, match="satu ulasan"):
         SingleReviewRule().check(ctx)
 
 
-def test_br11_hanya_pemilik() -> None:
+def test_nfr_sec03_hanya_pemilik() -> None:
     b = checked_out()
     other = Guest.register(
         name="Tamu Lain", email="lain@uji.test", phone=None, password_hash="x", now=NOW

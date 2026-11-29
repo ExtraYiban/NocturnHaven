@@ -77,6 +77,19 @@ def test_pembatalan_confirmed_hanya_sebelum_check_in() -> None:
         late.cancel(NOW)
 
 
+def test_pembatalan_pending_payment_juga_mematuhi_h_minus_satu() -> None:
+    tepat_h_minus_satu = booking()
+    tepat_h_minus_satu.check_in_date = TODAY + timedelta(days=1)
+    tepat_h_minus_satu.cancel(NOW)
+    assert tepat_h_minus_satu.status == BookingStatus.CANCELLED
+
+    hari_check_in = booking()
+    hari_check_in.check_in_date = TODAY
+    with pytest.raises(BusinessRuleViolation, match="sebelum tanggal check-in"):
+        hari_check_in.cancel(NOW)
+    assert hari_check_in.status == BookingStatus.PENDING_PAYMENT
+
+
 def test_check_out_membuat_kamar_dirty_dan_final() -> None:
     b = make(BookingStatus.CHECKED_IN)
     b.check_out(NOW, b.room)

@@ -198,7 +198,7 @@ Selama e2e, dev server Next sesekali mencatat `destination stream errored while 
 Pemeriksaan tambahan (spesifikasi sementara, dihapus setelah dijalankan):
 
 - **Peta CTA:** `Kamar`/`Lihat kamar` → `/rooms`; `Pesan kamar` dan `Rencanakan menginap` → `/booking`; `Reservasi saya` → `/bookings`; `Ubah pencarian` → `/#reservasi`; `Ubah tanggal` → `/booking?...`; `Pesan Kamar {n}` → `/booking/new`. Tidak ada `href="#"` atau CTA tanpa tujuan.
-- **Alur baru:** tiga pemeriksaan sementara lolos (14,3 s). Dengan akun Guest demo, alur `/booking` → `guest-details` → `review` → `payment` → `confirmation` → `/bookings/{id}?payment=1` berhasil; kamar dan harga diambil dari `/availability`, identitas dari `/auth/me`, reservasi dibuat sekali lewat `POST /bookings`, dan konfirmasi menampilkan Booking dari API. Konfirmasi menggantikan langkah bayar pada riwayat peramban sehingga tombol kembali tidak mengirim POST kedua. Query URL menjaga tanggal/tamu/kamar saat tombol kembali atau langkah lain diklik. Rute legacy `/booking/new` dan `/bookings/[id]` tetap dipakai enam skenario e2e.
+- **Alur baru:** tiga pemeriksaan sementara lolos (14,3 s). Dengan akun Guest demo, alur `/booking` → `guest-details` → `review` → `payment` → `confirmation` → `/bookings/{id}#pembayaran` berhasil; kamar dan harga diambil dari `/availability`, identitas dari `/auth/me`, reservasi dibuat sekali lewat `POST /bookings`, dan konfirmasi menampilkan Booking dari API. Konfirmasi menggantikan langkah bayar pada riwayat peramban sehingga tombol kembali tidak mengirim POST kedua. Query URL menjaga tanggal/tamu/kamar saat tombol kembali atau langkah lain diklik. Rute legacy `/booking/new` dan `/bookings/[id]` tetap dipakai enam skenario e2e.
 - **Tanggal:** `/booking?check_in=...` tanpa `check_out` menghasilkan `check_out` dua hari setelah `check_in`, bukan tanggal default yang bisa mendahului `check_in`. Nilai tanggal tidak valid ditolak sebelum dipakai.
 - **Responsivitas:** kelima halaman alur baru diuji pada 1440/1024/768/390px; `h1` terlihat dan `scrollWidth - innerWidth <= 2px` pada semua kombinasi.
 - **Animasi:** `animationName` pada `.nh-rooster__emblem` = `nh-emblem-breathe` dan pada bulu = `nh-feather-rise`, keduanya `infinite`; hover pada lambang yang terlihat mengubah durasi bulu menjadi `2,4 s`. Dengan `reducedMotion: reduce`, keduanya menjadi `none` dan tirai ber-`visibility: hidden`. Gerakan mencakup jengger, ekor, head tilt, kilau, dan “napas” lambang; hover mempercepat siklus tanpa menjadi syarat animasi pertama.
@@ -206,7 +206,30 @@ Pemeriksaan tambahan (spesifikasi sementara, dihapus setelah dijalankan):
 
 Teks dan selector e2e tetap persis, termasuk `Masuk`, `Buat Akun`, `Pendaftaran Akun Tamu Baru`, `Kamar tersedia`, `/^Pesan Kamar \d+/`, `Konfirmasi reservasi`, `Buat Reservasi`, `input[name="password"]`, `input[type="file"]`, `Kirim pembayaran`, `Menunggu verifikasi Admin`, `Setujui`, `Pembayaran berhasil diverifikasi.`, `Setujui`/`Tolak`, `Alasan penolakan`, `Ekspor CSV`, dan `/login?next=`.
 
-## 10. Gate yang tidak dapat dijalankan
+## 10. Gate 1 SRS 3.0: core loop dan anti-redundansi CTA (T-22 s.d. T-26)
+
+Gate dijalankan ulang setelah penomoran BR diselaraskan dengan SRS 3.0, BR-12 diperluas ke `PENDING_PAYMENT`, `/rooms/[id]` dan alias `/my-bookings` ditambahkan, CTA header/footer diturunkan ke secondary, daftar reservasi mendapat aksi per status, dan error `check_in` dirender. Database di-reset ke seed sebelum rangkaian e2e; `next dev` lama dihentikan lebih dulu agar Playwright tidak memakai bundle stale. Port 8000 dipakai server lain, sehingga e2e memakai `BACKEND_PORT=8001` dan `BACKEND_ORIGIN=http://127.0.0.1:8001`.
+
+```text
+npm run lint            → 0 error, 0 warning
+npx tsc --noEmit        → 0 error (dari pohon .next yang dibersihkan)
+npm run build           → compiled successfully, 25 entri rute + Proxy (termasuk /rooms/[id], /my-bookings, /my-bookings/[id])
+pytest                  → 66 passed, 1 deprecation warning (httpx/starlette) in 11.41s
+npm run test:e2e        → 6 passed (46.6s)
+spesifikasi sementara   → 4 passed (16.2s), dihapus setelah dijalankan
+```
+
+Pemeriksaan tambahan (spesifikasi Playwright sementara, sudah dihapus):
+
+- **Satu primary CTA:** pada 1440×900, jumlah elemen `a`/`button` yang terlihat di viewport dengan latar Muted Gold maksimal satu di `/` (submit pencarian) dan `/rooms` setelah satu kamar dipilih (CTA `Pesan Kamar {n}`). CTA `Pesan kamar` di header/footer kini secondary, dan tidak ditampilkan untuk Admin; tidak ada `pageerror` pada halaman yang dikunjungi.
+- **Sitemap:** `/rooms/1` menampilkan `Lanjut Reservasi` ke `/booking/new`; `/room-types/1` tetap menampilkan `Cari kamar tersedia` untuk e2e legacy; `/my-bookings` mengarah ke `/login?next=%2Fmy-bookings` dan kembali ke alias setelah masuk. `/rooms/[id]` juga diuji pada 390px tanpa gulir horizontal.
+- **Aksi dinamis:** reservasi baru dengan Payment `UNPAID` memunculkan `Bayar Sekarang` di `/my-bookings` menuju `/bookings/{id}#pembayaran`; baris `CONFIRMED` tidak menampilkan aksi bayar. Tombol `Detail` tetap ada. `Cetak Invoice` sengaja tidak ditambahkan karena invoice masuk Gate 3.
+- **Empty/error:** halaman sementara merender `SearchForm` dengan `check_in` kosong dan membuktikan `role="alert"` berisi `Pilih tanggal masuk` benar-benar tampil; halaman sementara dan `test-results/` dihapus setelah uji. Empty/error state lain tetap seperti bagian 7–9.
+- **BR-12:** unit dan integrasi baru membuktikan pembatalan `PENDING_PAYMENT` pada hari check-in ditolak 409, sedangkan batas H-1 masih diizinkan; tidak ada 500 pada alur registrasi sampai review.
+
+Sama seperti bagian 9, `next dev` sesekali mencatat `destination stream errored while writing data`; tidak ada test yang gagal dan pesan itu tidak muncul pada `next build`. Teks dan selector e2e tetap persis, termasuk `Masuk`, `Buat Akun`, `Pendaftaran Akun Tamu Baru`, `Kamar tersedia`, `/^Pesan Kamar \d+/`, `Konfirmasi reservasi`, `Buat Reservasi`, `input[name="password"]`, `input[type="file"]`, `Kirim pembayaran`, `Menunggu verifikasi Admin`, `Setujui`, `Pembayaran berhasil diverifikasi.`, `Status kamar 203 berhasil diubah menjadi Bersih.`, `Ubah kamar ${roomNumber}`, `select#status`, `Simpan perubahan`, `Kamar berhasil diperbarui.`, `Check-in`, `Check-out`, `Bagikan pengalaman menginap`, rating `4`, `Komentar (opsional)`, `Kirim ulasan`, `Riwayat bukti pembayaran`, `Alasan penolakan`, `Ya, tolak pembayaran`, `Pembayaran ditolak.`, `Ekspor CSV`, `laporan-nocturn-haven-30-hari.csv`, dan `/login?next=`.
+
+## 11. Gate yang tidak dapat dijalankan
 
 - Docker CLI tidak tersedia, sehingga `docker-compose.yml` tidak dijalankan. File tetap dibuat dan strukturnya diperiksa; seluruh verifikasi di atas memakai PostgreSQL lokal dan Uvicorn langsung.
 - Tidak ada pengujian pada Safari/Firefox; hanya Chrome yang tersedia. Klaim kompatibilitas dibatasi pada peramban modern desktop/mobile menurut desain responsif, bukan hasil uji lintas-peramban.

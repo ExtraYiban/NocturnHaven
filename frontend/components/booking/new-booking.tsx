@@ -52,7 +52,7 @@ export function NewBooking({ roomId, checkIn, checkOut, guests }: NewBookingProp
   const mutation = useMutation({
     mutationFn: (values: BookingValues) => api.createBooking(values),
     onSuccess: (booking) => {
-      router.push(`/bookings/${booking.id}?payment=1`);
+      router.push(`/bookings/${booking.id}#pembayaran`);
       router.refresh();
     },
     onError: (error: unknown) => setError("root", { message: errorMessage(error) }),

@@ -16,7 +16,7 @@ class PendingPaymentState(BookingState):
     label: ClassVar[str] = "Menunggu Pembayaran"
 
     def can_cancel(self, booking: Booking, today: date) -> CheckResult:
-        return True, ""
+        return self.can_cancel_before_check_in(booking, today)
 
     def can_confirm(self, booking: Booking, payment_status: str) -> CheckResult:
         if payment_status != PaymentStatus.VERIFIED.value:

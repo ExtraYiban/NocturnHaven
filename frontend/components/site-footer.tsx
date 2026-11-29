@@ -1,9 +1,10 @@
 import Link from "next/link";
 
 import { AnimatedRoosterLogo } from "@/components/brand/animated-rooster-logo";
+import type { User } from "@/lib/api/types";
 import { site } from "@/lib/site";
 
-export function SiteFooter() {
+export function SiteFooter({ user }: { user: User | null }) {
   return (
     <footer className="border-t border-line bg-charcoal text-beige">
       <div className="mx-auto grid w-full max-w-[1440px] gap-10 px-6 py-16 lg:grid-cols-12 lg:px-10">
@@ -23,15 +24,29 @@ export function SiteFooter() {
           <Link href="/rooms" className="inline-flex min-h-12 items-center text-sm text-beige/80 hover:text-white">
             Lihat kamar
           </Link>
-          <Link href="/booking" className="inline-flex min-h-12 items-center text-sm text-beige/80 hover:text-white">
-            Pesan kamar
-          </Link>
-          <Link href="/bookings" className="inline-flex min-h-12 items-center text-sm text-beige/80 hover:text-white">
-            Reservasi saya
-          </Link>
-          <Link href="/login" className="inline-flex min-h-12 items-center text-sm text-beige/80 hover:text-white">
-            Masuk
-          </Link>
+          {user?.role !== "ADMIN" && (
+            <Link href="/booking" className="inline-flex min-h-12 items-center text-sm text-beige/80 hover:text-white">
+              Pesan kamar
+            </Link>
+          )}
+          {user?.role === "ADMIN" ? (
+            <Link href="/admin" className="inline-flex min-h-12 items-center text-sm text-beige/80 hover:text-white">
+              Panel Admin
+            </Link>
+          ) : user ? (
+            <Link href="/my-bookings" className="inline-flex min-h-12 items-center text-sm text-beige/80 hover:text-white">
+              Reservasi saya
+            </Link>
+          ) : (
+            <>
+              <Link href="/login" className="inline-flex min-h-12 items-center text-sm text-beige/80 hover:text-white">
+                Masuk
+              </Link>
+              <Link href="/register" className="inline-flex min-h-12 items-center text-sm text-beige/80 hover:text-white">
+                Daftar
+              </Link>
+            </>
+          )}
         </nav>
       </div>
       <div className="border-t border-white/10">
