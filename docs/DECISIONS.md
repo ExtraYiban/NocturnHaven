@@ -48,8 +48,11 @@ Tidak ada konflik substansial antara brief dan SRS. Penyesuaian yang bersifat pe
 | T-11 | Setiap submit pembayaran menyisipkan satu baris `payment_proofs`; entri terakhir adalah bukti aktif yang dipakai `/payments/{id}/proof`. `Payment.submit()` menghapus `rejection_reason`; `Payment.verify(..., decision=REJECT, reason=...)` mewajibkan alasan dan menyimpannya. | Riwayat tolak → perbaiki → kirim ulang dapat dibuktikan di UI tanpa menimpa bukti lama (FR-PAY-01/02). |
 | T-12 | Grafik laporan dan ekspor CSV dibangun dengan SVG/DOM + `Blob` memakai data `GET /admin/reports/timeseries?days=7\|30\|90` dan `GET /admin/reports/room-types`; `days` di luar tiga nilai ditolak dengan `BusinessRuleViolation` Bahasa Indonesia. | Tidak menambah dependency chart dan tidak mengarang data; memperluas FR-REPORT-01 tanpa fitur baru di luar SRS. |
 | T-13 | Command palette ⌘K/ctrl+K, breadcrumb, topbar, dan toast dibangun lokal. Toast hanya untuk umpan balik aksi (sukses/gagal), bukan dropdown notifikasi; pesan sukses inline yang sama diganti toast agar tidak duplikat. | Paket UX setara produk tetap patuh SRS: tanpa notifikasi, tanpa dialog/fitur di luar Bagian 10, dan semua teks Bahasa Indonesia. |
+| T-14 | Keputusan pengguna terbaru: arah visual frontend mengikuti **Aurelia Grand** (modern luxury / quiet luxury) dengan **shadcn/ui** sebagai fondasi komponen. Token dasar: Warm Ivory `#F7F4ED`, Charcoal `#222321`, Muted Gold `#B49A65`, Soft Beige `#E9E3D8`, Putih, Muted Text `#77746E`; judul Playfair Display, isi Inter. Instruksi lengkap ada di `frontend/AGENTS.md`. | Menggantikan arah warna/font lama di bagian 4 (navy/gold/slate + Plus Jakarta Sans). Boundary, API, fitur, dan SRS Bagian 10 tetap tidak berubah; redesign bukan rewrite. |
 
 ## 4. Arah desain (unslop)
+
+> **Catatan:** butir di bawah adalah arah historis yang sudah digantikan oleh keputusan T-14 (Aurelia Grand + shadcn/ui, lihat `frontend/AGENTS.md`). Dipertahankan sebagai catatan, bukan acuan implementasi baru.
 
 - **Product:** Sistem reservasi satu hotel yang dipakai tamu untuk memesan kamar dan staf untuk memverifikasi pembayaran serta operasional menginap.
 - **Character:** tenang, presisi, hangat.
