@@ -86,16 +86,16 @@ export function RoomTypesPanel() {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div>
-          <p className="text-sm text-slate-500">Administrasi</p>
-          <h1 className="signature-rule mt-2 font-display text-3xl text-navy sm:text-4xl">Kelola tipe kamar</h1>
-          <p className="mt-5 max-w-2xl text-sm leading-6 text-slate-600">
+          <p className="text-sm text-ink-muted">Administrasi</p>
+          <h1 className="signature-rule mt-2 font-serif text-3xl text-charcoal sm:text-4xl">Kelola tipe kamar</h1>
+          <p className="mt-5 max-w-2xl text-sm leading-6 text-ink-secondary">
             Tentukan kapasitas dan harga per malam untuk setiap tipe kamar.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setEditor({ mode: "create" })}
-          className="inline-flex min-h-12 items-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f]"
+          className="inline-flex min-h-12 items-center rounded-[2px] bg-gold px-5 text-sm font-medium text-charcoal transition-colors hover:bg-gold-deep"
         >
           Tambah tipe kamar
         </button>
@@ -114,9 +114,9 @@ export function RoomTypesPanel() {
       )}
 
       {query.data && query.data.length > 0 && (
-        <div className="mt-8 overflow-x-auto rounded-xl border border-slate-line bg-surface">
+        <div className="mt-8 overflow-x-auto rounded-[2px] border border-line bg-white">
           <table className="w-full min-w-[720px] border-collapse text-sm">
-            <thead className="bg-slate-canvas text-left text-xs text-slate-500">
+            <thead className="bg-ivory text-left text-xs text-ink-muted">
               <tr>
                 <th scope="col" className="px-5 py-4 font-medium">Nama</th>
                 <th scope="col" className="px-5 py-4 font-medium">Deskripsi</th>
@@ -127,18 +127,18 @@ export function RoomTypesPanel() {
             </thead>
             <tbody>
               {query.data.map((item) => (
-                <tr key={item.id} className="border-t border-slate-line">
-                  <td className="px-5 py-4 font-medium text-navy">{item.name}</td>
-                  <td className="max-w-xs px-5 py-4 text-slate-600">{item.description ?? "—"}</td>
-                  <td className="px-5 py-4 tabular-nums text-slate-600">{item.capacity} tamu</td>
-                  <td className="px-5 py-4 text-right tabular-nums text-navy">{formatIDR(item.price_per_night)}</td>
+                <tr key={item.id} className="border-t border-line">
+                  <td className="px-5 py-4 font-medium text-charcoal">{item.name}</td>
+                  <td className="max-w-xs px-5 py-4 text-ink-secondary">{item.description ?? "—"}</td>
+                  <td className="px-5 py-4 tabular-nums text-ink-secondary">{item.capacity} tamu</td>
+                  <td className="px-5 py-4 text-right tabular-nums text-charcoal">{formatIDR(item.price_per_night)}</td>
                   <td className="px-5 py-4 text-right">
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setEditor({ mode: "edit", item })}
                         aria-label={`Ubah ${item.name}`}
-                        className="grid h-11 w-11 place-items-center rounded-lg border border-slate-line text-navy transition-colors hover:bg-slate-canvas"
+                        className="grid h-11 w-11 place-items-center rounded-[2px] border border-line text-charcoal transition-colors hover:bg-ivory"
                       >
                         <Pencil size={16} strokeWidth={1.5} aria-hidden />
                       </button>
@@ -146,7 +146,7 @@ export function RoomTypesPanel() {
                         type="button"
                         onClick={() => setDeleting(item)}
                         aria-label={`Hapus ${item.name}`}
-                        className="grid h-11 w-11 place-items-center rounded-lg border border-rose-200 text-danger transition-colors hover:bg-rose-50"
+                        className="grid h-11 w-11 place-items-center rounded-[2px] border border-danger/30 text-danger transition-colors hover:bg-danger/10"
                       >
                         <Trash2 size={16} strokeWidth={1.5} aria-hidden />
                       </button>
@@ -191,7 +191,7 @@ export function RoomTypesPanel() {
           <button
             type="submit"
             disabled={mutation.isPending}
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] disabled:opacity-60"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-[2px] bg-gold px-5 text-sm font-medium text-charcoal transition-colors hover:bg-gold-deep disabled:opacity-60"
           >
             {mutation.isPending ? "Menyimpan..." : editor?.mode === "edit" ? "Simpan perubahan" : "Tambah tipe kamar"}
           </button>

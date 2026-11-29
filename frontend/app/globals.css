@@ -1,51 +1,140 @@
 @import "tailwindcss";
 @import "react-day-picker/style.css";
 
+/* Aurelia Grand inspired tokens — quiet luxury, ivory foundation, gold as accent only. */
 :root {
-  --navy-900: #111827;
-  --navy-800: #1e293b;
-  --navy-700: #334155;
-  --gold-400: #e5c170;
-  --gold-tint: #fbf5e6;
-  --slate-100: #f1f5f9;
-  --slate-200: #e2e8f0;
-  --slate-400: #94a3b8;
-  --slate-500: #64748b;
-  --slate-600: #475569;
-  --slate-700: #334155;
-  --slate-900: #0f172a;
-  --surface: #ffffff;
-  --danger: #9d3a35;
-  --success: #316a4f;
+  --ivory: #f7f4ed;
+  --white: #ffffff;
+  --beige: #e9e3d8;
+  --line: #e2dbcd;
+  --charcoal: #222321;
+  --charcoal-deep: #171816;
+  --charcoal-soft: #3a3b37;
+  --gold: #b49a65;
+  --gold-deep: #947d4e;
+  --ink-muted: #77746e;
+  --danger: #a03a32;
+  --success: #3f6b55;
+
+  /* Legacy aliases kept so every existing screen adopts the new palette. */
+  --navy-900: var(--charcoal);
+  --navy-800: var(--charcoal-deep);
+  --navy-700: var(--charcoal-soft);
+  --gold-400: var(--gold);
+  --gold-tint: var(--beige);
+  --slate-100: var(--ivory);
+  --slate-200: var(--line);
+  --slate-400: #a8a399;
+  --slate-500: var(--ink-muted);
+  --slate-600: #5f5c56;
+  --slate-700: var(--charcoal-soft);
+  --slate-900: var(--charcoal);
+  --surface: var(--white);
+
+  /* shadcn/ui semantic tokens, customized for Nocturn Haven. */
+  --background: var(--ivory);
+  --foreground: var(--charcoal);
+  --card: var(--white);
+  --card-foreground: var(--charcoal);
+  --popover: var(--white);
+  --popover-foreground: var(--charcoal);
+  --primary: var(--gold);
+  --primary-foreground: var(--charcoal);
+  --secondary: var(--beige);
+  --secondary-foreground: var(--charcoal);
+  --muted: var(--beige);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--beige);
+  --accent-foreground: var(--charcoal);
+  --destructive: var(--danger);
+  --destructive-foreground: #fffaf7;
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--gold);
+  --chart-1: var(--gold);
+  --chart-2: var(--charcoal-soft);
+  --chart-3: var(--ink-muted);
+  --chart-4: var(--gold-deep);
+  --chart-5: var(--line);
+  --radius: 0.125rem;
 }
 
 @theme inline {
-  --color-navy: var(--navy-900);
-  --color-navy-deep: var(--navy-800);
-  --color-navy-mid: var(--navy-700);
-  --color-gold: var(--gold-400);
-  --color-gold-soft: var(--gold-tint);
-  --color-slate-canvas: var(--slate-100);
-  --color-slate-line: var(--slate-200);
-  --color-slate-muted: var(--slate-500);
-  --color-slate-secondary: var(--slate-600);
-  --color-surface: var(--surface);
+  --color-navy: var(--charcoal);
+  --color-navy-deep: var(--charcoal-deep);
+  --color-navy-mid: var(--charcoal-soft);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--beige);
+  --color-slate-canvas: var(--ivory);
+  --color-slate-line: var(--line);
+  --color-slate-muted: var(--ink-muted);
+  --color-slate-secondary: #5f5c56;
+  --color-surface: var(--white);
   --color-danger: var(--danger);
   --color-success: var(--success);
-  --font-sans: var(--font-jakarta);
+
+  --color-ivory: var(--ivory);
+  --color-charcoal: var(--charcoal);
+  --color-charcoal-deep: var(--charcoal-deep);
+  --color-charcoal-soft: var(--charcoal-soft);
+  --color-beige: var(--beige);
+  --color-line: var(--line);
+  --color-gold-deep: var(--gold-deep);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-secondary: #5f5c56;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --font-sans: var(--font-inter);
   --font-serif: var(--font-playfair);
+
+  --radius-sm: calc(var(--radius) - 1px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 6px);
+  --radius-3xl: calc(var(--radius) + 8px);
+  --radius-4xl: calc(var(--radius) + 12px);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background: var(--slate-100);
-  color: var(--slate-900);
-  font-family: var(--font-jakarta), system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.55;
+  background: var(--ivory);
+  color: var(--charcoal);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -53,8 +142,9 @@ h2,
 h3,
 .font-display {
   font-family: var(--font-playfair), Georgia, serif;
-  font-weight: 500;
-  letter-spacing: -0.015em;
+  font-weight: 400;
+  letter-spacing: -0.022em;
+  line-height: 1.12;
 }
 
 button,
@@ -65,34 +155,61 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--navy-800);
-  outline-offset: 2px;
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
 }
 
 ::selection {
-  background: var(--gold-400);
-  color: var(--navy-900);
+  background: var(--beige);
+  color: var(--charcoal);
+}
+
+section[id] {
+  scroll-margin-top: 6rem;
+}
+
+.eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+
+.editorial-title {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+
+.editorial-lead {
+  max-width: 42rem;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--ink-muted);
 }
 
 .signature-rule::after {
   content: "";
   display: block;
-  width: 56px;
-  height: 2px;
-  background: var(--gold-400);
-  margin-top: 12px;
+  width: 52px;
+  height: 1px;
+  background: var(--gold);
+  margin-top: 16px;
 }
 
 .rdp {
-  --rdp-accent-color: var(--navy-800);
-  --rdp-accent-background-color: var(--gold-tint);
-  --rdp-day-height: 40px;
-  --rdp-day-width: 40px;
-  font-family: var(--font-jakarta), sans-serif;
+  --rdp-accent-color: var(--charcoal);
+  --rdp-accent-background-color: var(--beige);
+  --rdp-day-height: 44px;
+  --rdp-day-width: 44px;
+  font-family: var(--font-inter), sans-serif;
 }
 
 .rdp-day_button {
-  border-radius: 8px;
+  border-radius: 2px;
 }
 
 .sr-live {

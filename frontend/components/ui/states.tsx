@@ -5,13 +5,13 @@ export function LoadingState({ label = "Memuat data" }: { label?: string }) {
     <div
       role="status"
       aria-live="polite"
-      className="rounded-xl border border-slate-line bg-white p-6"
+      className="rounded-[2px] border border-line bg-white p-6"
     >
-      <p className="text-sm text-slate-500">{label}...</p>
+      <p className="text-sm text-ink-muted">{label}...</p>
       <div className="mt-4 space-y-3" aria-hidden>
-        <div className="h-4 w-2/5 rounded bg-slate-200" />
-        <div className="h-10 w-full rounded bg-slate-100" />
-        <div className="h-10 w-full rounded bg-slate-100" />
+        <div className="h-4 w-2/5 rounded bg-line" />
+        <div className="h-10 w-full rounded bg-ivory" />
+        <div className="h-10 w-full rounded bg-ivory" />
       </div>
     </div>
   );
@@ -19,13 +19,13 @@ export function LoadingState({ label = "Memuat data" }: { label?: string }) {
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-900">
+    <div role="alert" className="rounded-[2px] border border-danger/30 bg-danger/10 p-6 text-sm text-danger">
       <p>{message}</p>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="mt-4 min-h-11 rounded-lg border border-rose-300 bg-white px-4 transition-colors hover:bg-rose-100"
+          className="mt-4 min-h-11 rounded-[2px] border border-rose-300 bg-white px-4 transition-colors hover:bg-rose-100"
         >
           Coba lagi
         </button>
@@ -46,13 +46,13 @@ export function EmptyState({
   actionHref?: string;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-200 bg-white p-10 text-center">
-      <p className="font-display text-xl text-navy">{title}</p>
-      <p className="mt-2 text-sm text-slate-500">{description}</p>
+    <div className="rounded-[2px] border border-dashed border-line bg-white p-10 text-center">
+      <p className="font-serif text-xl text-charcoal">{title}</p>
+      <p className="mt-2 text-sm text-ink-muted">{description}</p>
       {actionLabel && actionHref && (
         <Link
           href={actionHref}
-          className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f]"
+          className="mt-6 inline-flex min-h-11 items-center rounded-[2px] bg-gold px-5 text-sm font-medium text-charcoal transition-colors hover:bg-gold-deep"
         >
           {actionLabel}
         </Link>

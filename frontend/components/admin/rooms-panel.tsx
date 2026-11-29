@@ -121,9 +121,9 @@ export function RoomsPanel() {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div>
-          <p className="text-sm text-slate-500">Administrasi</p>
-          <h1 className="signature-rule mt-2 font-display text-3xl text-navy sm:text-4xl">Kelola kamar</h1>
-          <p className="mt-5 max-w-2xl text-sm leading-6 text-slate-600">
+          <p className="text-sm text-ink-muted">Administrasi</p>
+          <h1 className="signature-rule mt-2 font-serif text-3xl text-charcoal sm:text-4xl">Kelola kamar</h1>
+          <p className="mt-5 max-w-2xl text-sm leading-6 text-ink-secondary">
             Nomor kamar harus unik. Kamar yang sedang dipakai reservasi tidak dapat dihapus.
           </p>
         </div>
@@ -131,14 +131,14 @@ export function RoomsPanel() {
           type="button"
           disabled={(types.data?.length ?? 0) === 0}
           onClick={() => setEditor({ mode: "create" })}
-          className="inline-flex min-h-12 items-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] disabled:opacity-50"
+          className="inline-flex min-h-12 items-center rounded-[2px] bg-gold px-5 text-sm font-medium text-charcoal transition-colors hover:bg-gold-deep disabled:opacity-50"
         >
           Tambah kamar
         </button>
       </div>
 
-      <div className="mt-8 flex flex-wrap items-end justify-between gap-4 rounded-xl border border-slate-line bg-surface p-5">
-        <label htmlFor="room-status-filter" className="flex flex-col gap-2 text-sm font-medium text-slate-700">
+      <div className="mt-8 flex flex-wrap items-end justify-between gap-4 rounded-[2px] border border-line bg-white p-5">
+        <label htmlFor="room-status-filter" className="flex flex-col gap-2 text-sm font-medium text-charcoal-soft">
           Filter kondisi
           <Select
             id="room-status-filter"
@@ -153,7 +153,7 @@ export function RoomsPanel() {
             ))}
           </Select>
         </label>
-        {rooms.data && <p className="text-sm tabular-nums text-slate-500">{filteredRooms.length} kamar</p>}
+        {rooms.data && <p className="text-sm tabular-nums text-ink-muted">{filteredRooms.length} kamar</p>}
       </div>
 
       {rooms.isPending && <div className="mt-8"><LoadingState label="Memuat kamar" /></div>}
@@ -176,9 +176,9 @@ export function RoomsPanel() {
       )}
 
       {filteredRooms.length > 0 && (
-        <div className="mt-8 overflow-x-auto rounded-xl border border-slate-line bg-surface">
+        <div className="mt-8 overflow-x-auto rounded-[2px] border border-line bg-white">
           <table className="w-full min-w-[820px] border-collapse text-sm">
-            <thead className="bg-slate-canvas text-left text-xs text-slate-500">
+            <thead className="bg-ivory text-left text-xs text-ink-muted">
               <tr>
                 <th scope="col" className="px-5 py-4 font-medium">Nomor</th>
                 <th scope="col" className="px-5 py-4 font-medium">Tipe kamar</th>
@@ -191,11 +191,11 @@ export function RoomsPanel() {
             </thead>
             <tbody>
               {filteredRooms.map((room) => (
-                <tr key={room.id} className="border-t border-slate-line">
-                  <td className="px-5 py-4 font-medium text-navy">{room.room_number}</td>
-                  <td className="px-5 py-4 text-slate-600">{room.room_type_name}</td>
-                  <td className="px-5 py-4 tabular-nums text-slate-600">{room.capacity} tamu</td>
-                  <td className="px-5 py-4 text-right tabular-nums text-navy">{formatIDR(room.price_per_night)}</td>
+                <tr key={room.id} className="border-t border-line">
+                  <td className="px-5 py-4 font-medium text-charcoal">{room.room_number}</td>
+                  <td className="px-5 py-4 text-ink-secondary">{room.room_type_name}</td>
+                  <td className="px-5 py-4 tabular-nums text-ink-secondary">{room.capacity} tamu</td>
+                  <td className="px-5 py-4 text-right tabular-nums text-charcoal">{formatIDR(room.price_per_night)}</td>
                   <td className="px-5 py-4"><StatusBadge status={room.status} /></td>
                   <td className="px-5 py-4">
                     <Select
@@ -221,7 +221,7 @@ export function RoomsPanel() {
                         type="button"
                         onClick={() => setEditor({ mode: "edit", item: room })}
                         aria-label={`Ubah kamar ${room.room_number}`}
-                        className="grid h-11 w-11 place-items-center rounded-lg border border-slate-line text-navy transition-colors hover:bg-slate-canvas"
+                        className="grid h-11 w-11 place-items-center rounded-[2px] border border-line text-charcoal transition-colors hover:bg-ivory"
                       >
                         <Pencil size={16} strokeWidth={1.5} aria-hidden />
                       </button>
@@ -229,7 +229,7 @@ export function RoomsPanel() {
                         type="button"
                         onClick={() => setDeleting(room)}
                         aria-label={`Hapus kamar ${room.room_number}`}
-                        className="grid h-11 w-11 place-items-center rounded-lg border border-rose-200 text-danger transition-colors hover:bg-rose-50"
+                        className="grid h-11 w-11 place-items-center rounded-[2px] border border-danger/30 text-danger transition-colors hover:bg-danger/10"
                       >
                         <Trash2 size={16} strokeWidth={1.5} aria-hidden />
                       </button>
@@ -283,7 +283,7 @@ export function RoomsPanel() {
           <button
             type="submit"
             disabled={mutation.isPending}
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] disabled:opacity-60"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-[2px] bg-gold px-5 text-sm font-medium text-charcoal transition-colors hover:bg-gold-deep disabled:opacity-60"
           >
             {mutation.isPending ? "Menyimpan..." : editor?.mode === "edit" ? "Simpan perubahan" : "Tambah kamar"}
           </button>

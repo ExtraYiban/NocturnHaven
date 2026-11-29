@@ -22,15 +22,15 @@ export default async function LoginPage() {
       title="Masuk ke Akun Anda"
       description="Gunakan email dan kata sandi yang terdaftar untuk melanjutkan."
       footer={
-        <p className="text-center text-sm text-slate-600">
+        <p className="text-center text-sm text-ink-secondary">
           Belum punya akun?{" "}
-          <Link href="/register" className="font-medium text-navy underline underline-offset-4">
+          <Link href="/register" className="font-medium text-charcoal underline underline-offset-4">
             Daftar
           </Link>
         </p>
       }
     >
-      <Suspense fallback={<p className="text-sm text-slate-500">Menyiapkan formulir...</p>}>
+      <Suspense fallback={<p className="text-sm text-ink-muted">Menyiapkan formulir...</p>}>
         <LoginForm />
       </Suspense>
     </AuthCard>

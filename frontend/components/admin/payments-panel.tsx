@@ -101,14 +101,14 @@ export function PaymentsPanel() {
 
   return (
     <div>
-      <p className="text-sm text-slate-500">Administrasi</p>
-      <h1 className="signature-rule mt-2 font-display text-3xl text-navy sm:text-4xl">Verifikasi pembayaran</h1>
-      <p className="mt-5 max-w-2xl text-sm leading-6 text-slate-600">
+      <p className="text-sm text-ink-muted">Administrasi</p>
+      <h1 className="signature-rule mt-2 font-serif text-3xl text-charcoal sm:text-4xl">Verifikasi pembayaran</h1>
+      <p className="mt-5 max-w-2xl text-sm leading-6 text-ink-secondary">
         Antrean pembayaran menunggu verifikasi secara default. Periksa bukti sebelum menyetujui.
       </p>
 
-      <div className="mt-8 flex flex-wrap items-end justify-between gap-4 rounded-xl border border-slate-line bg-surface p-5">
-        <label htmlFor="payment-status" className="flex flex-col gap-2 text-sm font-medium text-slate-700">
+      <div className="mt-8 flex flex-wrap items-end justify-between gap-4 rounded-[2px] border border-line bg-white p-5">
+        <label htmlFor="payment-status" className="flex flex-col gap-2 text-sm font-medium text-charcoal-soft">
           Filter status
           <Select
             id="payment-status"
@@ -125,7 +125,7 @@ export function PaymentsPanel() {
             ))}
           </Select>
         </label>
-        {data && <p className="text-sm tabular-nums text-slate-500">{data.total} pembayaran</p>}
+        {data && <p className="text-sm tabular-nums text-ink-muted">{data.total} pembayaran</p>}
       </div>
 
       {query.isPending && <div className="mt-8"><LoadingState label="Memuat antrean pembayaran" /></div>}
@@ -149,41 +149,41 @@ export function PaymentsPanel() {
             {data.items.map((payment) => {
               const booking = payment.booking_summary;
               return (
-                <article key={payment.id} className="rounded-xl border-t-4 border-navy-deep bg-surface p-6">
+                <article key={payment.id} className="rounded-[2px] border-t border-gold bg-white p-6">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                      <p className="text-sm font-medium text-navy">
+                      <p className="text-sm font-medium text-charcoal">
                         Pembayaran #{payment.id} · Reservasi #{booking?.id ?? payment.booking_id}
                       </p>
-                      <p className="mt-1 text-sm text-slate-600">
+                      <p className="mt-1 text-sm text-ink-secondary">
                         {booking ? `${booking.guest_name} · Kamar ${booking.room_number}` : "Detail reservasi tidak tersedia"}
                       </p>
                       {booking && (
-                        <p className="mt-1 text-xs tabular-nums text-slate-500">
+                        <p className="mt-1 text-xs tabular-nums text-ink-muted">
                           {formatDateShort(booking.check_in_date)} — {formatDateShort(booking.check_out_date)}
                         </p>
                       )}
                     </div>
                     <div className="text-right">
                       <StatusBadge status={payment.status} />
-                      <p className="mt-2 font-display text-xl tabular-nums text-navy">{formatIDR(payment.amount)}</p>
-                      <p className="text-xs text-slate-500">{payment.method_label}</p>
+                      <p className="mt-2 font-serif text-xl tabular-nums text-charcoal">{formatIDR(payment.amount)}</p>
+                      <p className="text-xs text-ink-muted">{payment.method_label}</p>
                     </div>
                   </div>
 
                   {payment.rejection_reason && (
-                    <p role="status" className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+                    <p role="status" className="mt-4 rounded-[2px] border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
                       Alasan penolakan: {payment.rejection_reason}
                     </p>
                   )}
 
-                  <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-slate-line pt-4 text-sm">
+                  <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-line pt-4 text-sm">
                     {payment.proof_available ? (
                       <>
                         <button
                           type="button"
                           onClick={() => setPreviewing(payment)}
-                          className="inline-flex min-h-11 items-center rounded-lg border border-slate-line px-4 text-sm text-navy transition-colors hover:bg-slate-canvas"
+                          className="inline-flex min-h-11 items-center rounded-[2px] border border-line px-4 text-sm text-charcoal transition-colors hover:bg-ivory"
                         >
                           Pratinjau bukti
                         </button>
@@ -191,16 +191,16 @@ export function PaymentsPanel() {
                           href={api.proofUrl(payment.id)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-11 items-center text-navy underline underline-offset-4"
+                          className="inline-flex min-h-11 items-center text-charcoal underline underline-offset-4"
                         >
                           Buka di tab baru
                         </a>
                       </>
                     ) : (
-                      <span className="text-slate-500">Tidak ada bukti untuk metode tunai</span>
+                      <span className="text-ink-muted">Tidak ada bukti untuk metode tunai</span>
                     )}
                     {booking && (
-                      <Link href={`/bookings/${booking.id}`} className="inline-flex min-h-11 items-center text-navy underline underline-offset-4">
+                      <Link href={`/bookings/${booking.id}`} className="inline-flex min-h-11 items-center text-charcoal underline underline-offset-4">
                         Detail reservasi
                       </Link>
                     )}
@@ -210,7 +210,7 @@ export function PaymentsPanel() {
                           type="button"
                           disabled={verify.isPending}
                           onClick={() => verify.mutate({ id: payment.id, decision: "APPROVE" })}
-                          className="inline-flex min-h-11 items-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] disabled:opacity-60"
+                          className="inline-flex min-h-11 items-center rounded-[2px] bg-gold px-5 text-sm font-medium text-charcoal transition-colors hover:bg-gold-deep disabled:opacity-60"
                         >
                           Setujui
                         </button>
@@ -218,7 +218,7 @@ export function PaymentsPanel() {
                           type="button"
                           disabled={verify.isPending}
                           onClick={() => openReject(payment)}
-                          className="inline-flex min-h-11 items-center rounded-lg border border-rose-200 px-5 text-sm font-medium text-danger transition-colors hover:bg-rose-50 disabled:opacity-60"
+                          className="inline-flex min-h-11 items-center rounded-[2px] border border-danger/30 px-5 text-sm font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-60"
                         >
                           Tolak
                         </button>
@@ -227,9 +227,9 @@ export function PaymentsPanel() {
                   </div>
 
                   {payment.instructions && (
-                    <details className="mt-4 border-t border-slate-line pt-4 text-sm">
-                      <summary className="min-h-11 cursor-pointer text-navy">Instruksi pembayaran</summary>
-                      <p className="mt-2 whitespace-pre-line leading-6 text-slate-600">{payment.instructions}</p>
+                    <details className="mt-4 border-t border-line pt-4 text-sm">
+                      <summary className="min-h-11 cursor-pointer text-charcoal">Instruksi pembayaran</summary>
+                      <p className="mt-2 whitespace-pre-line leading-6 text-ink-secondary">{payment.instructions}</p>
                     </details>
                   )}
                 </article>
@@ -242,16 +242,16 @@ export function PaymentsPanel() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((value) => Math.max(1, value - 1))}
-              className="min-h-11 rounded-lg border border-slate-line px-4 text-navy transition-colors hover:bg-surface disabled:opacity-40"
+              className="min-h-11 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-white disabled:opacity-40"
             >
               Sebelumnya
             </button>
-            <p className="tabular-nums text-slate-500">Halaman {data.page} dari {Math.max(1, data.total_pages)}</p>
+            <p className="tabular-nums text-ink-muted">Halaman {data.page} dari {Math.max(1, data.total_pages)}</p>
             <button
               type="button"
               disabled={page >= data.total_pages}
               onClick={() => setPage((value) => Math.min(data.total_pages, value + 1))}
-              className="min-h-11 rounded-lg border border-slate-line px-4 text-navy transition-colors hover:bg-surface disabled:opacity-40"
+              className="min-h-11 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-white disabled:opacity-40"
             >
               Berikutnya
             </button>
@@ -271,7 +271,7 @@ export function PaymentsPanel() {
       >
         {previewing && (
           <div className="space-y-5 text-sm">
-            <div className="overflow-hidden rounded-lg border border-slate-line bg-slate-canvas">
+            <div className="overflow-hidden rounded-[2px] border border-line bg-ivory">
               {previewing.proof_mime?.startsWith("image/") ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
@@ -291,13 +291,13 @@ export function PaymentsPanel() {
               href={api.proofUrl(previewing.id)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center text-navy underline underline-offset-4"
+              className="inline-flex min-h-11 items-center text-charcoal underline underline-offset-4"
             >
               Buka bukti aktif di tab baru
             </a>
 
-            <section className="border-t border-slate-line pt-4">
-              <h3 className="font-display text-base text-navy">Riwayat bukti</h3>
+            <section className="border-t border-line pt-4">
+              <h3 className="font-serif text-base text-charcoal">Riwayat bukti</h3>
               {detailQuery.isPending && <div className="mt-3"><LoadingState label="Memuat riwayat bukti" /></div>}
               {detailQuery.isError && (
                 <div className="mt-3">
@@ -305,14 +305,14 @@ export function PaymentsPanel() {
                 </div>
               )}
               {detailQuery.data && detailQuery.data.proofs.length === 0 && (
-                <p className="mt-3 text-slate-500">Belum ada bukti yang diunggah.</p>
+                <p className="mt-3 text-ink-muted">Belum ada bukti yang diunggah.</p>
               )}
               {detailQuery.data && detailQuery.data.proofs.length > 0 && (
                 <ol className="mt-3 space-y-3">
                   {detailQuery.data.proofs.map((proof, index) => (
-                    <li key={proof.id} className="rounded-lg border border-slate-line bg-slate-canvas px-3 py-2">
-                      <p className="font-medium text-navy">{proof.original_name}</p>
-                      <p className="mt-1 text-xs text-slate-500">
+                    <li key={proof.id} className="rounded-[2px] border border-line bg-ivory px-3 py-2">
+                      <p className="font-medium text-charcoal">{proof.original_name}</p>
+                      <p className="mt-1 text-xs text-ink-muted">
                         Diunggah {formatDateTime(proof.uploaded_at)}
                         {index === detailQuery.data.proofs.length - 1 ? " · Bukti aktif" : ""}
                       </p>
@@ -321,19 +321,19 @@ export function PaymentsPanel() {
                 </ol>
               )}
               {detailQuery.data?.rejection_reason && (
-                <p role="status" className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-rose-900">
+                <p role="status" className="mt-4 rounded-[2px] border border-danger/30 bg-danger/10 px-3 py-2 text-danger">
                   Alasan penolakan terakhir: {detailQuery.data.rejection_reason}
                 </p>
               )}
             </section>
 
             {previewing.status === "PENDING_VERIFICATION" && (
-              <div className="flex flex-wrap gap-3 border-t border-slate-line pt-4">
+              <div className="flex flex-wrap gap-3 border-t border-line pt-4">
                 <button
                   type="button"
                   disabled={verify.isPending}
                   onClick={() => verify.mutate({ id: previewing.id, decision: "APPROVE" })}
-                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] disabled:opacity-60"
+                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-[2px] bg-gold px-5 text-sm font-medium text-charcoal transition-colors hover:bg-gold-deep disabled:opacity-60"
                 >
                   Setujui
                 </button>
@@ -341,7 +341,7 @@ export function PaymentsPanel() {
                   type="button"
                   disabled={verify.isPending}
                   onClick={() => openReject(previewing)}
-                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg border border-rose-200 px-5 text-sm font-medium text-danger transition-colors hover:bg-rose-50 disabled:opacity-60"
+                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-[2px] border border-danger/30 px-5 text-sm font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-60"
                 >
                   Tolak
                 </button>
@@ -388,18 +388,18 @@ export function PaymentsPanel() {
                 invalid={Boolean(reasonError)}
               />
             </Field>
-            <div className="flex flex-wrap gap-3 border-t border-slate-line pt-4">
+            <div className="flex flex-wrap gap-3 border-t border-line pt-4">
               <button
                 type="submit"
                 disabled={verify.isPending}
-                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-danger px-5 font-medium text-white transition-colors hover:bg-[#862f2b] disabled:opacity-60"
+                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-[2px] bg-danger px-5 font-medium text-white transition-colors hover:bg-danger/85 disabled:opacity-60"
               >
                 {verify.isPending ? "Memproses..." : "Ya, tolak pembayaran"}
               </button>
               <button
                 type="button"
                 onClick={() => setRejecting(null)}
-                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-line px-5 text-navy transition-colors hover:bg-slate-canvas"
+                className="inline-flex min-h-11 items-center justify-center rounded-[2px] border border-line px-5 text-charcoal transition-colors hover:bg-ivory"
               >
                 Kembali
               </button>

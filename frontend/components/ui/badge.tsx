@@ -13,21 +13,26 @@ import {
 
 import { statusLabel } from "@/lib/format";
 
+const PENDING = "border-gold/40 bg-gold-soft text-gold-deep";
+const POSITIVE = "border-success/30 bg-success/10 text-success";
+const NEUTRAL = "border-line bg-ivory text-ink-muted";
+const NEGATIVE = "border-danger/30 bg-danger/10 text-danger";
+
 const TONES: Record<string, string> = {
-  PENDING_PAYMENT: "border-amber-200 bg-amber-50 text-amber-900",
-  UNPAID: "border-amber-200 bg-amber-50 text-amber-900",
-  PENDING_VERIFICATION: "border-amber-200 bg-amber-50 text-amber-900",
-  CONFIRMED: "border-sky-200 bg-sky-50 text-sky-900",
-  CHECKED_IN: "border-emerald-200 bg-emerald-50 text-emerald-900",
-  VERIFIED: "border-emerald-200 bg-emerald-50 text-emerald-900",
-  CLEAN: "border-emerald-200 bg-emerald-50 text-emerald-900",
-  ACTIVE: "border-emerald-200 bg-emerald-50 text-emerald-900",
-  CHECKED_OUT: "border-slate-200 bg-slate-100 text-slate-700",
-  CANCELLED: "border-rose-200 bg-rose-50 text-rose-900",
-  REJECTED: "border-rose-200 bg-rose-50 text-rose-900",
-  MAINTENANCE: "border-rose-200 bg-rose-50 text-rose-900",
-  INACTIVE: "border-rose-200 bg-rose-50 text-rose-900",
-  DIRTY: "border-amber-200 bg-amber-50 text-amber-900",
+  PENDING_PAYMENT: PENDING,
+  UNPAID: PENDING,
+  PENDING_VERIFICATION: PENDING,
+  DIRTY: PENDING,
+  CONFIRMED: "border-charcoal-soft/25 bg-beige text-charcoal",
+  CHECKED_IN: POSITIVE,
+  VERIFIED: POSITIVE,
+  CLEAN: POSITIVE,
+  ACTIVE: POSITIVE,
+  CHECKED_OUT: NEUTRAL,
+  CANCELLED: NEGATIVE,
+  REJECTED: NEGATIVE,
+  MAINTENANCE: NEGATIVE,
+  INACTIVE: NEGATIVE,
 };
 
 const ICONS: Record<string, LucideIcon> = {
@@ -52,8 +57,8 @@ export function StatusBadge({ status }: { status: string }) {
   return (
     <span
       className={clsx(
-        "inline-flex min-h-7 items-center gap-1.5 rounded-md border px-2 text-xs font-medium",
-        TONES[status] ?? "border-slate-200 bg-slate-100 text-slate-700",
+        "inline-flex min-h-7 items-center gap-1.5 rounded-[2px] border px-2 text-xs font-medium tracking-[0.02em]",
+        TONES[status] ?? NEUTRAL,
       )}
     >
       {Icon && <Icon size={14} strokeWidth={1.5} aria-hidden />}

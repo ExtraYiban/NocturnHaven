@@ -56,10 +56,10 @@ export function AdminShell({ children, user }: { children: React.ReactNode; user
 
   return (
     <div className="mx-auto grid w-full max-w-[1440px] gap-0 lg:grid-cols-[248px_minmax(0,1fr)]">
-      <aside className="bg-navy px-4 py-8 text-white lg:min-h-screen">
+      <aside className="bg-charcoal px-4 py-8 text-beige lg:min-h-screen">
         <div className="px-3">
-          <p className="text-xs text-slate-400">Panel administrasi</p>
-          <p className="signature-rule mt-2 font-display text-xl text-gold">{site.name}</p>
+          <p className="text-xs uppercase tracking-[0.24em] text-beige/60">Panel administrasi</p>
+          <p className="signature-rule mt-2 font-serif text-xl text-gold">{site.name}</p>
         </div>
         <nav
           aria-label="Navigasi administrasi"
@@ -74,10 +74,10 @@ export function AdminShell({ children, user }: { children: React.ReactNode; user
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={clsx(
-                  "inline-flex min-h-11 shrink-0 items-center gap-3 rounded-lg px-4 text-sm transition-colors",
+                  "inline-flex min-h-11 shrink-0 items-center gap-3 rounded-[2px] px-4 text-sm transition-colors",
                   active
-                    ? "border-l-2 border-gold bg-navy-deep text-white"
-                    : "border-l-2 border-transparent text-slate-300 hover:bg-white/5 hover:text-white",
+                    ? "border-l-2 border-gold bg-charcoal-deep text-white"
+                    : "border-l-2 border-transparent text-beige/70 hover:bg-white/5 hover:text-white",
                 )}
               >
                 <Icon size={18} strokeWidth={1.5} aria-hidden />
@@ -86,25 +86,25 @@ export function AdminShell({ children, user }: { children: React.ReactNode; user
             );
           })}
         </nav>
-        <div className="mt-10 hidden border-t border-white/10 px-3 pt-6 text-xs leading-6 text-slate-400 lg:block">
+        <div className="mt-10 hidden border-t border-white/10 px-3 pt-6 text-xs leading-6 text-beige/60 lg:block">
           <p>Operasional hotel</p>
           <p>Kelola reservasi, pembayaran, dan katalog kamar.</p>
         </div>
       </aside>
 
-      <div className="min-w-0 bg-slate-canvas">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-line bg-surface px-6 py-4 lg:px-10">
+      <div className="min-w-0 bg-ivory">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-white px-6 py-4 lg:px-10">
           <nav aria-label="Breadcrumb" className="min-w-0">
-            <ol className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <ol className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
               {crumbs.map((crumb, index) => (
                 <li key={`${crumb.href}-${index}`} className="flex items-center gap-2">
                   {index > 0 && <ChevronRight size={14} strokeWidth={1.5} aria-hidden />}
                   {index === crumbs.length - 1 ? (
-                    <span aria-current="page" className="font-medium text-navy">
+                    <span aria-current="page" className="font-medium text-charcoal">
                       {crumb.label}
                     </span>
                   ) : (
-                    <Link href={crumb.href} className="transition-colors hover:text-navy">
+                    <Link href={crumb.href} className="transition-colors hover:text-charcoal">
                       {crumb.label}
                     </Link>
                   )}
@@ -118,15 +118,15 @@ export function AdminShell({ children, user }: { children: React.ReactNode; user
               type="button"
               onClick={() => setPaletteOpen(true)}
               aria-label="Buka palet perintah (⌘K)"
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-line px-4 text-sm text-slate-600 transition-colors hover:border-navy hover:text-navy"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[2px] border border-line px-4 text-sm text-ink-secondary transition-colors hover:border-charcoal hover:text-charcoal"
             >
               <Search size={17} strokeWidth={1.5} aria-hidden />
               <span>Cari halaman</span>
-              <kbd className="rounded border border-slate-line px-1.5 py-0.5 text-[10px] text-slate-500">⌘K</kbd>
+              <kbd className="rounded border border-line px-1.5 py-0.5 text-[10px] text-ink-muted">⌘K</kbd>
             </button>
             <div className="hidden text-right sm:block">
-              <p className="text-[11px] text-slate-500">Masuk sebagai</p>
-              <p className="text-sm font-medium text-navy">{user.name}</p>
+              <p className="text-[11px] text-ink-muted">Masuk sebagai</p>
+              <p className="text-sm font-medium text-charcoal">{user.name}</p>
             </div>
           </div>
         </header>

@@ -71,7 +71,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             role={item.tone === "error" ? "alert" : "status"}
             aria-live={item.tone === "error" ? "assertive" : "polite"}
             aria-atomic="true"
-            className={`pointer-events-auto flex items-start gap-3 rounded-lg border-l-4 bg-surface px-4 py-3 shadow-[0_12px_32px_rgba(17,24,39,0.18)] ${
+            className={`pointer-events-auto flex items-start gap-3 rounded-[2px] border-l-4 bg-white px-4 py-3  ${
               item.tone === "error" ? "border-danger" : "border-gold"
             }`}
           >
@@ -80,12 +80,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             ) : (
               <CheckCircle2 size={18} strokeWidth={1.5} className="mt-0.5 shrink-0 text-success" aria-hidden />
             )}
-            <p className="flex-1 text-sm text-navy">{item.message}</p>
+            <p className="flex-1 text-sm text-charcoal">{item.message}</p>
             <button
               type="button"
               onClick={() => dismiss(item.id)}
               aria-label="Tutup notifikasi"
-              className="grid h-8 w-8 shrink-0 place-items-center rounded text-slate-500 transition-colors hover:bg-slate-canvas hover:text-navy"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded text-ink-muted transition-colors hover:bg-ivory hover:text-charcoal"
             >
               <X size={16} strokeWidth={1.5} aria-hidden />
             </button>

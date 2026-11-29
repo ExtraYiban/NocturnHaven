@@ -12,12 +12,12 @@ interface FieldProps {
 export function Field({ label, name, error, hint, children }: FieldProps) {
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={name} className="text-sm font-medium text-slate-700">
+      <label htmlFor={name} className="text-sm font-medium text-charcoal-soft">
         {label}
       </label>
       {children}
       {hint && !error && (
-        <p id={`${name}-hint`} className="text-xs text-slate-500">
+        <p id={`${name}-hint`} className="text-xs text-ink-muted">
           {hint}
         </p>
       )}
@@ -31,7 +31,7 @@ export function Field({ label, name, error, hint, children }: FieldProps) {
 }
 
 const controlClass =
-  "min-h-11 w-full rounded-lg border border-slate-line bg-white px-3 text-slate-900 placeholder:text-slate-400 transition-colors hover:border-slate-400 focus:border-navy";
+  "min-h-11 w-full rounded-[2px] border border-line bg-white px-3 text-charcoal placeholder:text-ink-muted/70 transition-colors hover:border-gold focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30";
 
 export function TextInput({
   invalid,

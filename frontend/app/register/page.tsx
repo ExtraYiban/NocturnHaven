@@ -21,9 +21,9 @@ export default async function RegisterPage() {
       title="Pendaftaran Akun Tamu Baru"
       description="Daftar sekali untuk memesan kamar, melihat reservasi, dan meninggalkan ulasan setelah menginap."
       footer={
-        <p className="text-center text-sm text-slate-600">
+        <p className="text-center text-sm text-ink-secondary">
           Sudah punya akun?{" "}
-          <Link href="/login" className="font-medium text-navy underline underline-offset-4">
+          <Link href="/login" className="font-medium text-charcoal underline underline-offset-4">
             Masuk
           </Link>
         </p>

@@ -3,14 +3,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Minus, Plus } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
+import { Button } from "@/components/ui/button";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { api, errorMessage } from "@/lib/api/client";
 import { formatDate, formatIDR, fromISODate } from "@/lib/format";
+import { photos } from "@/lib/photos";
 import type { BookingValues } from "@/lib/validations/forms";
 import { bookingSchema } from "@/lib/validations/forms";
 
@@ -74,37 +77,37 @@ export function NewBooking({ roomId, checkIn, checkOut, guests }: NewBookingProp
       className="grid gap-8 lg:grid-cols-12"
     >
       <div className="lg:col-span-7">
-        <p className="text-sm text-slate-500">Langkah terakhir</p>
-        <h1 className="signature-rule mt-2 font-display text-3xl text-navy sm:text-4xl">Konfirmasi reservasi</h1>
-        <p className="mt-5 max-w-xl text-sm leading-6 text-slate-600">
+        <p className="text-xs uppercase tracking-[0.32em] text-gold-deep">Langkah terakhir</p>
+        <h1 className="signature-rule mt-3 font-serif text-3xl font-normal text-charcoal sm:text-4xl">Konfirmasi reservasi</h1>
+        <p className="editorial-lead mt-5">
           Periksa detail kamar dan tentukan jumlah tamu sebelum membuat reservasi.
         </p>
 
-        <section className="mt-8 rounded-xl border-t-4 border-navy-deep bg-surface p-6">
-          <h2 className="font-display text-xl text-navy">Detail kamar</h2>
+        <section className="mt-8 border border-line bg-white p-6 sm:p-8">
+          <h2 className="font-serif text-xl font-normal text-charcoal">Detail kamar</h2>
           <dl className="mt-5 grid gap-5 sm:grid-cols-2">
             <div>
-              <dt className="text-xs text-slate-500">Kamar</dt>
-              <dd className="mt-1 text-base font-medium text-navy">Kamar {room.room_number}</dd>
+              <dt className="text-[0.65rem] uppercase tracking-[0.16em] text-ink-muted">Kamar</dt>
+              <dd className="mt-1 text-base font-medium text-charcoal">Kamar {room.room_number}</dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">Tipe</dt>
-              <dd className="mt-1 text-base text-navy">{room.room_type_name}</dd>
+              <dt className="text-[0.65rem] uppercase tracking-[0.16em] text-ink-muted">Tipe</dt>
+              <dd className="mt-1 text-base text-charcoal">{room.room_type_name}</dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">Check-in</dt>
-              <dd className="mt-1 tabular-nums text-navy">{formatDate(checkIn)}</dd>
+              <dt className="text-[0.65rem] uppercase tracking-[0.16em] text-ink-muted">Check-in</dt>
+              <dd className="mt-1 tabular-nums text-charcoal">{formatDate(checkIn)}</dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">Check-out</dt>
-              <dd className="mt-1 tabular-nums text-navy">{formatDate(checkOut)}</dd>
+              <dt className="text-[0.65rem] uppercase tracking-[0.16em] text-ink-muted">Check-out</dt>
+              <dd className="mt-1 tabular-nums text-charcoal">{formatDate(checkOut)}</dd>
             </div>
           </dl>
 
-          <div className="mt-6 flex items-center justify-between border-t border-slate-line pt-5">
+          <div className="mt-6 flex items-center justify-between border-t border-line pt-5">
             <div>
-              <p className="text-sm font-medium text-slate-700">Jumlah tamu</p>
-              <p className="mt-1 text-xs text-slate-500">Maksimal {room.capacity} tamu</p>
+              <p className="text-sm font-medium text-charcoal">Jumlah tamu</p>
+              <p className="mt-1 text-xs text-ink-muted">Maksimal {room.capacity} tamu</p>
             </div>
             <div className="flex items-center gap-3">
               <button
@@ -116,11 +119,11 @@ export function NewBooking({ roomId, checkIn, checkOut, guests }: NewBookingProp
                 }}
                 disabled={guestCount <= 1}
                 aria-label="Kurangi jumlah tamu"
-                className="grid h-11 w-11 place-items-center rounded-lg border border-slate-line text-navy transition-colors hover:bg-slate-canvas disabled:opacity-40"
+                className="grid h-11 w-11 place-items-center border border-line text-charcoal transition-colors hover:bg-beige disabled:opacity-40"
               >
                 <Minus size={18} strokeWidth={1.5} aria-hidden />
               </button>
-              <output className="w-8 text-center text-base tabular-nums text-navy">{guestCount}</output>
+              <output className="w-8 text-center text-base tabular-nums text-charcoal">{guestCount}</output>
               <button
                 type="button"
                 onClick={() => {
@@ -130,7 +133,7 @@ export function NewBooking({ roomId, checkIn, checkOut, guests }: NewBookingProp
                 }}
                 disabled={guestCount >= room.capacity}
                 aria-label="Tambah jumlah tamu"
-                className="grid h-11 w-11 place-items-center rounded-lg border border-slate-line text-navy transition-colors hover:bg-slate-canvas disabled:opacity-40"
+                className="grid h-11 w-11 place-items-center border border-line text-charcoal transition-colors hover:bg-beige disabled:opacity-40"
               >
                 <Plus size={18} strokeWidth={1.5} aria-hidden />
               </button>
@@ -143,39 +146,51 @@ export function NewBooking({ roomId, checkIn, checkOut, guests }: NewBookingProp
       </div>
 
       <aside className="lg:col-span-5">
-        <section className="rounded-xl border border-slate-line bg-surface p-6 lg:sticky lg:top-24">
-          <h2 className="font-display text-xl text-navy">Rincian harga</h2>
+        <div className="relative mb-6 aspect-[16/9] overflow-hidden bg-beige">
+          <Image
+            src={photos.reserve}
+            alt="Suasana kamar Nocturn Haven"
+            fill
+            loading="eager"
+            sizes="(max-width: 1024px) 100vw, 34vw"
+            className="object-cover"
+          />
+        </div>
+        <section className="border border-line bg-white p-6 sm:p-8 lg:sticky lg:top-24">
+          <p className="eyebrow">Ringkasan</p>
+          <h2 className="mt-3 font-serif text-xl font-normal text-charcoal">Rincian harga</h2>
           <input type="hidden" {...register("room_id", { valueAsNumber: true })} />
           <input type="hidden" {...register("check_in_date")} />
           <input type="hidden" {...register("check_out_date")} />
           <dl className="mt-5 space-y-4 text-sm">
             <div className="flex justify-between gap-4">
-              <dt className="text-slate-600">{nights} malam × harga kamar</dt>
-              <dd className="tabular-nums text-navy">{formatIDR(room.price_per_night)}</dd>
+              <dt className="text-ink-muted">{nights} malam × harga kamar</dt>
+              <dd className="tabular-nums text-charcoal">{formatIDR(room.price_per_night)}</dd>
             </div>
-            <div className="flex justify-between gap-4 border-t border-slate-line pt-4">
-              <dt className="font-medium text-navy">Total</dt>
-              <dd className="font-display text-2xl tabular-nums text-navy">{formatIDR(total)}</dd>
+            <div className="flex justify-between gap-4 border-t border-line pt-4">
+              <dt className="font-medium text-charcoal">Total</dt>
+              <dd className="font-serif text-2xl tabular-nums text-charcoal">{formatIDR(total)}</dd>
             </div>
           </dl>
 
           {(errors.root?.message || errors.check_in_date?.message || errors.check_out_date?.message) && (
-            <p role="alert" className="mt-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+            <p role="alert" className="mt-5 border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
               {errors.root?.message ?? errors.check_out_date?.message ?? errors.check_in_date?.message}
             </p>
           )}
 
-          <button
+          <Button
             type="submit"
+            size="lg"
             disabled={!hydrated || mutation.isPending}
-            className={`mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] ${mutation.isPending ? "opacity-60" : ""}`}
+            className={`mt-6 w-full ${mutation.isPending ? "opacity-60" : ""}`}
           >
             {mutation.isPending ? "Membuat reservasi..." : "Buat Reservasi"}
-          </button>
+          </Button>
           <p aria-live="polite" className="sr-live">
             {mutation.isPending ? "Sedang membuat reservasi" : ""}
           </p>
-          <p className="mt-4 text-xs leading-5 text-slate-500">
+          <p className="mt-4 text-xs leading-5 text-ink-muted">
             Pembayaran belum dilakukan. Instruksi pembayaran muncul setelah reservasi dibuat.
           </p>
         </section>

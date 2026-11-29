@@ -23,7 +23,7 @@ export function LogoutButton() {
       type="button"
       onClick={() => mutation.mutate()}
       disabled={mutation.isPending}
-      className="min-h-11 rounded-lg border border-slate-line px-4 text-sm text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-60"
+      className="min-h-11 rounded-[2px] border border-line px-4 text-sm text-charcoal-soft transition-colors hover:bg-ivory disabled:opacity-60"
     >
         {mutation.isPending ? "Keluar..." : "Keluar"}
       </button>

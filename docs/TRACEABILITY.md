@@ -4,6 +4,8 @@ Sumber kebenaran: `SRS-Hotel.md`, `new.txt`, dan keputusan di `docs/DECISIONS.md
 
 Singkatan bukti: `unit` = `backend/tests/unit`, `integration` = `backend/tests/integration/test_acceptance.py`, `e2e` = `frontend/e2e/acceptance.spec.ts`.
 
+Lapisan visual mengikuti keputusan T-14/T-15 (`docs/DECISIONS.md`): token Aurelia Grand di `frontend/app/globals.css`, primitive shadcn/ui di `frontend/components/ui/`, fotografi lokal di `frontend/public/images/`. Redesign hanya mengubah markup, kelas utilitas, dan komposisi; tidak ada endpoint, state machine, guard `proxy.ts`, atau teks/selector yang dipakai e2e yang diubah.
+
 ## 1. Functional Requirement
 
 | FR | Implementasi backend | Halaman / perilaku UI | Bukti uji |
@@ -37,7 +39,7 @@ Singkatan bukti: `unit` = `backend/tests/unit`, `integration` = `backend/tests/i
 | NFR-SEC-03 | `get_with_owner` dan kebijakan 404 untuk Booking orang lain; review hanya pemilik | `test_ac09...`; `test_review_rules.py::test_br11_hanya_pemilik` |
 | NFR-PERF-01 | Indeks availabilitas, batch `list_ranges_for_rooms`, query paginasi, `unstable_cache` untuk tipe kamar publik | `test_audit_performa_200_kamar_2000_booking` (availability < 0,03s, beranda < 0,05s, batas 2s); ukur langsung SSR `/` `0,029s` |
 | NFR-REL-01 | UnitOfWork satu transaksi; `SELECT … FOR UPDATE`; Payment + Booking dibuat sekaligus; state transitions di entitas | `test_konkurensi_double_booking_dicegah`; `test_ac05...`; unit state/payment |
-| NFR-USE-01 | Alur Visitor → login → booking → bayar → review; redirect `next` setelah login; label Bahasa Indonesia; ⌘K/ctrl+K untuk navigasi, toast hanya umpan balik aksi | e2e AC-11, NFR-USE-01, D-09 & Admin UX, e2e Paket inti |
+| NFR-USE-01 | Alur Visitor → login → booking → bayar → review; redirect `next` setelah login; label Bahasa Indonesia; ⌘K/ctrl+K untuk navigasi, toast hanya umpan balik aksi; bahasa visual Aurelia Grand + shadcn/ui: ivory/charcoal/gold, Playfair + Inter, ikon lucide stroke 1.5, fokus 2px emas, target sentuh ≥44px, responsif 1440/1024/768/390px | e2e AC-11, NFR-USE-01, D-09 & Admin UX, e2e Paket inti; uji token terhitung dan uji responsif sementara (lihat `docs/VERIFICATION.md` bagian 9) |
 | NFR-USE-02 | Satu format error `{"error":{"code","message","fields"}}`, handler DomainError/ValidationError (`localized_validation_message`)/HTTP/500, Zod + RHF di form | `test_ac04...` (422), `test_ac05...` (422), unit rules; e2e memperagakan pesan validasi |
 | NFR-MAIN-01 | `docs/DECISIONS.md`, `docs/TRACEABILITY.md`, `docs/OOP_SOLID.md`, `docs/VERIFICATION.md`, commit per fase | Dokumentasi dan riwayat Git |
 | NFR-COMP-01 | Tailwind responsif, target ≥44px, `:focus-visible`, `aria-live`, `prefers-reduced-motion`; dijalankan di Chrome desktop | e2e 3 skenario pada Chromium/Chrome; audit UX di `docs/VERIFICATION.md` |

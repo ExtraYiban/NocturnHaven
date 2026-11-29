@@ -114,7 +114,7 @@ export function RegisterForm() {
             type="button"
             onClick={() => setShowPassword((value) => !value)}
             aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-            className="absolute inset-y-0 right-0 grid w-12 place-items-center text-slate-500 transition-colors hover:text-navy"
+            className="absolute inset-y-0 right-0 grid w-12 place-items-center text-ink-muted transition-colors hover:text-charcoal"
           >
             {showPassword ? <EyeOff size={18} strokeWidth={1.5} aria-hidden /> : <Eye size={18} strokeWidth={1.5} aria-hidden />}
           </button>
@@ -130,7 +130,7 @@ export function RegisterForm() {
       <button
         type="submit"
         disabled={!hydrated || mutation.isPending}
-        className={`mt-1 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] ${mutation.isPending ? "opacity-60" : ""}`}
+        className={`mt-1 inline-flex min-h-12 w-full items-center justify-center rounded-[2px] bg-gold px-5 text-sm font-medium text-charcoal transition-colors hover:bg-gold-deep ${mutation.isPending ? "opacity-60" : ""}`}
       >
         {mutation.isPending ? "Membuat akun..." : "Buat Akun"}
       </button>

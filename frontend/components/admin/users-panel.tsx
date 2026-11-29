@@ -37,9 +37,9 @@ export function UsersPanel() {
 
   return (
     <div>
-      <p className="text-sm text-slate-500">Administrasi</p>
-      <h1 className="signature-rule mt-2 font-display text-3xl text-navy sm:text-4xl">Kelola pengguna</h1>
-      <p className="mt-5 max-w-2xl text-sm leading-6 text-slate-600">
+      <p className="text-sm text-ink-muted">Administrasi</p>
+      <h1 className="signature-rule mt-2 font-serif text-3xl text-charcoal sm:text-4xl">Kelola pengguna</h1>
+      <p className="mt-5 max-w-2xl text-sm leading-6 text-ink-secondary">
         Aktifkan atau nonaktifkan akun tamu. Status akun Admin tidak dapat diubah.
       </p>
 
@@ -57,9 +57,9 @@ export function UsersPanel() {
 
       {data && data.items.length > 0 && (
         <>
-          <div className="mt-8 overflow-x-auto rounded-xl border border-slate-line bg-surface">
+          <div className="mt-8 overflow-x-auto rounded-[2px] border border-line bg-white">
             <table className="w-full min-w-[720px] border-collapse text-sm">
-              <thead className="bg-slate-canvas text-left text-xs text-slate-500">
+              <thead className="bg-ivory text-left text-xs text-ink-muted">
                 <tr>
                   <th scope="col" className="px-5 py-4 font-medium">Nama</th>
                   <th scope="col" className="px-5 py-4 font-medium">Email</th>
@@ -71,11 +71,11 @@ export function UsersPanel() {
               </thead>
               <tbody>
                 {data.items.map((user) => (
-                  <tr key={user.id} className="border-t border-slate-line">
-                    <td className="px-5 py-4 font-medium text-navy">{user.name}</td>
-                    <td className="px-5 py-4 text-slate-600">{user.email}</td>
-                    <td className="px-5 py-4 tabular-nums text-slate-600">{user.phone ?? "—"}</td>
-                    <td className="px-5 py-4 tabular-nums text-slate-600">{formatDateShort(new Date(user.created_at))}</td>
+                  <tr key={user.id} className="border-t border-line">
+                    <td className="px-5 py-4 font-medium text-charcoal">{user.name}</td>
+                    <td className="px-5 py-4 text-ink-secondary">{user.email}</td>
+                    <td className="px-5 py-4 tabular-nums text-ink-secondary">{user.phone ?? "—"}</td>
+                    <td className="px-5 py-4 tabular-nums text-ink-secondary">{formatDateShort(new Date(user.created_at))}</td>
                     <td className="px-5 py-4"><StatusBadge status={user.status} /></td>
                     <td className="px-5 py-4 text-right">
                       <button
@@ -86,7 +86,7 @@ export function UsersPanel() {
                             ? setPendingId(user.id)
                             : mutation.mutate({ id: user.id, status: "ACTIVE" })
                         }
-                        className="inline-flex min-h-11 items-center rounded-lg border border-slate-line px-4 text-navy transition-colors hover:bg-slate-canvas disabled:opacity-40"
+                        className="inline-flex min-h-11 items-center rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-ivory disabled:opacity-40"
                       >
                         {user.status === "ACTIVE" ? "Nonaktifkan" : "Aktifkan"}
                       </button>
@@ -102,16 +102,16 @@ export function UsersPanel() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((value) => Math.max(1, value - 1))}
-              className="min-h-11 rounded-lg border border-slate-line px-4 text-navy transition-colors hover:bg-surface disabled:opacity-40"
+              className="min-h-11 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-white disabled:opacity-40"
             >
               Sebelumnya
             </button>
-            <p className="tabular-nums text-slate-500">Halaman {data.page} dari {Math.max(1, data.total_pages)}</p>
+            <p className="tabular-nums text-ink-muted">Halaman {data.page} dari {Math.max(1, data.total_pages)}</p>
             <button
               type="button"
               disabled={page >= data.total_pages}
               onClick={() => setPage((value) => Math.min(data.total_pages, value + 1))}
-              className="min-h-11 rounded-lg border border-slate-line px-4 text-navy transition-colors hover:bg-surface disabled:opacity-40"
+              className="min-h-11 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-white disabled:opacity-40"
             >
               Berikutnya
             </button>

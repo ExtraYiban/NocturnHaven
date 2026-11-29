@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 
 import { RoomCatalog } from "@/components/room-catalog";
 import { SearchForm } from "@/components/search-form";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { Button } from "@/components/ui/button";
 import { cachedRoomTypes } from "@/lib/api/server";
+import { photos } from "@/lib/photos";
 import { site } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -17,45 +21,65 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="bg-navy">
-        <div className="mx-auto grid w-full max-w-[1440px] gap-12 px-6 py-16 lg:grid-cols-12 lg:items-center lg:px-10 lg:py-24">
-          <div className="lg:col-span-5">
-            <p className="text-sm text-gold">Reservasi langsung</p>
-            <h1 className="signature-rule mt-4 font-display text-4xl leading-tight text-white sm:text-5xl lg:text-6xl">
-              Reservasi kamar {site.name}
-            </h1>
-            <p className="mt-6 max-w-lg text-base leading-7 text-slate-300">
-              Pilih tanggal menginap dan jumlah tamu. Sistem menunjukkan kamar yang benar-benar tersedia untuk rentang tersebut.
-            </p>
-            <dl className="mt-10 flex flex-wrap gap-10 border-t border-white/10 pt-8 text-sm">
-              <div>
-                <dt className="text-xs text-slate-400">Alamat</dt>
-                <dd className="mt-1 text-white">{site.address}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-slate-400">Telepon</dt>
-                <dd className="mt-1 tabular-nums text-white">{site.phone}</dd>
-              </div>
-            </dl>
+      <section className="relative isolate flex min-h-[72vh] items-end overflow-hidden bg-charcoal">
+        <Image
+          src={photos.hero}
+          alt="Arsitektur dan area terbuka Nocturn Haven"
+          fill
+          priority
+          loading="eager"
+          sizes="100vw"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-charcoal/55" aria-hidden />
+        <div className="relative mx-auto w-full max-w-[1440px] px-6 pb-16 pt-32 lg:px-10 lg:pb-24">
+          <p className="text-xs uppercase tracking-[0.4em] text-beige">
+            {site.name} · Hotel butik
+          </p>
+          <h1 className="mt-6 max-w-4xl font-serif text-5xl leading-[1.05] text-white sm:text-6xl lg:text-7xl">
+            Di mana setiap menginap <em className="text-gold">menjadi kenangan</em>
+          </h1>
+          <p className="mt-7 max-w-xl text-base leading-8 text-beige/90">
+            Ruang yang tenang, detail yang dipikirkan matang, dan reservasi yang jelas dari awal hingga check-out.
+          </p>
+          <div className="mt-9 flex flex-wrap gap-4">
+            <Button asChild size="lg">
+              <a href="#akomodasi">Jelajahi kamar</a>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="border-beige/60 text-white hover:border-white hover:bg-white hover:text-charcoal"
+            >
+              <a href="#reservasi">Rencanakan menginap</a>
+            </Button>
           </div>
-          <div className="lg:col-span-7 lg:justify-self-end lg:w-full lg:max-w-xl">
+        </div>
+      </section>
+
+      <section id="reservasi" className="bg-ivory px-6 py-16 lg:px-10 lg:py-20">
+        <div className="mx-auto grid w-full max-w-[1180px] gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="lg:col-span-5">
+            <SectionHeading
+              eyebrow="Pesan langsung"
+              title="Tanggal Anda, kamar kami."
+              description="Tentukan rentang menginap dan jumlah tamu. Kami hanya menampilkan kamar yang tersedia untuk tanggal tersebut."
+            />
+          </div>
+          <div className="lg:col-span-7">
             <SearchForm />
           </div>
         </div>
       </section>
 
-      <section className="bg-slate-canvas px-6 py-16 lg:px-10">
+      <section id="akomodasi" className="border-t border-line bg-beige/40 px-6 py-20 lg:px-10">
         <div className="mx-auto w-full max-w-[1440px]">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-sm text-slate-500">Pilihan kamar</p>
-              <h2 className="mt-2 font-display text-3xl text-navy sm:text-4xl">Tipe kamar</h2>
-            </div>
-            <p className="max-w-md text-sm text-slate-600">
-              Harga per malam ditampilkan sebelum tanggal menginap dipilih.
-            </p>
-          </div>
-
+          <SectionHeading
+            eyebrow="Akomodasi"
+            title="Kamar & suite yang dipilih dengan saksama"
+            description="Setiap tipe kamar menawarkan keseimbangan antara ketenangan, kenyamanan, dan ruang untuk benar-benar beristirahat."
+          />
           <RoomCatalog roomTypes={roomTypes} />
         </div>
       </section>

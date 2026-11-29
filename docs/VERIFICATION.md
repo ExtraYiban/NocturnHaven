@@ -106,14 +106,14 @@ Hasil akhir (server Next.js development dihentikan lebih dulu agar Playwright ti
 ```text
 Running 6 tests using 1 worker
 
-✓ 1 [chromium] › e2e/acceptance.spec.ts:29:1 › AC-11: registrasi sampai review melalui antarmuka (9.8s)
-✓ 2 [chromium] › e2e/acceptance.spec.ts:110:1 › AC-09: Guest tidak dapat mengakses halaman Admin (1.3s)
-✓ 3 [chromium] › e2e/acceptance.spec.ts:116:1 › NFR-USE-01: Visitor lanjut ke reservasi setelah masuk (1.2s)
-✓ 4 [chromium] › e2e/acceptance.spec.ts:132:1 › D-09 & Admin UX: dialog batal CONFIRMED, dropdown kamar cepat, filter pembayaran, perlu tindakan (5.5s)
-✓ 5 [chromium] › e2e/acceptance.spec.ts:163:1 › Paket inti: dasbor, laporan CSV, palet ⌘K, dan detail tipe kamar (4.1s)
-✓ 6 [chromium] › e2e/acceptance.spec.ts:195:1 › Detail pembayaran: alasan tolak dan riwayat bukti melalui UI (5.7s)
+✓ 1 [chromium] › e2e/acceptance.spec.ts:29:1 › AC-11: registrasi sampai review melalui antarmuka (7.5s)
+✓ 2 [chromium] › e2e/acceptance.spec.ts:110:1 › AC-09: Guest tidak dapat mengakses halaman Admin (1.2s)
+✓ 3 [chromium] › e2e/acceptance.spec.ts:116:1 › NFR-USE-01: Visitor lanjut ke reservasi setelah masuk (1.1s)
+✓ 4 [chromium] › e2e/acceptance.spec.ts:132:1 › D-09 & Admin UX: dialog batal CONFIRMED, dropdown kamar cepat, filter pembayaran, perlu tindakan (3.9s)
+✓ 5 [chromium] › e2e/acceptance.spec.ts:163:1 › Paket inti: dasbor, laporan CSV, palet ⌘K, dan detail tipe kamar (2.8s)
+✓ 6 [chromium] › e2e/acceptance.spec.ts:195:1 › Detail pembayaran: alasan tolak dan riwayat bukti melalui UI (4.4s)
 
-6 passed (32.6s)
+6 passed (24.5s)
 ```
 
 Skenario 5 memverifikasi KPI/reservasi terbaru/kondisi kamar/akses cepat, navigasi ⌘K lewat palet, pergantian rentang 30 hari, unduhan CSV nyata (`laporan-nocturn-haven-30-hari.csv`), sortasi katalog, dan halaman detail tipe kamar. Skenario 6 memverifikasi tolak dengan alasan → tampil pada tamu → kirim ulang → dua entri riwayat bukti dan alasan terhapus.
@@ -153,12 +153,33 @@ Kode yang dipakai: `VALIDATION_ERROR`, `UNAUTHENTICATED`, `PERMISSION_DENIED`, `
 | Empty | `EmptyState` pada katalog, kamar tersedia, riwayat (dengan CTA `Cari kamar`), daftar perlu tindakan, daftar reservasi, antrean pembayaran |
 | Error | `ErrorState` (`role="alert"` + `Coba lagi`), validasi `onBlur` + error per-field inside drawer & form |
 | Status & ikon | `StatusBadge` selalu memadukan warna lembut, ikon lucide 14px stroke 1.5, dan teks Bahasa Indonesia |
-| Keyboard & sentuh | `:focus-visible` global 2px navy, `ConfirmDialog` memfokus konfirmasi & Escape, palet ⌘K memfokus input, ArrowUp/ArrowDown/Enter/Escape dan Tab terjebak di dialog, toast punya tombol tutup ber-`aria-label`, kontrol minimal `min-h-11` (44px) |
+| Keyboard & sentuh | `:focus-visible` global 2px emas (Muted Gold), `ConfirmDialog` memfokus konfirmasi & Escape, palet ⌘K memfokus input, ArrowUp/ArrowDown/Enter/Escape dan Tab terjebak di dialog, toast punya tombol tutup ber-`aria-label`, kontrol minimal `min-h-11` (44px) |
 | Umpan balik aksi | Toast `role="status"`/`role="alert"` + `aria-live` hanya dipicu aksi (CRUD, verifikasi, ekspor); tidak ada dropdown notifikasi (T-13) |
 | Grafik & ekspor | SVG ber-`role="img"` dengan `<title>`/`<desc>` berisi data harian, tabel-data alternatif di dalam `<details>`, CSV diunduh lewat `Blob` ber-UTF-8 BOM |
 | Format | `formatIDR` memakai `Intl.NumberFormat("id-ID")`, tanggal memakai `Intl.DateTimeFormat("id-ID")` zona `Asia/Jakarta` |
 
-## 8. Gate yang tidak dapat dijalankan
+## 8. Redesign Aurelia Grand + shadcn/ui (T-14/T-15)
+
+Gate dijalankan ulang setelah redesign, dengan backend dan server Next.js development dihentikan lebih dulu:
+
+```text
+npm run lint            → 0 error, 0 warning
+npx tsc --noEmit        → 0 error
+npm run build           → compiled successfully, 15 rute + Proxy
+npm run test:e2e        → 6 passed (24.5s)
+pytest -q               → 64 passed, 1 deprecation warning (httpx/starlette)
+```
+
+Pemeriksaan tambahan (spesifikasi sementara, dihapus setelah dijalankan):
+
+- **Responsivitas:** `/`, `/login`, dan `/rooms` pada lebar 1440, 1024, 768, dan 390px — `h1` terlihat dan `scrollWidth - innerWidth <= 2px` pada semua kombinasi.
+- **Token terhitung:** `body` = Warm Ivory `rgb(247, 244, 237)`, teks = Charcoal `rgb(34, 35, 33)`, font isi memuat `Inter`, font judul memuat `Playfair Display`, CTA = Muted Gold `rgb(180, 154, 101)`, tinggi CTA dan input `>= 44px`, serta outline fokus bukan `0px`.
+- **Konsol:** peringatan Next.js tentang LCP `loading="eager"` dan atribut `data-scroll-behavior="smooth"` sudah ditangani; tidak ada galat browser pada enam skenario e2e.
+- **Fotografi:** seluruh gambar berasal dari `frontend/public/images/`; tidak ada permintaan ke host gambar eksternal saat runtime.
+
+Teks dan selector yang dipakai e2e tetap persis (`Pendaftaran Akun Tamu Baru`, `Kamar tersedia`, `Konfirmasi reservasi`, `Cari kamar tersedia`, `Lihat detail tipe kamar`, `Masuk`, `Buat Akun`, `Keluar`, `Buat Reservasi`, `Kirim pembayaran`, `Setujui`, `Tolak`, `Simpan perubahan`, `Check-in`, `Check-out`, `Kirim ulasan`, `Batalkan reservasi`, `Ekspor CSV`, dan lain-lain), demikian pula `input[name="password"]`, `select#status`, `input[type="file"]`, dan struktur `tbody tr` / `article` / `ol li`.
+
+## 9. Gate yang tidak dapat dijalankan
 
 - Docker CLI tidak tersedia, sehingga `docker-compose.yml` tidak dijalankan. File tetap dibuat dan strukturnya diperiksa; seluruh verifikasi di atas memakai PostgreSQL lokal dan Uvicorn langsung.
 - Tidak ada pengujian pada Safari/Firefox; hanya Chrome yang tersedia. Klaim kompatibilitas dibatasi pada peramban modern desktop/mobile menurut desain responsif, bukan hasil uji lintas-peramban.

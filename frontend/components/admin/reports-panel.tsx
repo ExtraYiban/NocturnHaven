@@ -79,19 +79,19 @@ function TrendChart({ data }: { data: ReportDay[] }) {
           strokeWidth="1"
         />
       </svg>
-      <div className="mt-3 flex flex-wrap gap-5 text-xs text-slate-600">
+      <div className="mt-3 flex flex-wrap gap-5 text-xs text-ink-secondary">
         <span className="inline-flex items-center gap-2">
-          <span className="h-0.5 w-6 bg-navy" aria-hidden /> Reservasi
+          <span className="h-0.5 w-6 bg-charcoal" aria-hidden /> Reservasi
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="h-0.5 w-6 bg-gold" aria-hidden /> Pendapatan terverifikasi
         </span>
       </div>
-      <details className="mt-4 border-t border-slate-line pt-3 text-sm">
-        <summary className="min-h-11 cursor-pointer text-navy">Lihat data harian dalam tabel</summary>
-        <div className="mt-3 max-h-72 overflow-auto rounded-lg border border-slate-line">
+      <details className="mt-4 border-t border-line pt-3 text-sm">
+        <summary className="min-h-11 cursor-pointer text-charcoal">Lihat data harian dalam tabel</summary>
+        <div className="mt-3 max-h-72 overflow-auto rounded-[2px] border border-line">
           <table className="w-full border-collapse text-sm">
-            <thead className="bg-slate-canvas text-left text-xs text-slate-500">
+            <thead className="bg-ivory text-left text-xs text-ink-muted">
               <tr>
                 <th scope="col" className="px-3 py-2 font-medium">Tanggal</th>
                 <th scope="col" className="px-3 py-2 text-right font-medium">Reservasi</th>
@@ -100,7 +100,7 @@ function TrendChart({ data }: { data: ReportDay[] }) {
             </thead>
             <tbody>
               {data.map((item) => (
-                <tr key={item.date} className="border-t border-slate-line">
+                <tr key={item.date} className="border-t border-line">
                   <td className="px-3 py-2 tabular-nums">{formatDateShort(item.date)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{item.bookings}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{formatIDR(item.revenue)}</td>
@@ -121,14 +121,14 @@ function BreakdownChart({ data }: { data: RoomTypeReport[] }) {
       {data.map((item) => (
         <li key={item.room_type}>
           <div className="flex flex-wrap items-baseline justify-between gap-3 text-sm">
-            <span className="font-medium text-navy">{item.room_type}</span>
-            <span className="tabular-nums text-slate-600">
+            <span className="font-medium text-charcoal">{item.room_type}</span>
+            <span className="tabular-nums text-ink-secondary">
               {item.bookings} reservasi · {formatIDR(item.value)}
             </span>
           </div>
-          <div className="mt-2 h-3 rounded-sm bg-slate-canvas" aria-hidden>
+          <div className="mt-2 h-3 rounded-sm bg-ivory" aria-hidden>
             <div
-              className="h-full rounded-sm bg-navy"
+              className="h-full rounded-sm bg-charcoal"
               style={{ width: `${Math.max(4, (item.bookings / maximum) * 100)}%` }}
             />
           </div>
@@ -192,15 +192,15 @@ export function ReportsPanel() {
 
   return (
     <div>
-      <p className="text-sm text-slate-500">Administrasi</p>
-      <h1 className="signature-rule mt-2 font-display text-3xl text-navy sm:text-4xl">Laporan operasional</h1>
-      <p className="mt-5 max-w-2xl text-sm leading-6 text-slate-600">
+      <p className="text-sm text-ink-muted">Administrasi</p>
+      <h1 className="signature-rule mt-2 font-serif text-3xl text-charcoal sm:text-4xl">Laporan operasional</h1>
+      <p className="mt-5 max-w-2xl text-sm leading-6 text-ink-secondary">
         Reservasi dibuat dan pembayaran terverifikasi per hari, ditambah distribusi reservasi per tipe kamar. Data diambil langsung dari database hotel.
       </p>
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-line bg-surface p-5">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-[2px] border border-line bg-white p-5">
         <div>
-          <p className="text-sm font-medium text-slate-700">Periode grafik</p>
+          <p className="text-sm font-medium text-charcoal-soft">Periode grafik</p>
           <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Periode grafik">
             {RANGES.map((range) => (
               <button
@@ -208,10 +208,10 @@ export function ReportsPanel() {
                 type="button"
                 aria-pressed={days === range.value}
                 onClick={() => setDays(range.value)}
-                className={`min-h-11 rounded-lg px-4 text-sm transition-colors ${
+                className={`min-h-11 rounded-[2px] px-4 text-sm transition-colors ${
                   days === range.value
-                    ? "bg-navy font-medium text-white"
-                    : "border border-slate-line text-navy hover:bg-slate-canvas"
+                    ? "bg-charcoal font-medium text-white"
+                    : "border border-line text-charcoal hover:bg-ivory"
                 }`}
               >
                 {range.label}
@@ -222,7 +222,7 @@ export function ReportsPanel() {
         <button
           type="button"
           onClick={exportCsv}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f]"
+          className="inline-flex min-h-11 items-center gap-2 rounded-[2px] bg-gold px-5 text-sm font-medium text-charcoal transition-colors hover:bg-gold-deep"
         >
           <Download size={17} strokeWidth={1.5} aria-hidden />
           Ekspor CSV
@@ -243,12 +243,12 @@ export function ReportsPanel() {
 
       {!isPending && !isError && (series.length > 0 || breakdown.length > 0) && (
         <div className="mt-6 grid gap-6 xl:grid-cols-12">
-          <section className="rounded-xl border-t-4 border-navy-deep bg-surface p-6 xl:col-span-8">
+          <section className="rounded-[2px] border-t border-gold bg-white p-6 xl:col-span-8">
             <div className="flex items-center gap-3">
-              <ChartNoAxesCombined size={20} strokeWidth={1.5} className="text-navy" aria-hidden />
-              <h2 className="font-display text-xl text-navy">Tren reservasi dan pendapatan</h2>
+              <ChartNoAxesCombined size={20} strokeWidth={1.5} className="text-charcoal" aria-hidden />
+              <h2 className="font-serif text-xl text-charcoal">Tren reservasi dan pendapatan</h2>
             </div>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-ink-secondary">
               {series.length} hari terakhir · total {series.reduce((sum, item) => sum + item.bookings, 0)} reservasi
             </p>
             <div className="mt-6 overflow-x-auto">
@@ -256,12 +256,12 @@ export function ReportsPanel() {
             </div>
           </section>
 
-          <section className="rounded-xl border-t-4 border-navy-deep bg-surface p-6 xl:col-span-4">
+          <section className="rounded-[2px] border-t border-gold bg-white p-6 xl:col-span-4">
             <div className="flex items-center gap-3">
-              <ChartColumn size={20} strokeWidth={1.5} className="text-navy" aria-hidden />
-              <h2 className="font-display text-xl text-navy">Distribusi tipe kamar</h2>
+              <ChartColumn size={20} strokeWidth={1.5} className="text-charcoal" aria-hidden />
+              <h2 className="font-serif text-xl text-charcoal">Distribusi tipe kamar</h2>
             </div>
-            <p className="mt-2 text-sm text-slate-600">Jumlah reservasi tidak dibatalkan per tipe kamar.</p>
+            <p className="mt-2 text-sm text-ink-secondary">Jumlah reservasi tidak dibatalkan per tipe kamar.</p>
             {breakdown.length === 0 ? (
               <div className="mt-5">
                 <EmptyState title="Belum ada reservasi" description="Distribusi akan muncul setelah reservasi dibuat." />

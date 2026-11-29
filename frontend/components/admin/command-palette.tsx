@@ -86,7 +86,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-navy/40 px-4 pt-[12vh]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-charcoal/55 px-4 pt-[12vh]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -97,17 +97,17 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         aria-modal="true"
         aria-labelledby="command-palette-title"
         onKeyDown={onKeyDown}
-        className="w-full max-w-xl overflow-hidden rounded-xl border-t-4 border-gold bg-surface shadow-[0_24px_64px_rgba(17,24,39,0.28)]"
+        className="w-full max-w-xl overflow-hidden rounded-[2px] border-t-4 border-gold bg-white "
       >
-        <div className="border-b border-slate-line px-5 py-4">
-          <h2 id="command-palette-title" className="font-display text-lg text-navy">
+        <div className="border-b border-line px-5 py-4">
+          <h2 id="command-palette-title" className="font-serif text-lg text-charcoal">
             Palet perintah
           </h2>
-          <p className="mt-1 text-xs text-slate-500">Cari halaman, lalu tekan Enter untuk membuka.</p>
+          <p className="mt-1 text-xs text-ink-muted">Cari halaman, lalu tekan Enter untuk membuka.</p>
         </div>
         <div className="px-5 py-4">
-          <div className="flex min-h-11 items-center gap-3 rounded-lg border border-slate-line px-3">
-            <Search size={18} strokeWidth={1.5} className="text-slate-500" aria-hidden />
+          <div className="flex min-h-11 items-center gap-3 rounded-[2px] border border-line px-3">
+            <Search size={18} strokeWidth={1.5} className="text-ink-muted" aria-hidden />
             <input
               ref={inputRef}
               type="search"
@@ -120,21 +120,21 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               aria-label="Cari halaman"
               aria-controls="command-palette-results"
               aria-activedescendant={results[active] ? `command-item-${active}` : undefined}
-              className="w-full border-0 bg-transparent text-sm text-navy outline-none placeholder:text-slate-400"
+              className="w-full border-0 bg-transparent text-sm text-charcoal outline-none placeholder:text-ink-muted"
             />
-            <kbd className="rounded border border-slate-line px-2 py-0.5 text-[10px] text-slate-500">Esc</kbd>
+            <kbd className="rounded border border-line px-2 py-0.5 text-[10px] text-ink-muted">Esc</kbd>
           </div>
 
           <div id="command-palette-results" role="listbox" aria-label="Daftar halaman" className="mt-4 max-h-[46vh] overflow-y-auto">
             {results.length === 0 ? (
-              <p role="status" className="rounded-lg bg-slate-canvas px-4 py-6 text-center text-sm text-slate-500">
+              <p role="status" className="rounded-[2px] bg-ivory px-4 py-6 text-center text-sm text-ink-muted">
                 Tidak ada halaman yang cocok.
               </p>
             ) : (
               results.map((item, index) => (
                 <div key={item.href}>
                   {index === 0 || results[index - 1]?.group !== item.group ? (
-                    <p className="mt-3 px-2 text-xs font-medium text-slate-500 first:mt-0">
+                    <p className="mt-3 px-2 text-xs font-medium text-ink-muted first:mt-0">
                       {item.group}
                     </p>
                   ) : null}
@@ -145,12 +145,12 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                     aria-selected={index === active}
                     onMouseEnter={() => setActive(index)}
                     onClick={() => go(item.href)}
-                    className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm transition-colors ${
-                      index === active ? "bg-slate-canvas text-navy" : "text-slate-700 hover:bg-slate-canvas"
+                    className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-[2px] px-3 text-left text-sm transition-colors ${
+                      index === active ? "bg-ivory text-charcoal" : "text-charcoal-soft hover:bg-ivory"
                     }`}
                   >
                     <span>{item.label}</span>
-                    <ArrowRight size={16} strokeWidth={1.5} className="shrink-0 text-slate-500" aria-hidden />
+                    <ArrowRight size={16} strokeWidth={1.5} className="shrink-0 text-ink-muted" aria-hidden />
                   </button>
                 </div>
               ))

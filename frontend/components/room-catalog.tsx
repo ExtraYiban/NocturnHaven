@@ -37,9 +37,16 @@ export function RoomCatalog({ roomTypes }: { roomTypes: RoomType[] }) {
     return sorted;
   }, [roomTypes, sort, capacity]);
 
+  const controlClass = (active: boolean) =>
+    `min-h-11 border-b px-1 text-sm transition-colors ${
+      active
+        ? "border-gold font-medium text-charcoal"
+        : "border-transparent text-ink-muted hover:border-line hover:text-charcoal"
+    }`;
+
   if (roomTypes.length === 0) {
     return (
-      <p className="mt-10 rounded-xl border border-dashed border-slate-line bg-surface p-8 text-sm text-slate-500">
+      <p className="mt-10 border border-dashed border-line bg-white p-8 text-sm text-ink-muted">
         Tipe kamar belum tersedia.
       </p>
     );
@@ -47,21 +54,17 @@ export function RoomCatalog({ roomTypes }: { roomTypes: RoomType[] }) {
 
   return (
     <>
-      <div className="mt-8 flex flex-wrap gap-x-8 gap-y-5 rounded-xl border border-slate-line bg-surface p-5">
+      <div className="mt-10 flex flex-wrap gap-x-12 gap-y-6 border-y border-line py-5">
         <div>
-          <p className="text-xs font-medium text-slate-500">Urutkan</p>
-          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Urutkan tipe kamar">
+          <p className="text-[0.65rem] uppercase tracking-[0.2em] text-ink-muted">Urutkan</p>
+          <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2" role="group" aria-label="Urutkan tipe kamar">
             {SORTS.map((option) => (
               <button
                 key={option.value}
                 type="button"
                 aria-pressed={sort === option.value}
                 onClick={() => setSort(option.value)}
-                className={`min-h-11 rounded-lg px-4 text-sm transition-colors ${
-                  sort === option.value
-                    ? "bg-navy font-medium text-white"
-                    : "border border-slate-line text-navy hover:bg-slate-canvas"
-                }`}
+                className={controlClass(sort === option.value)}
               >
                 {option.label}
               </button>
@@ -69,19 +72,15 @@ export function RoomCatalog({ roomTypes }: { roomTypes: RoomType[] }) {
           </div>
         </div>
         <div>
-          <p className="text-xs font-medium text-slate-500">Kapasitas</p>
-          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Filter kapasitas">
+          <p className="text-[0.65rem] uppercase tracking-[0.2em] text-ink-muted">Kapasitas</p>
+          <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2" role="group" aria-label="Filter kapasitas">
             {CAPACITIES.map((option) => (
               <button
                 key={option.value}
                 type="button"
                 aria-pressed={capacity === option.value}
                 onClick={() => setCapacity(option.value)}
-                className={`min-h-11 rounded-lg px-4 text-sm transition-colors ${
-                  capacity === option.value
-                    ? "bg-navy font-medium text-white"
-                    : "border border-slate-line text-navy hover:bg-slate-canvas"
-                }`}
+                className={controlClass(capacity === option.value)}
               >
                 {option.label}
               </button>
@@ -90,16 +89,16 @@ export function RoomCatalog({ roomTypes }: { roomTypes: RoomType[] }) {
         </div>
       </div>
 
-      <p aria-live="polite" className="mt-5 text-sm tabular-nums text-slate-500">
+      <p aria-live="polite" className="mt-5 text-sm tabular-nums text-ink-muted">
         Menampilkan {visible.length} dari {roomTypes.length} tipe kamar
       </p>
 
       {visible.length === 0 ? (
-        <p className="mt-6 rounded-xl border border-dashed border-slate-line bg-surface p-8 text-sm text-slate-500">
+        <p className="mt-6 border border-dashed border-line bg-white p-8 text-sm text-ink-muted">
           Tidak ada tipe kamar untuk filter ini.
         </p>
       ) : (
-        <div className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-6 grid gap-7 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((roomType) => (
             <RoomTypeCard key={roomType.id} roomType={roomType} />
           ))}

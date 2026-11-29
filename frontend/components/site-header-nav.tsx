@@ -1,0 +1,119 @@
+"use client";
+
+import { Menu } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+
+import { LogoutButton } from "@/components/auth/logout-button";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import type { User } from "@/lib/api/types";
+
+interface NavItem {
+  href: string;
+  label: string;
+}
+
+export function SiteHeaderNav({ user }: { user: User | null }) {
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const items: NavItem[] = [
+    { href: "/rooms", label: "Kamar" },
+    ...(user?.role === "GUEST" ? [{ href: "/bookings", label: "Reservasi Saya" }] : []),
+    ...(user?.role === "ADMIN" ? [{ href: "/admin", label: "Panel Admin" }] : []),
+  ];
+
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+  const linkClass = (href: string) =>
+    `inline-flex min-h-11 items-center border-b text-[0.8125rem] tracking-[0.08em] transition-colors ${
+      isActive(href)
+        ? "border-gold text-charcoal"
+        : "border-transparent text-ink-muted hover:border-gold hover:text-charcoal"
+    }`;
+
+  return (
+    <>
+      <nav aria-label="Navigasi utama" className="ml-auto hidden items-center gap-9 lg:flex">
+        {items.map((item) => (
+          <Link key={item.href} href={item.href} className={linkClass(item.href)}>
+            {item.label}
+          </Link>
+        ))}
+        <Button asChild size="sm" className="ml-2">
+          <Link href="/rooms">Reservasi</Link>
+        </Button>
+        {user ? (
+          <div className="flex items-center gap-4 border-l border-line pl-7">
+            <span className="hidden text-sm text-ink-muted xl:inline">{user.name}</span>
+            <LogoutButton />
+          </div>
+        ) : (
+          <div className="flex items-center gap-5 border-l border-line pl-7">
+            <Link href="/login" className={linkClass("/login")}>
+              Masuk
+            </Link>
+            <Link href="/register" className={linkClass("/register")}>
+              Daftar
+            </Link>
+          </div>
+        )}
+      </nav>
+
+      <div className="ml-auto lg:hidden">
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetTrigger asChild>
+            <Button variant="outline" size="icon" aria-label="Buka menu navigasi">
+              <Menu size={20} strokeWidth={1.5} aria-hidden />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="right" className="w-[min(20rem,88vw)] border-line bg-white p-0">
+            <SheetHeader className="border-b border-line px-6 py-6 text-left">
+              <SheetTitle className="font-serif text-xl font-normal tracking-[0.12em] text-charcoal">
+                Nocturn Haven
+              </SheetTitle>
+            </SheetHeader>
+            <nav aria-label="Navigasi seluler" className="flex flex-col gap-1 px-6 py-6">
+              {items.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="min-h-11 border-b border-line py-3 text-sm text-charcoal"
+                >
+                  {item.label}
+                </Link>
+              ))}
+              {!user && (
+                <>
+                  <Link href="/login" onClick={() => setMenuOpen(false)} className="min-h-11 border-b border-line py-3 text-sm text-charcoal">
+                    Masuk
+                  </Link>
+                  <Link href="/register" onClick={() => setMenuOpen(false)} className="min-h-11 border-b border-line py-3 text-sm text-charcoal">
+                    Daftar
+                  </Link>
+                </>
+              )}
+              <Button asChild className="mt-6 w-full" onClick={() => setMenuOpen(false)}>
+                <Link href="/rooms">Reservasi</Link>
+              </Button>
+              {user && (
+                <div className="mt-4">
+                  <LogoutButton />
+                </div>
+              )}
+            </nav>
+          </SheetContent>
+        </Sheet>
+      </div>
+    </>
+  );
+}

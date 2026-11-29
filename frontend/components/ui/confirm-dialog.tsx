@@ -36,22 +36,22 @@ export function ConfirmDialog({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-navy/40 px-4" onMouseDown={onCancel}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-charcoal/55 px-4" onMouseDown={onCancel}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
         aria-describedby="confirm-description"
-        className="w-full max-w-md rounded-xl border-t-4 border-navy-deep bg-surface p-6 shadow-[0_20px_48px_rgba(17,24,39,0.24)]"
+        className="w-full max-w-md rounded-[2px] border-t border-gold bg-white p-6 "
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <h2 id="confirm-title" className="font-display text-xl text-navy">{title}</h2>
-        <p id="confirm-description" className="mt-3 text-sm leading-6 text-slate-600">{description}</p>
+        <h2 id="confirm-title" className="font-serif text-xl text-charcoal">{title}</h2>
+        <p id="confirm-description" className="mt-3 text-sm leading-6 text-ink-secondary">{description}</p>
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
-            className="min-h-11 rounded-lg border border-slate-line px-4 text-sm text-navy transition-colors hover:bg-slate-canvas"
+            className="min-h-11 rounded-[2px] border border-line px-4 text-sm text-charcoal transition-colors hover:bg-ivory"
           >
             Kembali
           </button>
@@ -59,8 +59,8 @@ export function ConfirmDialog({
             ref={confirmRef}
             type="button"
             onClick={onConfirm}
-            className={`min-h-11 rounded-lg px-4 text-sm font-medium text-white transition-colors ${
-              destructive ? "bg-danger hover:bg-[#862f2b]" : "bg-navy hover:bg-navy-mid"
+            className={`min-h-11 rounded-[2px] px-4 text-sm font-medium text-white transition-colors ${
+              destructive ? "bg-danger hover:bg-danger/85" : "bg-charcoal hover:bg-charcoal-soft"
             }`}
           >
             {confirmLabel}

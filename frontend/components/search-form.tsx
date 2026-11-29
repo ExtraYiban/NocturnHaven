@@ -1,16 +1,25 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { DayPicker, type DateRange } from "react-day-picker";
-import { id as localeId } from "react-day-picker/locale/id";
+import { ArrowRight, CalendarDays } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import type { DateRange } from "react-day-picker";
+import { id as localeId } from "react-day-picker/locale/id";
 import { useForm } from "react-hook-form";
 
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
 import { Field, TextInput } from "@/components/ui/field";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useHydrated } from "@/hooks/use-hydrated";
-import { fromISODate, toISODate } from "@/lib/format";
+import { toISODate } from "@/lib/format";
 import { searchSchema, type SearchValues } from "@/lib/validations/forms";
+
+const dateLabel = (date: Date | undefined) =>
+  date
+    ? date.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })
+    : "Belum dipilih";
 
 export function SearchForm() {
   const router = useRouter();
@@ -22,8 +31,8 @@ export function SearchForm() {
     guests: 2,
   };
   const [range, setRange] = useState<DateRange>({
-    from: fromISODate(initial.check_in),
-    to: fromISODate(initial.check_out),
+    from: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1),
+    to: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 3),
   });
   const {
     register,
@@ -47,56 +56,64 @@ export function SearchForm() {
   });
 
   return (
-    <form
-      onSubmit={submit}
-      noValidate
-      className="rounded-xl border-t-4 border-navy-deep bg-surface p-6 shadow-[0_16px_40px_rgba(17,24,39,0.18)]"
-    >
-      <h2 className="font-display text-2xl text-navy">Cari kamar yang tersedia</h2>
-      <p className="mt-2 text-sm text-slate-600">Pilih tanggal masuk dan keluar untuk melihat pilihan kamar.</p>
+    <form onSubmit={submit} noValidate className="border border-line bg-white p-6 sm:p-8">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="eyebrow">Reservasi langsung</p>
+          <h2 className="mt-3 font-serif text-2xl font-normal text-charcoal">
+            Rencanakan menginap Anda
+          </h2>
+        </div>
+        <CalendarDays size={22} strokeWidth={1.5} className="mt-1 shrink-0 text-gold-deep" aria-hidden />
+      </div>
+      <p className="mt-3 text-sm leading-6 text-ink-muted">
+        Pilih tanggal masuk dan keluar untuk melihat kamar yang benar-benar tersedia.
+      </p>
 
       <input type="hidden" {...register("check_in")} />
       <input type="hidden" {...register("check_out")} />
 
-      <div className="mt-6 flex justify-center rounded-lg border border-slate-line bg-slate-canvas p-3">
-        <DayPicker
-          mode="range"
-          locale={localeId}
-          selected={range}
-          numberOfMonths={1}
-          disabled={{ before: new Date(today.getFullYear(), today.getMonth(), today.getDate()) }}
-          onSelect={(next) => {
-            if (!next?.from) return;
-            setRange(next);
-            setValue("check_in", toISODate(next.from), { shouldValidate: true });
-            setValue("check_out", next.to ? toISODate(next.to) : "", { shouldValidate: true });
-            void trigger(["check_in", "check_out"]);
-          }}
-        />
+      <div className="mt-7 grid gap-4 sm:grid-cols-2">
+        <Popover>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              className="flex min-h-14 flex-col items-start justify-center border border-line bg-white px-4 text-left transition-colors hover:border-gold"
+            >
+              <span className="text-[0.65rem] uppercase tracking-[0.2em] text-ink-muted">Check-in</span>
+              <span className="mt-1 text-sm tabular-nums text-charcoal">{dateLabel(range.from)}</span>
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-auto border-line bg-white p-3">
+            <Calendar
+              mode="range"
+              locale={localeId}
+              selected={range}
+              numberOfMonths={1}
+              disabled={{ before: new Date(today.getFullYear(), today.getMonth(), today.getDate()) }}
+              onSelect={(next) => {
+                if (!next?.from) return;
+                setRange(next);
+                setValue("check_in", toISODate(next.from), { shouldValidate: true });
+                setValue("check_out", next.to ? toISODate(next.to) : "", { shouldValidate: true });
+                void trigger(["check_in", "check_out"]);
+              }}
+            />
+          </PopoverContent>
+        </Popover>
+        <div className="flex min-h-14 flex-col justify-center border border-line bg-beige/40 px-4">
+          <span className="text-[0.65rem] uppercase tracking-[0.2em] text-ink-muted">Check-out</span>
+          <span className="mt-1 text-sm tabular-nums text-charcoal">{dateLabel(range.to)}</span>
+        </div>
       </div>
 
       {errors.check_out?.message && (
-        <p role="alert" className="mt-2 text-xs text-danger">
+        <p role="alert" className="mt-3 text-xs text-danger">
           {errors.check_out.message}
         </p>
       )}
 
-      <div className="mt-5 grid gap-5 sm:grid-cols-2">
-        <div className="rounded-lg border border-slate-line px-4 py-3">
-          <p className="text-xs text-slate-500">Check-in</p>
-          <p className="mt-1 font-medium tabular-nums text-navy">
-            {range.from ? fromISODate(toISODate(range.from)).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "—"}
-          </p>
-        </div>
-        <div className="rounded-lg border border-slate-line px-4 py-3">
-          <p className="text-xs text-slate-500">Check-out</p>
-          <p className="mt-1 font-medium tabular-nums text-navy">
-            {range.to ? fromISODate(toISODate(range.to)).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "—"}
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-5">
+      <div className="mt-5 grid gap-5 sm:grid-cols-[1fr_auto] sm:items-end">
         <Field label="Jumlah tamu" name="guests" error={errors.guests?.message}>
           <TextInput
             id="guests"
@@ -107,15 +124,10 @@ export function SearchForm() {
             invalid={Boolean(errors.guests)}
           />
         </Field>
+        <Button type="submit" size="lg" disabled={!hydrated} className="w-full sm:w-auto">
+          Lihat kamar tersedia <ArrowRight size={16} strokeWidth={1.5} aria-hidden />
+        </Button>
       </div>
-
-      <button
-        type="submit"
-        disabled={!hydrated}
-        className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f]"
-      >
-        Lihat kamar tersedia
-      </button>
     </form>
   );
 }

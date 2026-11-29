@@ -96,11 +96,11 @@ export function BookingDetail({ id, role }: { id: number; role: Role }) {
     <div className="mx-auto w-full max-w-[1180px] px-6 py-12 lg:px-10">
       <div className="flex flex-wrap items-start justify-between gap-6">
         <div>
-          <p className="text-sm text-slate-500">Detail reservasi</p>
-          <h1 className="signature-rule mt-2 font-display text-3xl text-navy sm:text-4xl">
+          <p className="text-sm text-ink-muted">Detail reservasi</p>
+          <h1 className="signature-rule mt-2 font-serif text-3xl text-charcoal sm:text-4xl">
             Reservasi #{booking.id}
           </h1>
-          <p className="mt-4 text-sm text-slate-600">
+          <p className="mt-4 text-sm text-ink-secondary">
             Dibuat {formatDateTime(booking.created_at)}
           </p>
         </div>
@@ -111,20 +111,20 @@ export function BookingDetail({ id, role }: { id: number; role: Role }) {
       </div>
 
       {cancel.error && (
-        <p role="alert" className="mt-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+        <p role="alert" className="mt-6 rounded-[2px] border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
           {errorMessage(cancel.error)}
         </p>
       )}
       {adminAction.error && (
-        <p role="alert" className="mt-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+        <p role="alert" className="mt-6 rounded-[2px] border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
           {errorMessage(adminAction.error)}
         </p>
       )}
 
-      <section className="mt-10 rounded-xl border-t-4 border-navy-deep bg-surface p-6">
-        <h2 className="font-display text-xl text-navy">Perjalanan reservasi</h2>
+      <section className="mt-10 rounded-[2px] border-t border-gold bg-white p-6">
+        <h2 className="font-serif text-xl text-charcoal">Perjalanan reservasi</h2>
         {isCancelled ? (
-          <p className="mt-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+          <p className="mt-5 rounded-[2px] border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
             Reservasi ini dibatalkan dan tidak dapat diproses lebih lanjut.
           </p>
         ) : (
@@ -136,26 +136,26 @@ export function BookingDetail({ id, role }: { id: number; role: Role }) {
                 <li
                   key={step.status}
                   aria-current={active ? "step" : undefined}
-                  className={`rounded-lg border px-4 py-4 ${
+                  className={`rounded-[2px] border px-4 py-4 ${
                     active
-                      ? "border-navy bg-slate-canvas"
+                      ? "border-charcoal bg-ivory"
                       : done
-                        ? "border-emerald-200 bg-emerald-50"
-                        : "border-slate-line bg-white"
+                        ? "border-success/30 bg-success/10"
+                        : "border-line bg-white"
                   }`}
                 >
                   <span
                     className={`grid h-7 w-7 place-items-center rounded-full text-xs tabular-nums ${
                       active
-                        ? "bg-navy text-white"
+                        ? "bg-charcoal text-white"
                         : done
                           ? "bg-success text-white"
-                          : "bg-slate-canvas text-slate-500"
+                          : "bg-ivory text-ink-muted"
                     }`}
                   >
                     {done ? <CheckCircle2 size={16} strokeWidth={1.5} aria-hidden /> : index + 1}
                   </span>
-                  <p className={`mt-3 text-sm ${active ? "font-medium text-navy" : "text-slate-600"}`}>
+                  <p className={`mt-3 text-sm ${active ? "font-medium text-charcoal" : "text-ink-secondary"}`}>
                     {step.label}
                   </p>
                 </li>
@@ -166,43 +166,43 @@ export function BookingDetail({ id, role }: { id: number; role: Role }) {
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        <section className="rounded-xl border border-slate-line bg-surface p-6 lg:col-span-5">
-          <h2 className="font-display text-xl text-navy">Detail kamar</h2>
+        <section className="rounded-[2px] border border-line bg-white p-6 lg:col-span-5">
+          <h2 className="font-serif text-xl text-charcoal">Detail kamar</h2>
           <dl className="mt-5 space-y-4 text-sm">
             <div className="flex justify-between gap-4">
-              <dt className="text-slate-600">Kamar</dt>
-              <dd className="font-medium text-navy">{booking.room.room_number}</dd>
+              <dt className="text-ink-secondary">Kamar</dt>
+              <dd className="font-medium text-charcoal">{booking.room.room_number}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-slate-600">Tipe</dt>
-              <dd className="text-navy">{booking.room.room_type_name}</dd>
+              <dt className="text-ink-secondary">Tipe</dt>
+              <dd className="text-charcoal">{booking.room.room_type_name}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-slate-600">Check-in</dt>
-              <dd className="tabular-nums text-navy">{formatDate(booking.check_in_date)}</dd>
+              <dt className="text-ink-secondary">Check-in</dt>
+              <dd className="tabular-nums text-charcoal">{formatDate(booking.check_in_date)}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-slate-600">Check-out</dt>
-              <dd className="tabular-nums text-navy">{formatDate(booking.check_out_date)}</dd>
+              <dt className="text-ink-secondary">Check-out</dt>
+              <dd className="tabular-nums text-charcoal">{formatDate(booking.check_out_date)}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-slate-600">Jumlah tamu</dt>
-              <dd className="tabular-nums text-navy">{booking.guest_count} orang</dd>
+              <dt className="text-ink-secondary">Jumlah tamu</dt>
+              <dd className="tabular-nums text-charcoal">{booking.guest_count} orang</dd>
             </div>
-            <div className="flex justify-between gap-4 border-t border-slate-line pt-4">
-              <dt className="font-medium text-navy">Total ({booking.nights} malam)</dt>
-              <dd className="font-display text-xl tabular-nums text-navy">
+            <div className="flex justify-between gap-4 border-t border-line pt-4">
+              <dt className="font-medium text-charcoal">Total ({booking.nights} malam)</dt>
+              <dd className="font-serif text-xl tabular-nums text-charcoal">
                 {formatIDR(booking.total_amount)}
               </dd>
             </div>
           </dl>
           {booking.checked_in_at && (
-            <p className="mt-5 text-xs text-slate-500">
+            <p className="mt-5 text-xs text-ink-muted">
               Check-in: {formatDateTime(booking.checked_in_at)}
             </p>
           )}
           {booking.checked_out_at && (
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-ink-muted">
               Check-out: {formatDateTime(booking.checked_out_at)}
             </p>
           )}
@@ -214,24 +214,24 @@ export function BookingDetail({ id, role }: { id: number; role: Role }) {
             <ReviewPanel id={id} onSaved={() => setReviewSaved(true)} />
           )}
           {isGuest && booking.review && (
-            <section className="rounded-xl border border-slate-line bg-surface p-6">
-              <h2 className="font-display text-xl text-navy">Ulasan Anda</h2>
+            <section className="rounded-[2px] border border-line bg-white p-6">
+              <h2 className="font-serif text-xl text-charcoal">Ulasan Anda</h2>
               {reviewSaved && (
                 <p role="status" className="mt-2 text-sm text-success">
                   Terima kasih, ulasan Anda tersimpan.
                 </p>
               )}
-              <p className="mt-3 text-sm font-medium text-navy">Rating {booking.review.rating}/5</p>
+              <p className="mt-3 text-sm font-medium text-charcoal">Rating {booking.review.rating}/5</p>
               {booking.review.comment && (
-                <p className="mt-2 text-sm leading-6 text-slate-600">{booking.review.comment}</p>
+                <p className="mt-2 text-sm leading-6 text-ink-secondary">{booking.review.comment}</p>
               )}
             </section>
           )}
 
           {role === "ADMIN" && (
-            <section className="rounded-xl border border-slate-line bg-surface p-6">
-              <h2 className="font-display text-xl text-navy">Operasional</h2>
-              <p className="mt-2 text-sm text-slate-600">
+            <section className="rounded-[2px] border border-line bg-white p-6">
+              <h2 className="font-serif text-xl text-charcoal">Operasional</h2>
+              <p className="mt-2 text-sm text-ink-secondary">
                 Gunakan tombol di bawah sesuai tahap reservasi yang telah terpenuhi.
               </p>
               {booking.status === "CONFIRMED" && (
@@ -240,12 +240,12 @@ export function BookingDetail({ id, role }: { id: number; role: Role }) {
                     type="button"
                     disabled={!booking.actions.check_in.allowed || adminAction.isPending}
                     onClick={() => adminAction.mutate("check_in")}
-                    className="inline-flex min-h-11 items-center rounded-lg bg-navy px-5 text-sm font-medium text-white transition-colors hover:bg-navy-mid disabled:opacity-40"
+                    className="inline-flex min-h-11 items-center rounded-[2px] bg-charcoal px-5 text-sm font-medium text-white transition-colors hover:bg-charcoal-soft disabled:opacity-40"
                   >
                     Check-in
                   </button>
                   {!booking.actions.check_in.allowed && booking.actions.check_in.reason && (
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-ink-muted">
                       Check-in: {booking.actions.check_in.reason}
                     </p>
                   )}
@@ -257,14 +257,14 @@ export function BookingDetail({ id, role }: { id: number; role: Role }) {
                     type="button"
                     disabled={!booking.actions.check_out.allowed || adminAction.isPending}
                     onClick={() => adminAction.mutate("check_out")}
-                    className="inline-flex min-h-11 items-center rounded-lg border border-slate-line px-5 text-sm text-navy transition-colors hover:bg-slate-canvas disabled:opacity-40"
+                    className="inline-flex min-h-11 items-center rounded-[2px] border border-line px-5 text-sm text-charcoal transition-colors hover:bg-ivory disabled:opacity-40"
                   >
                     Check-out
                   </button>
                 </div>
               )}
               {booking.status !== "CONFIRMED" && booking.status !== "CHECKED_IN" && (
-                <p className="mt-4 text-sm text-slate-500">
+                <p className="mt-4 text-sm text-ink-muted">
                   {booking.actions.check_in.reason || booking.actions.check_out.reason || "Tidak ada tindakan operasional untuk status ini."}
                 </p>
               )}
@@ -275,30 +275,30 @@ export function BookingDetail({ id, role }: { id: number; role: Role }) {
           )}
 
           {isGuest && booking.actions.cancel.allowed && (
-            <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-line bg-surface p-6">
+            <section className="flex flex-wrap items-center justify-between gap-4 rounded-[2px] border border-line bg-white p-6">
               <div>
-                <h2 className="font-display text-xl text-navy">Batalkan reservasi</h2>
-                <p className="mt-2 text-sm text-slate-600">
+                <h2 className="font-serif text-xl text-charcoal">Batalkan reservasi</h2>
+                <p className="mt-2 text-sm text-ink-secondary">
                   Pembatalan hanya dapat dilakukan sebelum tahap check-in.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setCancelOpen(true)}
-                className="inline-flex min-h-11 items-center rounded-lg border border-rose-200 px-5 text-sm font-medium text-danger transition-colors hover:bg-rose-50"
+                className="inline-flex min-h-11 items-center rounded-[2px] border border-danger/30 px-5 text-sm font-medium text-danger transition-colors hover:bg-danger/10"
               >
                 Batalkan reservasi
               </button>
             </section>
           )}
           {isGuest && !booking.actions.cancel.allowed && booking.actions.cancel.reason && (
-            <p className="text-xs text-slate-500">{booking.actions.cancel.reason}</p>
+            <p className="text-xs text-ink-muted">{booking.actions.cancel.reason}</p>
           )}
         </div>
       </div>
 
       <div className="mt-8">
-        <Link href={role === "ADMIN" ? "/admin/bookings" : "/bookings"} className="inline-flex min-h-11 items-center text-navy underline underline-offset-4">
+        <Link href={role === "ADMIN" ? "/admin/bookings" : "/bookings"} className="inline-flex min-h-11 items-center text-charcoal underline underline-offset-4">
           Kembali ke daftar reservasi
         </Link>
       </div>
@@ -331,11 +331,11 @@ function PaymentPanel({
   const status = payment?.status ?? "UNPAID";
 
   return (
-    <section className="rounded-xl border border-slate-line bg-surface p-6">
-      <h2 className="font-display text-xl text-navy">Pembayaran</h2>
+    <section className="rounded-[2px] border border-line bg-white p-6">
+      <h2 className="font-serif text-xl text-charcoal">Pembayaran</h2>
 
       {status === "REJECTED" && (
-        <div role="alert" className="mt-5 flex gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+        <div role="alert" className="mt-5 flex gap-3 rounded-[2px] border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
           <AlertTriangle size={18} strokeWidth={1.5} className="mt-0.5 shrink-0" aria-hidden />
           <div>
             <p className="font-medium">Pembayaran ditolak</p>
@@ -349,7 +349,7 @@ function PaymentPanel({
       )}
 
       {status === "PENDING_VERIFICATION" && (
-        <div className="mt-5 flex gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="mt-5 flex gap-3 rounded-[2px] border border-gold/40 bg-gold-soft px-4 py-3 text-sm text-gold-deep">
           <Clock3 size={18} strokeWidth={1.5} className="mt-0.5 shrink-0" aria-hidden />
           <div>
             <p className="font-medium">Menunggu verifikasi Admin</p>
@@ -361,7 +361,7 @@ function PaymentPanel({
       )}
 
       {status === "VERIFIED" && (
-        <div className="mt-5 flex gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+        <div className="mt-5 flex gap-3 rounded-[2px] border border-success/30 bg-success/10 px-4 py-3 text-sm text-success">
           <CheckCircle2 size={18} strokeWidth={1.5} className="mt-0.5 shrink-0" aria-hidden />
           <div>
             <p className="font-medium">Pembayaran terverifikasi</p>
@@ -373,12 +373,12 @@ function PaymentPanel({
       {payment && (
         <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-slate-500">Metode</dt>
-            <dd className="mt-1 text-navy">{payment.method_label}</dd>
+            <dt className="text-ink-muted">Metode</dt>
+            <dd className="mt-1 text-charcoal">{payment.method_label}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">Jumlah</dt>
-            <dd className="mt-1 tabular-nums text-navy">{formatIDR(payment.amount)}</dd>
+            <dt className="text-ink-muted">Jumlah</dt>
+            <dd className="mt-1 tabular-nums text-charcoal">{formatIDR(payment.amount)}</dd>
           </div>
         </dl>
       )}
@@ -389,15 +389,15 @@ function PaymentPanel({
             href={api.proofUrl(payment.id)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center text-navy underline underline-offset-4"
+            className="inline-flex min-h-11 items-center text-charcoal underline underline-offset-4"
           >
             Lihat bukti pembayaran
           </a>
-          <details className="rounded-lg border border-slate-line bg-slate-canvas p-3">
-            <summary className="cursor-pointer text-sm font-medium text-navy">
+          <details className="rounded-[2px] border border-line bg-ivory p-3">
+            <summary className="cursor-pointer text-sm font-medium text-charcoal">
               Pratinjau bukti
             </summary>
-            <div className="mt-3 overflow-hidden rounded-lg border border-slate-line bg-white">
+            <div className="mt-3 overflow-hidden rounded-[2px] border border-line bg-white">
               {payment.proof_mime?.startsWith("image/") ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
@@ -418,13 +418,13 @@ function PaymentPanel({
       )}
 
       {payment && payment.proofs.length > 0 && (
-        <section className="mt-6 border-t border-slate-line pt-5">
-          <h3 className="font-display text-base text-navy">Riwayat bukti pembayaran</h3>
+        <section className="mt-6 border-t border-line pt-5">
+          <h3 className="font-serif text-base text-charcoal">Riwayat bukti pembayaran</h3>
           <ol className="mt-4 space-y-3">
             {payment.proofs.map((proof, index) => (
-              <li key={proof.id} className="rounded-lg border border-slate-line bg-slate-canvas px-3 py-2 text-sm">
-                <p className="font-medium text-navy">{proof.original_name}</p>
-                <p className="mt-1 text-xs text-slate-500">
+              <li key={proof.id} className="rounded-[2px] border border-line bg-ivory px-3 py-2 text-sm">
+                <p className="font-medium text-charcoal">{proof.original_name}</p>
+                <p className="mt-1 text-xs text-ink-muted">
                   Diunggah {formatDateTime(proof.uploaded_at)}
                   {index === payment.proofs.length - 1 ? " · Bukti aktif" : ""}
                 </p>
@@ -436,7 +436,7 @@ function PaymentPanel({
 
       {canSubmit && <PaymentForm bookingId={booking.id} instructions={booking.payment_instructions} />}
       {!canSubmit && status === "UNPAID" && (
-        <p className="mt-4 text-sm text-slate-600">
+        <p className="mt-4 text-sm text-ink-secondary">
           {booking.actions.payment.reason || "Pembayaran tidak dapat dikirim untuk reservasi ini."}
         </p>
       )}
@@ -486,10 +486,10 @@ function PaymentForm({
     <form
       onSubmit={handleSubmit((values) => mutation.mutate(values))}
       noValidate
-      className="mt-6 border-t border-slate-line pt-6"
+      className="mt-6 border-t border-line pt-6"
     >
-      <h3 className="font-display text-lg text-navy">Kirim bukti pembayaran</h3>
-      <p className="mt-2 text-sm text-slate-600">
+      <h3 className="font-serif text-lg text-charcoal">Kirim bukti pembayaran</h3>
+      <p className="mt-2 text-sm text-ink-secondary">
         Pilih metode, ikuti instruksi, lalu unggah bukti pembayaran (JPG, PNG, atau PDF, maksimal 2 MB).
       </p>
 
@@ -513,9 +513,9 @@ function PaymentForm({
         </Field>
       </div>
 
-      <div className="mt-5 rounded-lg border border-slate-line bg-slate-canvas p-4">
-        <p className="text-xs font-medium text-slate-500">Instruksi pembayaran</p>
-        <p className="mt-2 whitespace-pre-line text-sm leading-6 text-navy">
+      <div className="mt-5 rounded-[2px] border border-line bg-ivory p-4">
+        <p className="text-xs font-medium text-ink-muted">Instruksi pembayaran</p>
+        <p className="mt-2 whitespace-pre-line text-sm leading-6 text-charcoal">
           {instructions[method] ?? "Ikuti instruksi pembayaran yang diberikan hotel."}
         </p>
       </div>
@@ -547,7 +547,7 @@ function PaymentForm({
       <button
         type="submit"
         disabled={!hydrated || mutation.isPending}
-        className={`mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] ${mutation.isPending ? "opacity-60" : ""}`}
+        className={`mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-[2px] bg-gold px-5 text-sm font-medium text-charcoal transition-colors hover:bg-gold-deep ${mutation.isPending ? "opacity-60" : ""}`}
       >
         {mutation.isPending ? "Mengirim..." : "Kirim pembayaran"}
       </button>
@@ -586,15 +586,15 @@ function ReviewPanel({ id, onSaved }: { id: number; onSaved: () => void }) {
     <form
       onSubmit={handleSubmit((values) => mutation.mutate(values))}
       noValidate
-      className="rounded-xl border border-slate-line bg-surface p-6"
+      className="rounded-[2px] border border-line bg-white p-6"
     >
-      <h2 className="font-display text-xl text-navy">Bagikan pengalaman menginap</h2>
-      <p className="mt-2 text-sm text-slate-600">
+      <h2 className="font-serif text-xl text-charcoal">Bagikan pengalaman menginap</h2>
+      <p className="mt-2 text-sm text-ink-secondary">
         Penilaian hanya dapat dikirim sekali untuk reservasi yang sudah check-out.
       </p>
 
       <fieldset className="mt-5">
-        <legend className="text-sm font-medium text-slate-700">Rating</legend>
+        <legend className="text-sm font-medium text-charcoal-soft">Rating</legend>
         <div className="mt-3 flex gap-2">
           {[1, 2, 3, 4, 5].map((value) => (
             <button
@@ -605,10 +605,10 @@ function ReviewPanel({ id, onSaved }: { id: number; onSaved: () => void }) {
                 setValue("rating", value, { shouldValidate: true });
               }}
               aria-pressed={rating === value}
-              className={`grid h-11 w-11 place-items-center rounded-lg border text-sm tabular-nums transition-colors ${
+              className={`grid h-11 w-11 place-items-center rounded-[2px] border text-sm tabular-nums transition-colors ${
                 rating === value
-                  ? "border-navy bg-navy text-white"
-                  : "border-slate-line text-navy hover:bg-slate-canvas"
+                  ? "border-charcoal bg-charcoal text-white"
+                  : "border-line text-charcoal hover:bg-ivory"
               }`}
             >
               {value}
@@ -630,7 +630,7 @@ function ReviewPanel({ id, onSaved }: { id: number; onSaved: () => void }) {
       <button
         type="submit"
         disabled={!hydrated || mutation.isPending}
-        className={`mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] ${mutation.isPending ? "opacity-60" : ""}`}
+        className={`mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-[2px] bg-gold px-5 text-sm font-medium text-charcoal transition-colors hover:bg-gold-deep ${mutation.isPending ? "opacity-60" : ""}`}
       >
         {mutation.isPending ? "Mengirim..." : "Kirim ulasan"}
       </button>
