@@ -48,6 +48,7 @@ function formatDateTime(value: string): string {
 export function BookingDetail({ id, role }: { id: number; role: Role }) {
   const queryClient = useQueryClient();
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [reviewSaved, setReviewSaved] = useState(false);
   const query = useQuery({
     queryKey: ["booking", id],
     queryFn: () => api.booking(String(id)),
@@ -209,11 +210,16 @@ export function BookingDetail({ id, role }: { id: number; role: Role }) {
         <div className="space-y-6 lg:col-span-7">
           <PaymentPanel booking={booking} canSubmit={canSubmitPayment} />
           {isGuest && booking.actions.review.allowed && booking.status === "CHECKED_OUT" && (
-            <ReviewPanel id={id} />
+            <ReviewPanel id={id} onSaved={() => setReviewSaved(true)} />
           )}
           {isGuest && booking.review && (
             <section className="rounded-xl border border-slate-line bg-surface p-6">
               <h2 className="font-display text-xl text-navy">Ulasan Anda</h2>
+              {reviewSaved && (
+                <p role="status" className="mt-2 text-sm text-success">
+                  Terima kasih, ulasan Anda tersimpan.
+                </p>
+              )}
               <p className="mt-3 text-sm font-medium text-navy">Rating {booking.review.rating}/5</p>
               {booking.review.comment && (
                 <p className="mt-2 text-sm leading-6 text-slate-600">{booking.review.comment}</p>
@@ -496,9 +502,8 @@ function PaymentForm({
   );
 }
 
-function ReviewPanel({ id }: { id: number }) {
+function ReviewPanel({ id, onSaved }: { id: number; onSaved: () => void }) {
   const queryClient = useQueryClient();
-  const [success, setSuccess] = useState(false);
   const {
     register,
     handleSubmit,
@@ -513,7 +518,7 @@ function ReviewPanel({ id }: { id: number }) {
   const mutation = useMutation({
     mutationFn: (values: ReviewValues) => api.review(id, values.rating, values.comment ?? ""),
     onSuccess: () => {
-      setSuccess(true);
+      onSaved();
       void queryClient.invalidateQueries({ queryKey: ["booking", id] });
     },
     onError: (error: unknown) => setError("root", { message: errorMessage(error) }),
@@ -564,10 +569,6 @@ function ReviewPanel({ id }: { id: number }) {
       {errors.root?.message && (
         <p role="alert" className="mt-4 text-sm text-danger">{errors.root.message}</p>
       )}
-      {success && (
-        <p role="status" className="mt-4 text-sm text-success">Terima kasih, ulasan Anda tersimpan.</p>
-      )}
-
       <button
         type="submit"
         disabled={mutation.isPending}

@@ -5,8 +5,8 @@ import {
   CalendarCheck,
   CreditCard,
   LayoutDashboard,
+  LayoutGrid,
   Users,
-  WalletCards,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -17,9 +17,9 @@ import { site } from "@/lib/site";
 const NAVIGATION = [
   { href: "/admin", label: "Ringkasan", icon: LayoutDashboard },
   { href: "/admin/users", label: "Pengguna", icon: Users },
-  { href: "/admin/room-types", label: "Tipe kamar", icon: BedDouble },
-  { href: "/admin/rooms", label: "Kamar", icon: CalendarCheck },
-  { href: "/admin/bookings", label: "Reservasi", icon: WalletCards },
+  { href: "/admin/room-types", label: "Tipe kamar", icon: LayoutGrid },
+  { href: "/admin/rooms", label: "Kamar", icon: BedDouble },
+  { href: "/admin/bookings", label: "Reservasi", icon: CalendarCheck },
   { href: "/admin/payments", label: "Pembayaran", icon: CreditCard },
 ];
 

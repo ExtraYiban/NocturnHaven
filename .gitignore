@@ -8,3 +8,5 @@ proofs/
 frontend/.next/
 frontend/node_modules/
 docs/VERIFICATION.md.tmp
+frontend/test-results/
+frontend/playwright-report/

@@ -85,6 +85,40 @@ def test_ac01_registrasi_login_logout_dan_status_akun(client: TestClient) -> Non
     assert client.get("/api/v1/auth/me").json()["role"] == "ADMIN"
 
 
+def test_fr_user_admin_melihat_dan_mengubah_status_guest(client: TestClient) -> None:
+    assert client.get("/api/v1/admin/users").status_code == 401
+    login(client)
+    assert client.get("/api/v1/admin/users").status_code == 403
+
+    login_admin(client)
+    admin_id = client.get("/api/v1/auth/me").json()["id"]
+    assert client.patch(
+        f"/api/v1/admin/users/{admin_id}/status", json={"status": "INACTIVE"}
+    ).status_code == 409
+
+    listing = client.get("/api/v1/admin/users", params={"page": 1, "page_size": 10})
+    assert listing.status_code == 200, listing.text
+    items = listing.json()["items"]
+    assert items and all(item["role"] == "GUEST" for item in items)
+    guest_id = next(item["id"] for item in items if item["email"] == GUEST_EMAIL)
+
+    deactivated = client.patch(
+        f"/api/v1/admin/users/{guest_id}/status", json={"status": "INACTIVE"}
+    )
+    assert deactivated.status_code == 200 and deactivated.json()["status"] == "INACTIVE"
+    assert client.post("/api/v1/auth/logout").status_code == 200
+    denied = client.post(
+        "/api/v1/auth/login", json={"email": GUEST_EMAIL, "password": GUEST_PASSWORD}
+    )
+    assert denied.status_code == 401
+
+    login_admin(client)
+    reactivated = client.patch(
+        f"/api/v1/admin/users/{guest_id}/status", json={"status": "ACTIVE"}
+    )
+    assert reactivated.status_code == 200 and reactivated.json()["status"] == "ACTIVE"
+
+
 def test_ac02_admin_mengelola_room_type_dan_room(client: TestClient) -> None:
     login(client)
     assert client.get("/api/v1/admin/rooms").status_code == 403
@@ -425,9 +459,11 @@ def test_audit_performa_200_kamar_2000_booking(client: TestClient, db_session) -
     )
     elapsed = time.perf_counter() - started
     assert response.status_code == 200, response.text
+    print(f"AUDIT-PERF availability: {elapsed:.3f}s")
     assert elapsed < 2.0, f"Availability memakan {elapsed:.2f}s"
     started = time.perf_counter()
     admin_page = client.get("/api/v1/admin/bookings", params={"page": 1, "page_size": 20})
     elapsed_admin = time.perf_counter() - started
     assert admin_page.status_code == 200 and admin_page.json()["total"] >= 2000
+    print(f"AUDIT-PERF daftar booking: {elapsed_admin:.3f}s")
     assert elapsed_admin < 2.0, f"Daftar booking memakan {elapsed_admin:.2f}s"

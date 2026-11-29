@@ -40,10 +40,6 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   background: var(--slate-100);
   color: var(--slate-900);

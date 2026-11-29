@@ -42,7 +42,7 @@ Tidak ada konflik substansial antara brief dan SRS. Penyesuaian yang bersifat pe
 | T-06 | Next.js 16.4.6 memakai `proxy.ts` (bukan `middleware.ts`, yang deprecated). | Sesuai `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md`. |
 | T-07 | Data tipe kamar publik di-cache di Server Component Next.js dengan `unstable_cache` + `revalidate`, dan di-invalidate setelah CRUD Admin. | NFR-PERF-01; tidak ada data statis palsu. |
 | T-08 | Deviasi environment: Python runtime 3.14.4 (bukan 3.12), Docker CLI tidak tersedia di environment pengembangan. File `docker-compose.yml` tetap dibuat dan divalidasi secara struktural; test dijalankan dengan PostgreSQL lokal + venv. | Keterbatasan environment, bukan perubahan desain. |
-| T-09 | Skip/install Playwright browser bergantung ketersediaan jaringan; hasil audit dicatat apa adanya di `docs/VERIFICATION.md`. | Tidak boleh mengklaim test yang tidak dijalankan. |
+| T-09 | Playwright dijalankan memakai kanal `chrome` yang sudah tersedia di environment; tidak mengunduh browser tambahan. | E2E AC-11, AC-09, dan NFR-USE-01 benar-benar dijalankan; hasilnya dicatat di `docs/VERIFICATION.md`. |
 
 ## 4. Arah desain (unslop)
 
