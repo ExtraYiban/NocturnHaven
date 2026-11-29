@@ -90,6 +90,16 @@ class BookingCreateRequest(BaseModel):
     guest_count: int = Field(ge=1, le=20)
 
 
+class PaymentBookingOut(BaseModel):
+    id: int
+    guest_name: str
+    room_number: str
+    check_in_date: date
+    check_out_date: date
+    status: str
+    total_amount: Decimal
+
+
 class PaymentOut(ORMModel):
     id: int
     booking_id: int
@@ -99,6 +109,8 @@ class PaymentOut(ORMModel):
     status: str
     proof_available: bool
     verified_at: datetime | None
+    instructions: str = ""
+    booking_summary: PaymentBookingOut | None = None
 
 
 class ReviewOut(ORMModel):
@@ -130,6 +142,7 @@ class BookingOut(ORMModel):
     checked_in_at: datetime | None = None
     checked_out_at: datetime | None = None
     actions: dict[str, BookingActionOut] = Field(default_factory=dict)
+    payment_instructions: dict[str, str] = Field(default_factory=dict)
     payment: PaymentOut | None = None
     review: ReviewOut | None = None
 

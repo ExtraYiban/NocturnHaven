@@ -5,6 +5,7 @@ from fastapi.responses import Response
 
 from app.api.v1.deps import (
     AdminUser,
+    ContainerDep,
     CurrentUser,
     Pagination,
     PaymentServiceDep,
@@ -39,12 +40,13 @@ def get_proof(
 def list_payments(
     pagination: Pagination,
     service: PaymentServiceDep,
+    container: ContainerDep,
     _: AdminUser,
-    status: PaymentStatus | None = None,
+    status: PaymentStatus = PaymentStatus.PENDING_VERIFICATION,
 ) -> Page[PaymentOut]:
     page, page_size = pagination
     payments, total = service.list_queue(status, page, page_size)
-    return page_of([payment_out(p) for p in payments], page, page_size, total)
+    return page_of([payment_out(p, container.settings) for p in payments], page, page_size, total)
 
 
 @router.post("/admin/payments/{payment_id}/verify", response_model=PaymentOut)
@@ -52,6 +54,7 @@ def verify_payment(
     payment_id: int,
     request: PaymentVerificationRequest,
     service: PaymentServiceDep,
+    container: ContainerDep,
     admin: AdminUser,
 ) -> PaymentOut:
-    return payment_out(service.verify(payment_id, admin, request.decision))
+    return payment_out(service.verify(payment_id, admin, request.decision), container.settings)

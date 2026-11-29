@@ -39,7 +39,7 @@ def create_booking(
         check_out=request.check_out_date,
         guest_count=request.guest_count,
     )
-    return booking_out(booking, container.clock.today())
+    return booking_out(booking, container.clock.today(), container.settings)
 
 
 @router.get("/{booking_id}", response_model=BookingOut)
@@ -53,7 +53,7 @@ def get_booking(
         booking = service.get_any(booking_id)
     else:
         booking = service.get_for_guest(booking_id, user.id)
-    return booking_out(booking, container.clock.today())
+    return booking_out(booking, container.clock.today(), container.settings)
 
 
 @router.get("", response_model=Page[BookingOut])
@@ -63,11 +63,12 @@ def list_bookings(
     container: ContainerDep,
     user: GuestUser,
     status_filter: BookingStatus | None = None,
+    status: BookingStatus | None = None,
 ) -> Page[BookingOut]:
     page, page_size = pagination
-    bookings, total = service.list_for_guest(user.id, status_filter, page, page_size)
+    bookings, total = service.list_for_guest(user.id, status_filter or status, page, page_size)
     return page_of(
-        [booking_out(b, container.clock.today()) for b in bookings], page, page_size, total
+        [booking_out(b, container.clock.today(), container.settings) for b in bookings], page, page_size, total
     )
 
 
@@ -75,13 +76,14 @@ def list_bookings(
 def cancel_booking(
     booking_id: int, service: BookingServiceDep, container: ContainerDep, user: GuestUser
 ) -> BookingOut:
-    return booking_out(service.cancel(booking_id, user.id), container.clock.today())
+    return booking_out(service.cancel(booking_id, user.id), container.clock.today(), container.settings)
 
 
 @router.post("/{booking_id}/payment", response_model=PaymentOut)
 def submit_payment(
     booking_id: int,
     service: PaymentServiceDep,
+    container: ContainerDep,
     user: GuestUser,
     method: PaymentMethodCode = Form(...),
     proof: UploadFile | None = File(default=None),
@@ -97,7 +99,7 @@ def submit_payment(
         content_type=content_type,
         filename=filename,
     )
-    return payment_out(payment)
+    return payment_out(payment, container.settings)
 
 
 @router.post(

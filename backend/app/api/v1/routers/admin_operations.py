@@ -28,7 +28,7 @@ def list_all_bookings(
     page, page_size = pagination
     bookings, total = service.list_all(status, search, page, page_size)
     return page_of(
-        [booking_out(b, container.clock.today()) for b in bookings], page, page_size, total
+        [booking_out(b, container.clock.today(), container.settings) for b in bookings], page, page_size, total
     )
 
 
@@ -36,11 +36,11 @@ def list_all_bookings(
 def check_in(
     booking_id: int, service: BookingServiceDep, container: ContainerDep, _: AdminUser
 ) -> BookingOut:
-    return booking_out(service.check_in(booking_id), container.clock.today())
+    return booking_out(service.check_in(booking_id), container.clock.today(), container.settings)
 
 
 @router.post("/bookings/{booking_id}/check-out", response_model=BookingOut)
 def check_out(
     booking_id: int, service: BookingServiceDep, container: ContainerDep, _: AdminUser
 ) -> BookingOut:
-    return booking_out(service.check_out(booking_id), container.clock.today())
+    return booking_out(service.check_out(booking_id), container.clock.today(), container.settings)

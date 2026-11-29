@@ -5,11 +5,16 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from app.core.config import Settings
-from app.core.exceptions import NotFoundError, PermissionDeniedError, ValidationError
+from app.core.exceptions import (
+    BusinessRuleViolation,
+    NotFoundError,
+    PermissionDeniedError,
+    ValidationError,
+)
 from app.domain.entities.payment import Payment
 from app.domain.entities.user import Admin, User
 from app.domain.ports.services import Clock, FileStorage, UnitOfWork
-from app.domain.payment_methods.registry import SELECTABLE_METHODS, method_for
+from app.domain.payment_methods.registry import SELECTABLE_METHODS, instructions_for, method_for
 from app.domain.value_objects.enums import (
     PaymentMethodCode,
     PaymentStatus,
@@ -78,17 +83,15 @@ class PaymentService:
                 raise NotFoundError("Pembayaran tidak ditemukan")
             if payment.booking.guest_id != guest_id:
                 raise NotFoundError("Pembayaran tidak ditemukan")
+            allowed, reason = payment.booking.may_receive_payment()
+            if not allowed:
+                raise BusinessRuleViolation(reason)
             proof_name = self._storage.save(content, suffix) if suffix else None
             payment.submit(method, proof_name)
             return payment
 
     def instructions(self, method_code: PaymentMethodCode) -> str:
-        return method_for(method_code).instructions(
-            bank_name=self._settings.bank_name,
-            bank_account=self._settings.bank_account_number,
-            ewallet_name=self._settings.ewallet_name,
-            ewallet_number=self._settings.ewallet_number,
-        )
+        return instructions_for(method_code, self._settings)
 
     def proof_for_guest(self, payment_id: int, guest_id: int) -> tuple[str, bytes]:
         with self._uow_factory() as uow:

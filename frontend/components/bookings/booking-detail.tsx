@@ -1,0 +1,583 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AlertTriangle, CheckCircle2, Clock3 } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Field, Select, TextArea, TextInput } from "@/components/ui/field";
+import { StatusBadge } from "@/components/ui/badge";
+import { ErrorState, LoadingState } from "@/components/ui/states";
+import { api, errorMessage, fieldErrors } from "@/lib/api/client";
+import { formatDate, formatIDR } from "@/lib/format";
+import type { Booking, BookingStatus, Role } from "@/lib/api/types";
+import {
+  paymentSchema,
+  reviewSchema,
+  type PaymentValues,
+  type ReviewValues,
+} from "@/lib/validations/forms";
+
+const STEPS: { status: BookingStatus; label: string }[] = [
+  { status: "PENDING_PAYMENT", label: "Reservasi dibuat" },
+  { status: "CONFIRMED", label: "Pembayaran terverifikasi" },
+  { status: "CHECKED_IN", label: "Check-in" },
+  { status: "CHECKED_OUT", label: "Check-out" },
+];
+
+const METHODS = [
+  { value: "BANK_TRANSFER", label: "Transfer bank" },
+  { value: "EWALLET", label: "E-wallet" },
+  { value: "CASH", label: "Tunai di hotel" },
+] as const;
+
+function formatDateTime(value: string): string {
+  return new Date(value).toLocaleString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Jakarta",
+  });
+}
+
+export function BookingDetail({ id, role }: { id: number; role: Role }) {
+  const queryClient = useQueryClient();
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const query = useQuery({
+    queryKey: ["booking", id],
+    queryFn: () => api.booking(String(id)),
+  });
+  const booking = query.data;
+
+  const invalidate = () => {
+    void queryClient.invalidateQueries({ queryKey: ["booking", id] });
+    void queryClient.invalidateQueries({ queryKey: ["my-bookings"] });
+    void queryClient.invalidateQueries({ queryKey: ["admin-bookings"] });
+  };
+
+  const cancel = useMutation({
+    mutationFn: () => api.cancelBooking(id),
+    onSuccess: () => {
+      setCancelOpen(false);
+      invalidate();
+    },
+  });
+  const adminAction = useMutation({
+    mutationFn: (action: "check_in" | "check_out") =>
+      action === "check_in" ? api.checkIn(id) : api.checkOut(id),
+    onSuccess: invalidate,
+  });
+
+  if (query.isPending) return <LoadingState label="Memuat detail reservasi" />;
+  if (query.isError || !booking) {
+    return (
+      <ErrorState
+        message={errorMessage(query.error) || "Reservasi tidak ditemukan"}
+        onRetry={() => void query.refetch()}
+      />
+    );
+  }
+
+  const activeStep = STEPS.findIndex((step) => step.status === booking.status);
+  const isCancelled = booking.status === "CANCELLED";
+  const isGuest = role === "GUEST";
+  const payment = booking.payment;
+  const canSubmitPayment =
+    isGuest && booking.actions.payment.allowed && (payment?.status ?? "UNPAID") !== "PENDING_VERIFICATION";
+
+  return (
+    <div className="mx-auto w-full max-w-[1180px] px-6 py-12 lg:px-10">
+      <div className="flex flex-wrap items-start justify-between gap-6">
+        <div>
+          <p className="text-sm text-slate-500">Detail reservasi</p>
+          <h1 className="signature-rule mt-2 font-display text-3xl text-navy sm:text-4xl">
+            Reservasi #{booking.id}
+          </h1>
+          <p className="mt-4 text-sm text-slate-600">
+            Dibuat {formatDateTime(booking.created_at)}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <StatusBadge status={booking.status} />
+          {payment && <StatusBadge status={payment.status} />}
+        </div>
+      </div>
+
+      {cancel.error && (
+        <p role="alert" className="mt-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+          {errorMessage(cancel.error)}
+        </p>
+      )}
+      {adminAction.error && (
+        <p role="alert" className="mt-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+          {errorMessage(adminAction.error)}
+        </p>
+      )}
+
+      <section className="mt-10 rounded-xl border-t-4 border-navy-deep bg-surface p-6">
+        <h2 className="font-display text-xl text-navy">Perjalanan reservasi</h2>
+        {isCancelled ? (
+          <p className="mt-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+            Reservasi ini dibatalkan dan tidak dapat diproses lebih lanjut.
+          </p>
+        ) : (
+          <ol className="mt-6 grid gap-4 sm:grid-cols-4">
+            {STEPS.map((step, index) => {
+              const done = index < activeStep;
+              const active = index === activeStep;
+              return (
+                <li
+                  key={step.status}
+                  aria-current={active ? "step" : undefined}
+                  className={`rounded-lg border px-4 py-4 ${
+                    active
+                      ? "border-navy bg-slate-canvas"
+                      : done
+                        ? "border-emerald-200 bg-emerald-50"
+                        : "border-slate-line bg-white"
+                  }`}
+                >
+                  <span
+                    className={`grid h-7 w-7 place-items-center rounded-full text-xs tabular-nums ${
+                      active
+                        ? "bg-navy text-white"
+                        : done
+                          ? "bg-success text-white"
+                          : "bg-slate-canvas text-slate-500"
+                    }`}
+                  >
+                    {done ? <CheckCircle2 size={16} strokeWidth={1.5} aria-hidden /> : index + 1}
+                  </span>
+                  <p className={`mt-3 text-sm ${active ? "font-medium text-navy" : "text-slate-600"}`}>
+                    {step.label}
+                  </p>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-12">
+        <section className="rounded-xl border border-slate-line bg-surface p-6 lg:col-span-5">
+          <h2 className="font-display text-xl text-navy">Detail kamar</h2>
+          <dl className="mt-5 space-y-4 text-sm">
+            <div className="flex justify-between gap-4">
+              <dt className="text-slate-600">Kamar</dt>
+              <dd className="font-medium text-navy">{booking.room.room_number}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-slate-600">Tipe</dt>
+              <dd className="text-navy">{booking.room.room_type_name}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-slate-600">Check-in</dt>
+              <dd className="tabular-nums text-navy">{formatDate(booking.check_in_date)}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-slate-600">Check-out</dt>
+              <dd className="tabular-nums text-navy">{formatDate(booking.check_out_date)}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-slate-600">Jumlah tamu</dt>
+              <dd className="tabular-nums text-navy">{booking.guest_count} orang</dd>
+            </div>
+            <div className="flex justify-between gap-4 border-t border-slate-line pt-4">
+              <dt className="font-medium text-navy">Total ({booking.nights} malam)</dt>
+              <dd className="font-display text-xl tabular-nums text-navy">
+                {formatIDR(booking.total_amount)}
+              </dd>
+            </div>
+          </dl>
+          {booking.checked_in_at && (
+            <p className="mt-5 text-xs text-slate-500">
+              Check-in: {formatDateTime(booking.checked_in_at)}
+            </p>
+          )}
+          {booking.checked_out_at && (
+            <p className="mt-1 text-xs text-slate-500">
+              Check-out: {formatDateTime(booking.checked_out_at)}
+            </p>
+          )}
+        </section>
+
+        <div className="space-y-6 lg:col-span-7">
+          <PaymentPanel booking={booking} canSubmit={canSubmitPayment} />
+          {isGuest && booking.actions.review.allowed && booking.status === "CHECKED_OUT" && (
+            <ReviewPanel id={id} />
+          )}
+          {isGuest && booking.review && (
+            <section className="rounded-xl border border-slate-line bg-surface p-6">
+              <h2 className="font-display text-xl text-navy">Ulasan Anda</h2>
+              <p className="mt-3 text-sm font-medium text-navy">Rating {booking.review.rating}/5</p>
+              {booking.review.comment && (
+                <p className="mt-2 text-sm leading-6 text-slate-600">{booking.review.comment}</p>
+              )}
+            </section>
+          )}
+
+          {role === "ADMIN" && (
+            <section className="rounded-xl border border-slate-line bg-surface p-6">
+              <h2 className="font-display text-xl text-navy">Operasional</h2>
+              <p className="mt-2 text-sm text-slate-600">
+                Gunakan tombol di bawah sesuai tahap reservasi yang telah terpenuhi.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  disabled={!booking.actions.check_in.allowed || adminAction.isPending}
+                  onClick={() => adminAction.mutate("check_in")}
+                  className="inline-flex min-h-11 items-center rounded-lg bg-navy px-5 text-sm font-medium text-white transition-colors hover:bg-navy-mid disabled:opacity-40"
+                >
+                  Check-in
+                </button>
+                <button
+                  type="button"
+                  disabled={!booking.actions.check_out.allowed || adminAction.isPending}
+                  onClick={() => adminAction.mutate("check_out")}
+                  className="inline-flex min-h-11 items-center rounded-lg border border-slate-line px-5 text-sm text-navy transition-colors hover:bg-slate-canvas disabled:opacity-40"
+                >
+                  Check-out
+                </button>
+              </div>
+              {!booking.actions.check_in.allowed && booking.actions.check_in.reason && (
+                <p className="mt-4 text-xs text-slate-500">
+                  Check-in: {booking.actions.check_in.reason}
+                </p>
+              )}
+              {!booking.actions.check_out.allowed && booking.actions.check_out.reason && (
+                <p className="mt-1 text-xs text-slate-500">
+                  Check-out: {booking.actions.check_out.reason}
+                </p>
+              )}
+              <p aria-live="polite" className="sr-live">
+                {adminAction.isPending ? "Memproses operasional" : ""}
+              </p>
+            </section>
+          )}
+
+          {isGuest && booking.actions.cancel.allowed && (
+            <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-line bg-surface p-6">
+              <div>
+                <h2 className="font-display text-xl text-navy">Batalkan reservasi</h2>
+                <p className="mt-2 text-sm text-slate-600">
+                  Pembatalan hanya dapat dilakukan sebelum tahap check-in.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCancelOpen(true)}
+                className="inline-flex min-h-11 items-center rounded-lg border border-rose-200 px-5 text-sm font-medium text-danger transition-colors hover:bg-rose-50"
+              >
+                Batalkan reservasi
+              </button>
+            </section>
+          )}
+          {isGuest && !booking.actions.cancel.allowed && booking.actions.cancel.reason && (
+            <p className="text-xs text-slate-500">{booking.actions.cancel.reason}</p>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-8">
+        <Link href={role === "ADMIN" ? "/admin/bookings" : "/bookings"} className="inline-flex min-h-11 items-center text-navy underline underline-offset-4">
+          Kembali ke daftar reservasi
+        </Link>
+      </div>
+
+      <ConfirmDialog
+        open={cancelOpen}
+        title="Batalkan reservasi?"
+        description="Status reservasi akan berubah menjadi dibatalkan dan kamar kembali tersedia. Tindakan ini tidak dapat dibatalkan."
+        confirmLabel="Ya, batalkan"
+        destructive
+        onCancel={() => setCancelOpen(false)}
+        onConfirm={() => cancel.mutate()}
+      />
+    </div>
+  );
+}
+
+function PaymentPanel({
+  booking,
+  canSubmit,
+}: {
+  booking: Booking;
+  canSubmit: boolean;
+}) {
+  const payment = booking.payment;
+  const status = payment?.status ?? "UNPAID";
+
+  return (
+    <section className="rounded-xl border border-slate-line bg-surface p-6">
+      <h2 className="font-display text-xl text-navy">Pembayaran</h2>
+
+      {status === "REJECTED" && (
+        <div role="alert" className="mt-5 flex gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+          <AlertTriangle size={18} strokeWidth={1.5} className="mt-0.5 shrink-0" aria-hidden />
+          <div>
+            <p className="font-medium">Pembayaran ditolak</p>
+            <p className="mt-1">
+              Periksa kembali instruksi pembayaran, lalu kirim bukti pembayaran yang baru.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {status === "PENDING_VERIFICATION" && (
+        <div className="mt-5 flex gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <Clock3 size={18} strokeWidth={1.5} className="mt-0.5 shrink-0" aria-hidden />
+          <div>
+            <p className="font-medium">Menunggu verifikasi Admin</p>
+            <p className="mt-1">
+              Bukti pembayaran sudah diterima. Status reservasi akan berubah setelah Admin memverifikasi.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {status === "VERIFIED" && (
+        <div className="mt-5 flex gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          <CheckCircle2 size={18} strokeWidth={1.5} className="mt-0.5 shrink-0" aria-hidden />
+          <div>
+            <p className="font-medium">Pembayaran terverifikasi</p>
+            <p className="mt-1">Reservasi dikonfirmasi dan siap untuk check-in.</p>
+          </div>
+        </div>
+      )}
+
+      {payment && (
+        <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+          <div>
+            <dt className="text-slate-500">Metode</dt>
+            <dd className="mt-1 text-navy">{payment.method_label}</dd>
+          </div>
+          <div>
+            <dt className="text-slate-500">Jumlah</dt>
+            <dd className="mt-1 tabular-nums text-navy">{formatIDR(payment.amount)}</dd>
+          </div>
+        </dl>
+      )}
+
+      {payment?.proof_available && (
+        <a
+          href={api.proofUrl(payment.id)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 inline-flex min-h-11 items-center text-navy underline underline-offset-4"
+        >
+          Lihat bukti pembayaran
+        </a>
+      )}
+
+      {canSubmit && <PaymentForm bookingId={booking.id} instructions={booking.payment_instructions} />}
+      {!canSubmit && status === "UNPAID" && (
+        <p className="mt-4 text-sm text-slate-600">
+          {booking.actions.payment.reason || "Pembayaran tidak dapat dikirim untuk reservasi ini."}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function PaymentForm({
+  bookingId,
+  instructions,
+}: {
+  bookingId: number;
+  instructions: Record<string, string>;
+}) {
+  const queryClient = useQueryClient();
+  const [success, setSuccess] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    resetField,
+    setError,
+    formState: { errors },
+  } = useForm<PaymentValues>({
+    resolver: zodResolver(paymentSchema),
+    defaultValues: { method: "BANK_TRANSFER", proof: null },
+  });
+  const [method, setMethod] = useState<PaymentValues["method"]>("BANK_TRANSFER");
+  const mutation = useMutation({
+    mutationFn: (values: PaymentValues) => api.submitPayment(bookingId, values.method, values.proof ?? null),
+    onSuccess: () => {
+      setSuccess(true);
+      void queryClient.invalidateQueries({ queryKey: ["booking", bookingId] });
+      void queryClient.invalidateQueries({ queryKey: ["my-bookings"] });
+    },
+    onError: (error: unknown) => {
+      setSuccess(false);
+      const mapped = fieldErrors(error);
+      if (mapped.proof) setError("proof", { message: mapped.proof });
+      else setError("root", { message: errorMessage(error) });
+    },
+  });
+
+  return (
+    <form
+      onSubmit={handleSubmit((values) => mutation.mutate(values))}
+      noValidate
+      className="mt-6 border-t border-slate-line pt-6"
+    >
+      <h3 className="font-display text-lg text-navy">Kirim bukti pembayaran</h3>
+      <p className="mt-2 text-sm text-slate-600">
+        Pilih metode, ikuti instruksi, lalu unggah bukti pembayaran (JPG, PNG, atau PDF, maksimal 2 MB).
+      </p>
+
+      <div className="mt-5">
+        <Field label="Metode pembayaran" name="method" error={errors.method?.message}>
+          <Select
+            id="method"
+            {...register("method", {
+              onChange: (event) => {
+                setMethod(event.target.value as PaymentValues["method"]);
+                resetField("proof");
+              },
+            })}
+          >
+            {METHODS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      </div>
+
+      <div className="mt-5 rounded-lg border border-slate-line bg-slate-canvas p-4">
+        <p className="text-xs font-medium text-slate-500">Instruksi pembayaran</p>
+        <p className="mt-2 whitespace-pre-line text-sm leading-6 text-navy">
+          {instructions[method] ?? "Ikuti instruksi pembayaran yang diberikan hotel."}
+        </p>
+      </div>
+
+      {method !== "CASH" && (
+        <div className="mt-5">
+          <Field label="Bukti pembayaran" name="proof" error={errors.proof?.message}>
+            <TextInput
+              id="proof"
+              type="file"
+              accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+              onChange={(event) => setValue("proof", event.target.files?.[0] ?? null, { shouldValidate: true })}
+              invalid={Boolean(errors.proof)}
+            />
+          </Field>
+        </div>
+      )}
+
+      {errors.root?.message && (
+        <p role="alert" className="mt-4 text-sm text-danger">{errors.root.message}</p>
+      )}
+      {success && (
+        <p role="status" className="mt-4 text-sm text-success">
+          Bukti pembayaran berhasil dikirim. Menunggu verifikasi Admin.
+        </p>
+      )}
+
+      <button
+        type="submit"
+        disabled={mutation.isPending}
+        className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] disabled:opacity-60"
+      >
+        {mutation.isPending ? "Mengirim..." : "Kirim pembayaran"}
+      </button>
+      <p aria-live="polite" className="sr-live">
+        {mutation.isPending ? "Sedang mengirim bukti pembayaran" : ""}
+      </p>
+    </form>
+  );
+}
+
+function ReviewPanel({ id }: { id: number }) {
+  const queryClient = useQueryClient();
+  const [success, setSuccess] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    setError,
+    formState: { errors },
+  } = useForm<ReviewValues>({
+    resolver: zodResolver(reviewSchema),
+    defaultValues: { rating: 5, comment: "" },
+  });
+  const [rating, setRating] = useState(5);
+  const mutation = useMutation({
+    mutationFn: (values: ReviewValues) => api.review(id, values.rating, values.comment ?? ""),
+    onSuccess: () => {
+      setSuccess(true);
+      void queryClient.invalidateQueries({ queryKey: ["booking", id] });
+    },
+    onError: (error: unknown) => setError("root", { message: errorMessage(error) }),
+  });
+
+  return (
+    <form
+      onSubmit={handleSubmit((values) => mutation.mutate(values))}
+      noValidate
+      className="rounded-xl border border-slate-line bg-surface p-6"
+    >
+      <h2 className="font-display text-xl text-navy">Bagikan pengalaman menginap</h2>
+      <p className="mt-2 text-sm text-slate-600">
+        Penilaian hanya dapat dikirim sekali untuk reservasi yang sudah check-out.
+      </p>
+
+      <fieldset className="mt-5">
+        <legend className="text-sm font-medium text-slate-700">Rating</legend>
+        <div className="mt-3 flex gap-2">
+          {[1, 2, 3, 4, 5].map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => {
+                setRating(value);
+                setValue("rating", value, { shouldValidate: true });
+              }}
+              aria-pressed={rating === value}
+              className={`grid h-11 w-11 place-items-center rounded-lg border text-sm tabular-nums transition-colors ${
+                rating === value
+                  ? "border-navy bg-navy text-white"
+                  : "border-slate-line text-navy hover:bg-slate-canvas"
+              }`}
+            >
+              {value}
+            </button>
+          ))}
+        </div>
+        {errors.rating && <p className="mt-2 text-xs text-danger">{errors.rating.message}</p>}
+      </fieldset>
+
+      <div className="mt-5">
+        <Field label="Komentar (opsional)" name="comment" error={errors.comment?.message}>
+          <TextArea id="comment" {...register("comment")} placeholder="Ceritakan pengalaman Anda" />
+        </Field>
+      </div>
+
+      {errors.root?.message && (
+        <p role="alert" className="mt-4 text-sm text-danger">{errors.root.message}</p>
+      )}
+      {success && (
+        <p role="status" className="mt-4 text-sm text-success">Terima kasih, ulasan Anda tersimpan.</p>
+      )}
+
+      <button
+        type="submit"
+        disabled={mutation.isPending}
+        className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] disabled:opacity-60"
+      >
+        {mutation.isPending ? "Mengirim..." : "Kirim ulasan"}
+      </button>
+      <p aria-live="polite" className="sr-live">
+        {mutation.isPending ? "Sedang menyimpan ulasan" : ""}
+      </p>
+    </form>
+  );
+}
