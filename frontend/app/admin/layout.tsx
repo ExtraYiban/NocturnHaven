@@ -10,5 +10,5 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!user) redirect("/login?next=%2Fadmin");
   if (user.role !== "ADMIN") redirect("/rooms");
 
-  return <AdminShell>{children}</AdminShell>;
+  return <AdminShell user={user}>{children}</AdminShell>;
 }

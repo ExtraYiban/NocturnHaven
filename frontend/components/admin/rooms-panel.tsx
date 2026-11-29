@@ -13,6 +13,7 @@ import { Drawer } from "@/components/ui/drawer";
 import { Field, Select, TextInput } from "@/components/ui/field";
 import { StatusBadge } from "@/components/ui/badge";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { useToast } from "@/components/ui/toast";
 import { api, errorMessage, fieldErrors } from "@/lib/api/client";
 import { formatIDR, statusLabel } from "@/lib/format";
 import type { Room, RoomStatus } from "@/lib/api/types";
@@ -24,6 +25,7 @@ const VALID_STATUSES = new Set<string>(STATUSES);
 
 export function RoomsPanel() {
   const queryClient = useQueryClient();
+  const toast = useToast();
   const searchParams = useSearchParams();
   const paramStatus = searchParams.get("status") ?? "";
   const initialStatus: RoomStatus | "" = VALID_STATUSES.has(paramStatus)
@@ -32,7 +34,6 @@ export function RoomsPanel() {
   const [statusFilter, setStatusFilter] = useState<RoomStatus | "">(initialStatus);
   const [editor, setEditor] = useState<Editor>(null);
   const [deleting, setDeleting] = useState<Room | null>(null);
-  const [message, setMessage] = useState("");
   const rooms = useQuery({ queryKey: ["admin-rooms"], queryFn: () => api.adminRooms() });
   const types = useQuery({ queryKey: ["room-types"], queryFn: () => api.roomTypes() });
 
@@ -56,7 +57,9 @@ export function RoomsPanel() {
       mode === "create" ? api.createRoom(values) : api.updateRoom(id ?? 0, values),
     onSuccess: (_data, variables) => {
       setEditor(null);
-      setMessage(variables.mode === "create" ? "Kamar berhasil ditambahkan." : "Kamar berhasil diperbarui.");
+      toast.success(
+        variables.mode === "create" ? "Kamar berhasil ditambahkan." : "Kamar berhasil diperbarui.",
+      );
       invalidateCatalog();
     },
     onError: (error: unknown) => {
@@ -78,22 +81,24 @@ export function RoomsPanel() {
         status,
       }),
     onSuccess: (updated) => {
-      setMessage(`Status kamar ${updated.room_number} berhasil diubah menjadi ${statusLabel(updated.status)}.`);
+      toast.success(
+        `Status kamar ${updated.room_number} berhasil diubah menjadi ${statusLabel(updated.status)}.`,
+      );
       invalidateCatalog();
     },
-    onError: (error: unknown) => setMessage(errorMessage(error)),
+    onError: (error: unknown) => toast.error(errorMessage(error)),
   });
 
   const remove = useMutation({
     mutationFn: (id: number) => api.deleteRoom(id),
     onSuccess: () => {
       setDeleting(null);
-      setMessage("Kamar berhasil dihapus.");
+      toast.success("Kamar berhasil dihapus.");
       invalidateCatalog();
     },
     onError: (error: unknown) => {
       setDeleting(null);
-      setMessage(errorMessage(error));
+      toast.error(errorMessage(error));
     },
   });
 
@@ -125,10 +130,7 @@ export function RoomsPanel() {
         <button
           type="button"
           disabled={(types.data?.length ?? 0) === 0}
-          onClick={() => {
-            setMessage("");
-            setEditor({ mode: "create" });
-          }}
+          onClick={() => setEditor({ mode: "create" })}
           className="inline-flex min-h-12 items-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] disabled:opacity-50"
         >
           Tambah kamar
@@ -153,10 +155,6 @@ export function RoomsPanel() {
         </label>
         {rooms.data && <p className="text-sm tabular-nums text-slate-500">{filteredRooms.length} kamar</p>}
       </div>
-
-      <p aria-live="polite" className={`mt-4 text-sm ${message.includes("berhasil") ? "text-success" : "text-danger"}`}>
-        {message}
-      </p>
 
       {rooms.isPending && <div className="mt-8"><LoadingState label="Memuat kamar" /></div>}
       {rooms.isError && (
@@ -252,7 +250,6 @@ export function RoomsPanel() {
       >
         <form
           onSubmit={form.handleSubmit((values) => {
-            setMessage("");
             if (editor?.mode === "edit") mutation.mutate({ mode: "edit", id: editor.item?.id, values });
             else mutation.mutate({ mode: "create", values });
           })}

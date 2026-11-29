@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { RoomTypeCard } from "@/components/room-type-card";
+import { RoomCatalog } from "@/components/room-catalog";
 import { SearchForm } from "@/components/search-form";
 import { cachedRoomTypes } from "@/lib/api/server";
 import { site } from "@/lib/site";
@@ -56,17 +56,7 @@ export default async function HomePage() {
             </p>
           </div>
 
-          {roomTypes.length === 0 ? (
-            <p className="mt-10 rounded-xl border border-dashed border-slate-line bg-surface p-8 text-sm text-slate-500">
-              Tipe kamar belum tersedia.
-            </p>
-          ) : (
-            <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {roomTypes.map((roomType) => (
-                <RoomTypeCard key={roomType.id} roomType={roomType} />
-              ))}
-            </div>
-          )}
+          <RoomCatalog roomTypes={roomTypes} />
         </div>
       </section>
     </>

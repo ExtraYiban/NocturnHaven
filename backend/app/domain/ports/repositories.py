@@ -5,6 +5,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from datetime import date
+from decimal import Decimal
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -117,6 +118,12 @@ class IBookingReader(ABC):
     @abstractmethod
     def list_needing_action(self, today: date) -> list[Booking]: ...
 
+    @abstractmethod
+    def daily_counts(self, start: date, end: date) -> dict[date, int]: ...
+
+    @abstractmethod
+    def room_type_totals(self) -> list[tuple[str, int, Decimal]]: ...
+
 
 class IBookingWriter(ABC):
     @abstractmethod
@@ -140,6 +147,9 @@ class IPaymentRepository(ABC):
 
     @abstractmethod
     def verified_totals(self) -> tuple[int, object]: ...
+
+    @abstractmethod
+    def daily_verified_totals(self, start: date, end: date) -> dict[date, Decimal]: ...
 
 
 class IReviewRepository(ABC):

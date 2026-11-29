@@ -159,3 +159,75 @@ test("D-09 & Admin UX: dialog batal CONFIRMED, dropdown kamar cepat, filter pemb
   await select203.selectOption("DIRTY");
   await expect(page.getByText("Status kamar 203 berhasil diubah menjadi Perlu dibersihkan.")).toBeVisible();
 });
+
+test("Paket inti: dasbor, laporan CSV, palet ⌘K, dan detail tipe kamar", async ({ page }) => {
+  await login(page, ADMIN_EMAIL, ADMIN_PASSWORD);
+  await expect(page.getByRole("heading", { name: "Ringkasan operasional" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Reservasi terbaru" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Kondisi kamar" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Akses cepat" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Perlu tindakan" })).toBeVisible();
+
+  await page.keyboard.press("Control+k");
+  const palette = page.getByRole("dialog", { name: "Palet perintah" });
+  await expect(palette).toBeVisible();
+  await palette.getByLabel("Cari halaman").fill("Laporan");
+  await palette.getByRole("option", { name: /Laporan/ }).click();
+  await expect(page).toHaveURL(/\/admin\/reports/);
+
+  await expect(page.getByRole("heading", { name: "Laporan operasional" })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Grafik jumlah reservasi/ })).toBeVisible();
+  await page.getByRole("button", { name: "30 hari" }).click();
+  await expect(page.getByRole("button", { name: "30 hari" })).toHaveAttribute("aria-pressed", "true");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Ekspor CSV" }).click();
+  expect((await download).suggestedFilename()).toBe("laporan-nocturn-haven-30-hari.csv");
+  await expect(page.getByText("Laporan CSV berhasil diunduh.")).toBeVisible();
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Harga tertinggi" }).click();
+  await expect(page.getByText(/Menampilkan \d+ dari \d+ tipe kamar/)).toBeVisible();
+  await page.getByRole("link", { name: /Lihat detail tipe kamar/ }).first().click();
+  await expect(page).toHaveURL(/\/room-types\/\d+/);
+  await expect(page.getByRole("link", { name: "Cari kamar tersedia" })).toBeVisible();
+});
+
+test("Detail pembayaran: alasan tolak dan riwayat bukti melalui UI", async ({ page }) => {
+  const reason = "Nominal pada bukti tidak sesuai dengan total reservasi";
+  const checkIn = jakartaDate(10);
+  const checkOut = jakartaDate(11);
+
+  await login(page, GUEST_EMAIL, GUEST_PASSWORD);
+  await page.goto(`/rooms?check_in=${checkIn}&check_out=${checkOut}&guests=1`);
+  await page.getByRole("button", { name: /^Kamar \d+/ }).first().click();
+  await page.getByRole("link", { name: /^Pesan Kamar \d+/ }).click();
+  await page.getByRole("button", { name: "Buat Reservasi" }).click();
+  await expect(page).toHaveURL(/\/bookings\/\d+/);
+  const bookingId = page.url().match(/\/bookings\/(\d+)/)?.[1];
+  expect(bookingId).toBeTruthy();
+
+  const proof = { name: "bukti.png", mimeType: "image/png", buffer: Buffer.from("89504e470d0a1a0a", "hex") };
+  await page.locator('input[type="file"]').setInputFiles(proof);
+  await page.getByRole("button", { name: "Kirim pembayaran" }).click();
+  await expect(page.getByText("Menunggu verifikasi Admin")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Riwayat bukti pembayaran" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Keluar" }).click();
+  await login(page, ADMIN_EMAIL, ADMIN_PASSWORD);
+  await page.goto("/admin/payments?status=PENDING_VERIFICATION");
+  const article = page.locator("article").filter({ hasText: `Reservasi #${bookingId}` });
+  await expect(article).toBeVisible();
+  await article.getByRole("button", { name: "Tolak" }).click();
+  await page.getByLabel("Alasan penolakan").fill(reason);
+  await page.getByRole("button", { name: "Ya, tolak pembayaran" }).click();
+  await expect(page.getByText("Pembayaran ditolak.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Keluar" }).click();
+  await login(page, GUEST_EMAIL, GUEST_PASSWORD);
+  await page.goto(`/bookings/${bookingId}`);
+  await expect(page.getByText(new RegExp(reason))).toBeVisible();
+  await page.locator('input[type="file"]').setInputFiles(proof);
+  await page.getByRole("button", { name: "Kirim pembayaran" }).click();
+  await expect(page.locator("ol li").filter({ hasText: "bukti.png" })).toHaveCount(2);
+  await expect(page.getByText(new RegExp(reason))).toHaveCount(0);
+});

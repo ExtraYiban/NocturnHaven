@@ -53,6 +53,17 @@ def list_payments(
     return page_of([payment_out(p, container.settings) for p in payments], page, page_size, total)
 
 
+@router.get("/admin/payments/{payment_id}", response_model=PaymentOut)
+def get_payment(
+    payment_id: int,
+    service: PaymentServiceDep,
+    container: ContainerDep,
+    _: AdminUser,
+) -> PaymentOut:
+    payment = service.get(payment_id)
+    return payment_out(payment, container.settings)
+
+
 @router.post("/admin/payments/{payment_id}/verify", response_model=PaymentOut)
 def verify_payment(
     payment_id: int,
@@ -61,4 +72,5 @@ def verify_payment(
     container: ContainerDep,
     admin: AdminUser,
 ) -> PaymentOut:
-    return payment_out(verifier.verify(payment_id, admin, request.decision), container.settings)
+    payment = verifier.verify(payment_id, admin, request.decision, request.reason)
+    return payment_out(payment, container.settings)

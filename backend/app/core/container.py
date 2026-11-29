@@ -55,7 +55,7 @@ class Container:
 
     def reports(self, session_factory: sessionmaker | None = None) -> ReportService:
         factory = lambda: self.uow(session_factory)  # noqa: E731
-        return ReportService(factory)
+        return ReportService(factory, self.clock)
 
     def users(self, session_factory: sessionmaker | None = None) -> UserService:
         factory = lambda: self.uow(session_factory)  # noqa: E731

@@ -9,6 +9,7 @@ import { Drawer } from "@/components/ui/drawer";
 import { Select, TextInput } from "@/components/ui/field";
 import { StatusBadge } from "@/components/ui/badge";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { useToast } from "@/components/ui/toast";
 import { api, errorMessage } from "@/lib/api/client";
 import { formatDate, formatDateShort, formatIDR } from "@/lib/format";
 import type { Booking, BookingStatus } from "@/lib/api/types";
@@ -26,6 +27,7 @@ const VALID_STATUSES = new Set<string>(STATUS_OPTIONS.map((opt) => opt.value));
 
 export function AdminBookingsPanel() {
   const queryClient = useQueryClient();
+  const toast = useToast();
   const searchParams = useSearchParams();
   const paramStatus = searchParams.get("status") ?? "";
   const initialStatus = VALID_STATUSES.has(paramStatus) ? (paramStatus as BookingStatus | "") : "";
@@ -33,7 +35,6 @@ export function AdminBookingsPanel() {
   const [draftSearch, setDraftSearch] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [message, setMessage] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const query = useQuery({
     queryKey: ["admin-bookings", status, search, page],
@@ -44,13 +45,15 @@ export function AdminBookingsPanel() {
     mutationFn: ({ id, type }: { id: number; type: "check_in" | "check_out" }) =>
       type === "check_in" ? api.checkIn(id) : api.checkOut(id),
     onSuccess: (_booking, variables) => {
-      setMessage(variables.type === "check_in" ? "Check-in berhasil dicatat." : "Check-out berhasil dicatat.");
+      toast.success(
+        variables.type === "check_in" ? "Check-in berhasil dicatat." : "Check-out berhasil dicatat.",
+      );
       void queryClient.invalidateQueries({ queryKey: ["admin-bookings"] });
       void queryClient.invalidateQueries({ queryKey: ["admin-needing-action"] });
       void queryClient.invalidateQueries({ queryKey: ["admin-report"] });
       void queryClient.invalidateQueries({ queryKey: ["admin-rooms"] });
     },
-    onError: (error: unknown) => setMessage(errorMessage(error)),
+    onError: (error: unknown) => toast.error(errorMessage(error)),
   });
 
   const data = query.data;
@@ -122,10 +125,6 @@ export function AdminBookingsPanel() {
           )}
         </div>
       </form>
-
-      <p aria-live="polite" className={`mt-4 text-sm ${message.includes("berhasil") ? "text-success" : "text-danger"}`}>
-        {message}
-      </p>
 
       {query.isPending && <div className="mt-8"><LoadingState label="Memuat reservasi" /></div>}
       {query.isError && (

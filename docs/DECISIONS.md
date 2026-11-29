@@ -29,6 +29,7 @@ Tidak ada konflik substansial antara brief dan SRS. Penyesuaian yang bersifat pe
 - SRS Lampiran A tidak memiliki `checked_in_at` / `checked_out_at`, tetapi FR-CHECKIN-01 dan FR-CHECKOUT-01 mewajibkan pencatatan waktu. Brief mengizinkan penambahan dua kolom ini; dicatat sebagai **deviasi aditif yang disetujui**.
 - SRS tidak menetapkan struktur tabel teknis ("Detail struktur penyimpanan data ... belum ditetapkan"), sehingga Lampiran A dipakai persis sebagaimana diarahkan brief, termasuk tipe VARCHAR untuk enum.
 - SRS Bagian 8 hanya memuat AC-01..AC-10; AC-11 berasal dari brief dan diimplementasikan sebagai skenario end-to-end.
+- SRS tidak mengatur riwayat bukti dan alasan penolakan pembayaran. Migrasi aditif `0002_proof_history` menambahkan `payments.rejection_reason` dan tabel `payment_proofs` (deviasi aditif yang disetujui). Tidak ada fitur baru di luar SRS Bagian 10: riwayat hanya melengkapi `FR-PAY-01`/`FR-PAY-02`, dan grafik/ekspor hanya melengkapi `FR-REPORT-01`.
 
 ## 3. Keputusan teknis tambahan
 
@@ -44,6 +45,9 @@ Tidak ada konflik substansial antara brief dan SRS. Penyesuaian yang bersifat pe
 | T-08 | Deviasi environment: Python runtime 3.14.4 (bukan 3.12), Docker CLI tidak tersedia di environment pengembangan. File `docker-compose.yml` tetap dibuat dan divalidasi secara struktural; test dijalankan dengan PostgreSQL lokal + venv. | Keterbatasan environment, bukan perubahan desain. |
 | T-09 | Playwright dijalankan memakai kanal `chrome` yang sudah tersedia di environment; tidak mengunduh browser tambahan. | E2E AC-11, AC-09, dan NFR-USE-01 benar-benar dijalankan; hasilnya dicatat di `docs/VERIFICATION.md`. |
 | T-10 | Nama produk ditetapkan **Nocturn Haven** (menggantikan placeholder "Aurum Hotel" di brief); email demo memakai domain `nocturnhaven.com`. | Keputusan pengguna. Perubahan hanya branding: UI, metadata, konfigurasi, seed, dokumentasi, dan monogram `N`; tidak ada perubahan fitur atau arsitektur. |
+| T-11 | Setiap submit pembayaran menyisipkan satu baris `payment_proofs`; entri terakhir adalah bukti aktif yang dipakai `/payments/{id}/proof`. `Payment.submit()` menghapus `rejection_reason`; `Payment.verify(..., decision=REJECT, reason=...)` mewajibkan alasan dan menyimpannya. | Riwayat tolak → perbaiki → kirim ulang dapat dibuktikan di UI tanpa menimpa bukti lama (FR-PAY-01/02). |
+| T-12 | Grafik laporan dan ekspor CSV dibangun dengan SVG/DOM + `Blob` memakai data `GET /admin/reports/timeseries?days=7\|30\|90` dan `GET /admin/reports/room-types`; `days` di luar tiga nilai ditolak dengan `BusinessRuleViolation` Bahasa Indonesia. | Tidak menambah dependency chart dan tidak mengarang data; memperluas FR-REPORT-01 tanpa fitur baru di luar SRS. |
+| T-13 | Command palette ⌘K/ctrl+K, breadcrumb, topbar, dan toast dibangun lokal. Toast hanya untuk umpan balik aksi (sukses/gagal), bukan dropdown notifikasi; pesan sukses inline yang sama diganti toast agar tidak duplikat. | Paket UX setara produk tetap patuh SRS: tanpa notifikasi, tanpa dialog/fitur di luar Bagian 10, dan semua teks Bahasa Indonesia. |
 
 ## 4. Arah desain (unslop)
 

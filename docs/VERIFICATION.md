@@ -30,27 +30,28 @@ Hasil:
 ```text
 Running downgrade 0001_initial -> , Skema awal sesuai Lampiran A SRS (+ checked_in_at / checked_out_at).
 Running upgrade  -> 0001_initial, Skema awal sesuai Lampiran A SRS (+ checked_in_at / checked_out_at).
+Running upgrade 0001_initial -> 0002_proof_history, Riwayat bukti pembayaran dan alasan penolakan (deviasi aditif).
 Seed selesai: Admin=admin@nocturnhaven.com, Guest=tamu@nocturnhaven.com, tipe=3, kamar=12, booking=5.
 ```
 
-Tipe kamar seed: `Standard`, `Deluxe`, `Suite` (sesuai SRS Bagian 1.5 dan brief). Migrasi menambah dua kolom aditif `bookings.checked_in_at` dan `bookings.checked_out_at` serta indeks availability sesuai keputusan D-01…D-15.
+Tipe kamar seed: `Standard`, `Deluxe`, `Suite` (sesuai SRS Bagian 1.5 dan brief). Migrasi `0001_initial` menambah dua kolom aditif `bookings.checked_in_at` dan `bookings.checked_out_at` serta indeks availability; `0002_proof_history` menambah `payments.rejection_reason` dan tabel `payment_proofs` (T-11).
 
 ## 3. Backend: unit + integrasi + konkurensi + performa
 
 ```bash
 cd backend
 DATABASE_URL='postgresql+psycopg://nocturnhaven@/nocturnhaven?host=/tmp/opencode&port=55432' \
-TEST_DATABASE_URL='postgresql+psycopg://nocturnhaven@/nocturnhaven_verify?host=/tmp/opencode&port=55432' \
-PYTHONPATH=. .venv/bin/python -m pytest -v -s
+TEST_DATABASE_URL='postgresql+psycopg://nocturnhaven@/nocturnhaven_test?host=/tmp/opencode&port=55432' \
+PYTHONPATH=. .venv/bin/python -m pytest -s
 ```
 
 Hasil akhir:
 
 ```text
-AUDIT-PERF katalog beranda: 0.007s
-AUDIT-PERF availability: 0.016s
-AUDIT-PERF daftar booking: 0.041s
-62 passed, 1 warning in 7.61s
+AUDIT-PERF katalog beranda: 0.011s
+AUDIT-PERF availability: 0.020s
+AUDIT-PERF daftar booking: 0.043s
+64 passed, 1 warning in 10.22s
 ```
 
 Pengukuran HTTP langsung terhadap `next start` + `uvicorn` pada data seed:
@@ -63,7 +64,7 @@ Warning tunggal berasal dari Starlette/FastAPI TestClient yang menyarankan `http
 Cakupan otomatis:
 
 - `tests/unit`: BR-01…BR-04, state machine Booking, aturan pembayaran dan review, value object, LSP kontrak state/rule/repository, polimorfisme `Guest`/`Admin`, serta kontrak `PaymentVerifier`.
-- `tests/integration/test_acceptance.py`: AC-01…AC-11, FR-USER-01/02 (termasuk pencabutan token langsung saat dinonaktifkan), penghapusan kamar ditolak saat punya booking (D-13), filter `status=ALL` pada `/admin/payments`, antrean `GET /admin/bookings/needing-action`, lokalisasi pesan `fields` validasi (NFR-USE-02), konkurensi double booking dengan 6 thread paralel pada PostgreSQL nyata, dan audit performa 200 kamar + 2.000 booking.
+- `tests/integration/test_acceptance.py`: AC-01…AC-11, FR-USER-01/02 (termasuk pencabutan token langsung saat dinonaktifkan), penghapusan kamar ditolak saat punya booking (D-13), filter `status=ALL` pada `/admin/payments`, antrean `GET /admin/bookings/needing-action`, lokalisasi pesan `fields` validasi (NFR-USE-02), konkurensi double booking dengan 6 thread paralel pada PostgreSQL nyata, audit performa 200 kamar + 2.000 booking, `test_riwayat_bukti_dan_alasan_penolakan` (tolak → submit ulang → dua entri bukti, alasan terhapus), dan `test_laporan_grafik_dan_distribusi_tipe` (deret 7/30/90 hari, `days` invalid ditolak, distribusi per tipe kamar).
 
 ## 4. Frontend: lint, tipe, dan build
 
@@ -84,32 +85,38 @@ Hasil:
 (no output)
 
 > next build
-✓ Compiled successfully in 385ms
-✓ Running TypeScript ... Finished TypeScript in 1721ms
-✓ Generating static pages using 15 workers (5/5) in 242ms
+▲ Next.js 16.4.6 (Turbopack)
+✓ Compiled successfully in 501ms
+✓ Running TypeScript ... Finished TypeScript in 2.0s
+✓ Generating static pages using 15 workers (5/5) in 304ms
 ```
 
-Rute yang dibangun: `/`, `/admin`, `/admin/bookings`, `/admin/payments`, `/admin/room-types`, `/admin/rooms`, `/admin/users`, `/booking/new`, `/bookings`, `/bookings/[id]`, `/login`, `/register`, `/rooms`, plus `Proxy (Middleware)`.
+Rute yang dibangun: `/`, `/admin`, `/admin/bookings`, `/admin/payments`, `/admin/reports`, `/admin/room-types`, `/admin/rooms`, `/admin/users`, `/booking/new`, `/bookings`, `/bookings/[id]`, `/login`, `/register`, `/room-types/[id]`, `/rooms`, plus `Proxy (Middleware)`.
 
 ## 5. Frontend: e2e melalui antarmuka
 
 ```bash
 cd frontend
+DATABASE_URL='postgresql+psycopg://nocturnhaven@/nocturnhaven?host=/tmp/opencode&port=55432' \
 PYTHON_BIN=/home/zak/Work/nocturnhaven/backend/.venv/bin/python npm run test:e2e
 ```
 
-Hasil akhir:
+Hasil akhir (server Next.js development dihentikan lebih dulu agar Playwright tidak memakai bundle stale):
 
 ```text
-Running 4 tests using 1 worker
+Running 6 tests using 1 worker
 
-✓ 1 [chromium] › e2e/acceptance.spec.ts:29:1 › AC-11: registrasi sampai review melalui antarmuka (9.3s)
-✓ 2 [chromium] › e2e/acceptance.spec.ts:110:1 › AC-09: Guest tidak dapat mengakses halaman Admin (1.8s)
-✓ 3 [chromium] › e2e/acceptance.spec.ts:116:1 › NFR-USE-01: Visitor lanjut ke reservasi setelah masuk (1.5s)
-✓ 4 [chromium] › e2e/acceptance.spec.ts:132:1 › D-09 & Admin UX: dialog batal CONFIRMED, dropdown kamar cepat, filter pembayaran, perlu tindakan (4.4s)
+✓ 1 [chromium] › e2e/acceptance.spec.ts:29:1 › AC-11: registrasi sampai review melalui antarmuka (9.8s)
+✓ 2 [chromium] › e2e/acceptance.spec.ts:110:1 › AC-09: Guest tidak dapat mengakses halaman Admin (1.3s)
+✓ 3 [chromium] › e2e/acceptance.spec.ts:116:1 › NFR-USE-01: Visitor lanjut ke reservasi setelah masuk (1.2s)
+✓ 4 [chromium] › e2e/acceptance.spec.ts:132:1 › D-09 & Admin UX: dialog batal CONFIRMED, dropdown kamar cepat, filter pembayaran, perlu tindakan (5.5s)
+✓ 5 [chromium] › e2e/acceptance.spec.ts:163:1 › Paket inti: dasbor, laporan CSV, palet ⌘K, dan detail tipe kamar (4.1s)
+✓ 6 [chromium] › e2e/acceptance.spec.ts:195:1 › Detail pembayaran: alasan tolak dan riwayat bukti melalui UI (5.7s)
 
-4 passed (21.0s)
+6 passed (32.6s)
 ```
+
+Skenario 5 memverifikasi KPI/reservasi terbaru/kondisi kamar/akses cepat, navigasi ⌘K lewat palet, pergantian rentang 30 hari, unduhan CSV nyata (`laporan-nocturn-haven-30-hari.csv`), sortasi katalog, dan halaman detail tipe kamar. Skenario 6 memverifikasi tolak dengan alasan → tampil pada tamu → kirim ulang → dua entri riwayat bukti dan alasan terhapus.
 
 ## 6. Kontrak error seragam
 
@@ -125,18 +132,20 @@ Kode yang dipakai: `VALIDATION_ERROR`, `UNAUTHENTICATED`, `PERMISSION_DENIED`, `
 
 | Layar | Tombol / aksi & kaitan SRS |
 |---|---|
-| `/` | `Lihat kamar tersedia` → `FR-ROOM-02` (`/rooms`); tautan header `Kamar`, `Masuk`, `Daftar`, `Reservasi Saya`, `Panel Admin`, `Keluar` → `FR-AUTH-01..03`, `FR-BOOK-03` |
+| `/` | `Lihat kamar tersedia` → `FR-ROOM-02` (`/rooms`); urutkan (Rekomendasi/Harga/Kapasitas) + filter kapasitas, `Lihat detail tipe kamar` → `/room-types/[id]`; tautan header `Kamar`, `Masuk`, `Daftar`, `Reservasi Saya`, `Panel Admin`, `Keluar` → `FR-AUTH-01..03`, `FR-BOOK-03` |
+| `/room-types/[id]` | Detail kapasitas, harga, deskripsi; CTA `Cari kamar tersedia` membawa parameter tanggal dan kapasitas ke `/rooms` → `FR-ROOM-02`; 404 bila tipe tidak ditemukan |
 | `/register`, `/login` | `Tampilkan/Sembunyikan kata sandi` (aksesibilitas form), `Buat Akun` → `FR-AUTH-01`, `Masuk` → `FR-AUTH-02` |
 | `/rooms` | Chip `Kamar {nomor}` + CTA `Pesan Kamar {nomor}` (disembunyikan untuk Admin, redirect login dengan `?next=` untuk Visitor) → `FR-ROOM-02`, `FR-BOOK-01` |
 | `/booking/new` | Stepper `-`/`+` jumlah tamu (BR-02), `Buat Reservasi` → `FR-BOOK-01` |
 | `/bookings` | Filter status + paginasi `Sebelumnya`/`Berikutnya`, tautan `Detail` → `FR-BOOK-03`, `FR-BOOK-02` |
-| `/bookings/[id]` | `Kirim pembayaran` (kontekstual UNPAID/REJECTED) → `FR-PAY-01`; `Pratinjau bukti` / `Lihat bukti pembayaran` → `FR-PAY-01`; `Batalkan reservasi` + dialog konfirmasi (menyebut `"Pengembalian dana tidak diproses oleh sistem."` untuk `CONFIRMED`) → `FR-BOOK-04`; tombol rating 1–5 + `Kirim ulasan` (kontekstual `CHECKED_OUT` tanpa review) → `FR-REVIEW-01`; `Check-in`/`Check-out` kontekstual untuk Admin → `FR-CHECKIN-01`, `FR-CHECKOUT-01` |
-| `/admin` | Tautan ringkasan terfilter (`/admin/bookings?status=...`, `/admin/payments?status=PENDING_VERIFICATION`, `/admin/rooms?status=...`) + daftar `Perlu tindakan` → `FR-REPORT-01` |
+| `/bookings/[id]` | `Kirim pembayaran` (kontekstual UNPAID/REJECTED) → `FR-PAY-01`; `Pratinjau bukti` / `Lihat bukti pembayaran` → `FR-PAY-01`; `Batalkan reservasi` + dialog konfirmasi (menyebut `"Pengembalian dana tidak diproses oleh sistem."` untuk `CONFIRMED`) → `FR-BOOK-04`; tombol rating 1–5 + `Kirim ulasan` (kontekstual `CHECKED_OUT` tanpa review) → `FR-REVIEW-01`; alasan Admin saat `REJECTED` dan `Riwayat bukti pembayaran` dengan penanda bukti aktif → `FR-PAY-01`; `Check-in`/`Check-out` kontekstual untuk Admin → `FR-CHECKIN-01`, `FR-CHECKOUT-01` |
+| `/admin` | Empat KPI (reservasi aktif, verifikasi, pendapatan, kamar perlu tindakan), reservasi terbaru, kartu kondisi kamar, akses cepat, tautan ringkasan terfilter (`/admin/bookings?status=...`, `/admin/payments?status=PENDING_VERIFICATION`, `/admin/rooms?status=...`) + daftar `Perlu tindakan` → `FR-REPORT-01`; breadcrumb dan tombol `Cari halaman` (⌘K) |
+| `/admin/reports` | Pilihan 7/30/90 hari, grafik SVG reservasi + pendapatan terverifikasi, distribusi tipe kamar, tabel data harian, `Ekspor CSV` (Blob, nama `laporan-nocturn-haven-{days}-hari.csv`) → `FR-REPORT-01`, T-12 |
 | `/admin/users` | `Aktifkan` / `Nonaktifkan` (+ `ConfirmDialog`) + paginasi → `FR-USER-01`, `FR-USER-02` |
 | `/admin/room-types` | `Tambah tipe kamar`, `Ubah`, `Hapus` (+ `ConfirmDialog`) → `FR-ROOMTYPE-01`, `FR-ROOMTYPE-02` |
 | `/admin/rooms` | Filter kondisi, dropdown `Ubah status cepat kamar ...`, `Tambah kamar`, `Ubah`, `Hapus` (+ `ConfirmDialog`) → `FR-ROOM-01` |
 | `/admin/bookings` | Filter pencarian/status, `Check-in` (pada `CONFIRMED` + alasan bila ditolak), `Check-out` (pada `CHECKED_IN`), `Detail` (drawer) + paginasi → `FR-BOOK-02`, `FR-CHECKIN-01`, `FR-CHECKOUT-01` |
-| `/admin/payments` | Filter status (`PENDING_VERIFICATION` default s.d. `ALL`), `Pratinjau bukti` (drawer), `Setujui`, `Tolak` (+ `ConfirmDialog`) + paginasi → `FR-PAY-02` |
+| `/admin/payments` | Filter status (`PENDING_VERIFICATION` default s.d. `ALL`), `Pratinjau bukti` (drawer dengan riwayat bukti + alasan tolak terakhir), `Setujui`, `Tolak` (drawer alasan wajib) + paginasi → `FR-PAY-02`; toast sukses/gagal, tanpa dropdown notifikasi |
 
 | Aspek aksesibilitas & UI | Bukti |
 |---|---|
@@ -144,7 +153,9 @@ Kode yang dipakai: `VALIDATION_ERROR`, `UNAUTHENTICATED`, `PERMISSION_DENIED`, `
 | Empty | `EmptyState` pada katalog, kamar tersedia, riwayat (dengan CTA `Cari kamar`), daftar perlu tindakan, daftar reservasi, antrean pembayaran |
 | Error | `ErrorState` (`role="alert"` + `Coba lagi`), validasi `onBlur` + error per-field inside drawer & form |
 | Status & ikon | `StatusBadge` selalu memadukan warna lembut, ikon lucide 14px stroke 1.5, dan teks Bahasa Indonesia |
-| Keyboard & sentuh | `:focus-visible` global 2px navy, `ConfirmDialog` memfokus konfirmasi & Escape, kontrol minimal `min-h-11` (44px) |
+| Keyboard & sentuh | `:focus-visible` global 2px navy, `ConfirmDialog` memfokus konfirmasi & Escape, palet ⌘K memfokus input, ArrowUp/ArrowDown/Enter/Escape dan Tab terjebak di dialog, toast punya tombol tutup ber-`aria-label`, kontrol minimal `min-h-11` (44px) |
+| Umpan balik aksi | Toast `role="status"`/`role="alert"` + `aria-live` hanya dipicu aksi (CRUD, verifikasi, ekspor); tidak ada dropdown notifikasi (T-13) |
+| Grafik & ekspor | SVG ber-`role="img"` dengan `<title>`/`<desc>` berisi data harian, tabel-data alternatif di dalam `<details>`, CSV diunduh lewat `Blob` ber-UTF-8 BOM |
 | Format | `formatIDR` memakai `Intl.NumberFormat("id-ID")`, tanggal memakai `Intl.DateTimeFormat("id-ID")` zona `Asia/Jakarta` |
 
 ## 8. Gate yang tidak dapat dijalankan

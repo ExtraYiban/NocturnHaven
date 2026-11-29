@@ -10,6 +10,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.exceptions import BusinessRuleViolation
 from app.domain.entities.base import Entity
+from app.domain.entities.payment_proof import PaymentProof
 from app.domain.entities.user import Admin
 from app.domain.payment_methods.base import PaymentMethod
 from app.domain.value_objects.enums import BookingStatus, PaymentMethodCode, PaymentStatus
@@ -27,9 +28,16 @@ class Payment(Entity):
     _status: Mapped[str] = mapped_column("status", String(30), nullable=False, index=True)
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     verified_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    rejection_reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
     booking: Mapped[Booking] = relationship(back_populates="payment", lazy="joined")
     verifier: Mapped[Admin | None] = relationship(lazy="joined")
+    proofs: Mapped[list[PaymentProof]] = relationship(
+        back_populates="payment",
+        cascade="all, delete-orphan",
+        lazy="selectin",
+        order_by="PaymentProof.uploaded_at",
+    )
 
     @classmethod
     def create(cls, *, booking: Booking, amount: Decimal) -> Payment:
@@ -42,6 +50,8 @@ class Payment(Entity):
             _status=PaymentStatus.UNPAID.value,
             verified_at=None,
             verified_by=None,
+            rejection_reason=None,
+            proofs=[],
         )
 
     @property
@@ -66,6 +76,19 @@ class Payment(Entity):
         if method.code == PaymentMethodCode.UNSET:
             raise BusinessRuleViolation("Metode pembayaran belum dipilih")
 
+    def record_proof(
+        self, *, stored_name: str, original_name: str, mime_type: str | None, now: datetime
+    ) -> None:
+        """Simpan jejak unggahan; entri terakhir adalah bukti aktif."""
+        self.proofs.append(
+            PaymentProof.create(
+                stored_name=stored_name,
+                original_name=original_name,
+                mime_type=mime_type,
+                uploaded_at=now,
+            )
+        )
+
     def submit(self, method: PaymentMethod, proof: str | None) -> None:
         self.ensure_submittable(method)
         if method.requires_proof and not proof:
@@ -77,6 +100,7 @@ class Payment(Entity):
         self._status = PaymentStatus.PENDING_VERIFICATION.value
         self.verified_at = None
         self.verified_by = None
+        self.rejection_reason = None
 
     def verify(self, admin: Admin, now: datetime) -> None:
         if self.status != PaymentStatus.PENDING_VERIFICATION:
@@ -89,7 +113,7 @@ class Payment(Entity):
         self.verifier = admin
         self.booking.confirm(self.status.value)
 
-    def reject(self, admin: Admin, now: datetime) -> None:
+    def reject(self, admin: Admin, now: datetime, reason: str | None = None) -> None:
         if self.status != PaymentStatus.PENDING_VERIFICATION:
             raise BusinessRuleViolation("Pembayaran tidak menunggu verifikasi")
         if self.booking.status != BookingStatus.PENDING_PAYMENT:
@@ -98,6 +122,7 @@ class Payment(Entity):
         self.verified_at = now
         self.verified_by = admin.id
         self.verifier = admin
+        self.rejection_reason = reason.strip()[:500] if reason else None
 
 
 from app.domain.entities.booking import Booking  # noqa: E402

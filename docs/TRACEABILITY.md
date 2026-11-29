@@ -21,12 +21,12 @@ Singkatan bukti: `unit` = `backend/tests/unit`, `integration` = `backend/tests/i
 | FR-BOOK-02 Detail Booking | `GET /bookings/{id}` (pemilik) atau `GET /admin/bookings` + akses Admin | `/bookings/[id]` dan drawer detail di `/admin/bookings` | `test_ac04...`, `test_ac09_otorisasi_guest_tidak_bisa_admin_atau_booking_orang_lain`; e2e AC-11 |
 | FR-BOOK-03 Riwayat | `GET /bookings?status&page&page_size`, `BookingService.list_for_guest` | `/bookings`: filter status, paginasi, empty state | `test_ac04...` |
 | FR-BOOK-04 Batal | `POST /bookings/{id}/cancel` via state machine | `/bookings/[id]`: tombol kontekstual + dialog; teks `"Pengembalian dana tidak diproses oleh sistem."` untuk `CONFIRMED` | `test_ac04...`; unit `test_booking_states.py`; e2e D-09 |
-| FR-PAY-01 Catat pembayaran | `POST /bookings/{id}/payment`, `PaymentService.submit`, `method_for`, bukti opsional/wajib | `/bookings/[id]`: panel sesuai status, pratinjau bukti, pilihan metode, unggah bukti, `payment_instructions` | `test_ac05_pembayaran_submisi_verifikasi_dan_penolakan`; unit `test_payment_rules.py`; e2e AC-11 |
-| FR-PAY-02 Verifikasi | `GET /admin/payments` (`status=ALL` / default `PENDING_VERIFICATION`), `POST /admin/payments/{id}/verify` via `PaymentVerifierDep` | `/admin/payments`: default `PENDING_VERIFICATION`, filter `Semua status`, drawer pratinjau bukti, setujui/tolak | `test_ac05...`; unit `test_payment_rules.py`, `test_lsp_contracts.py`; e2e AC-11, Admin UX |
+| FR-PAY-01 Catat pembayaran | `POST /bookings/{id}/payment`, `PaymentService.submit`, `method_for`, bukti opsional/wajib, `PaymentProof` per submit, alasan tolak dihapus saat submit ulang | `/bookings/[id]`: panel sesuai status, alasan Admin bila ditolak, riwayat bukti dengan penanda "Bukti aktif", pratinjau bukti, pilihan metode, unggah bukti, `payment_instructions` | `test_ac05_pembayaran_submisi_verifikasi_dan_penolakan`, `test_riwayat_bukti_dan_alasan_penolakan`; unit `test_payment_rules.py`; e2e AC-11, e2e detail pembayaran |
+| FR-PAY-02 Verifikasi | `GET /admin/payments` (`status=ALL` / default `PENDING_VERIFICATION`), `GET /admin/payments/{id}`, `POST /admin/payments/{id}/verify` via `PaymentVerifierDep` dengan `reason` wajib untuk `REJECT` | `/admin/payments`: default `PENDING_VERIFICATION`, filter `Semua status`, drawer pratinjau bukti + riwayat, setujui/tolak dengan field alasan, tampilkan alasan tolak terakhir | `test_ac05...`, `test_riwayat_bukti_dan_alasan_penolakan`; unit `test_payment_rules.py`, `test_lsp_contracts.py`; e2e AC-11, Admin UX, e2e detail pembayaran |
 | FR-CHECKIN-01 Check-in | `POST /admin/bookings/{id}/check-in`, `can_check_in`, `checked_in_at` | `/admin/bookings`: tombol kontekstual `Check-in` + alasan bila ditolak; `/bookings/[id]` | `test_ac06_check_in_hanya_untuk_booking_yang_memenuhi_syarat`; e2e AC-11 |
 | FR-CHECKOUT-01 Check-out | `POST /admin/bookings/{id}/check-out`, `can_check_out`, `checked_out_at`, room `DIRTY` | `/admin/bookings` dan `/admin/rooms` (dropdown cepat / drawer) | `test_ac07_check_out_membuat_kamar_dirty`; e2e AC-11 |
 | FR-REVIEW-01 Review | `POST /bookings/{id}/review`, `ReviewRules`, `Rating` 1–5 | `/bookings/[id]`: form hanya untuk pemilik `CHECKED_OUT` belum terulas | `test_ac08_review_satu_kali_setelah_check_out`; unit `test_review_rules.py`; e2e AC-11 |
-| FR-REPORT-01 Laporan | `GET /admin/reports/summary`, `GET /admin/bookings/needing-action` | `/admin`: tiga blok ringkasan + daftar `Perlu tindakan` yang menaut ke daftar terfilter | `test_ac10_laporan_dasar`; e2e Admin UX |
+| FR-REPORT-01 Laporan | `GET /admin/reports/summary`, `GET /admin/bookings/needing-action`, `GET /admin/reports/timeseries?days=7\|30\|90`, `GET /admin/reports/room-types` | `/admin`: KPI, reservasi terbaru, kondisi kamar, akses cepat, `Perlu tindakan`; `/admin/reports`: grafik SVG, distribusi tipe kamar, tabel data, ekspor CSV dari data API | `test_ac10_laporan_dasar`, `test_laporan_grafik_dan_distribusi_tipe`; e2e Admin UX, e2e Paket inti |
 
 ## 2. Non-Functional Requirement
 
@@ -37,7 +37,7 @@ Singkatan bukti: `unit` = `backend/tests/unit`, `integration` = `backend/tests/i
 | NFR-SEC-03 | `get_with_owner` dan kebijakan 404 untuk Booking orang lain; review hanya pemilik | `test_ac09...`; `test_review_rules.py::test_br11_hanya_pemilik` |
 | NFR-PERF-01 | Indeks availabilitas, batch `list_ranges_for_rooms`, query paginasi, `unstable_cache` untuk tipe kamar publik | `test_audit_performa_200_kamar_2000_booking` (availability < 0,03s, beranda < 0,05s, batas 2s); ukur langsung SSR `/` `0,029s` |
 | NFR-REL-01 | UnitOfWork satu transaksi; `SELECT … FOR UPDATE`; Payment + Booking dibuat sekaligus; state transitions di entitas | `test_konkurensi_double_booking_dicegah`; `test_ac05...`; unit state/payment |
-| NFR-USE-01 | Alur Visitor → login → booking → bayar → review; redirect `next` setelah login; label Bahasa Indonesia | e2e AC-11, NFR-USE-01, D-09 & Admin UX |
+| NFR-USE-01 | Alur Visitor → login → booking → bayar → review; redirect `next` setelah login; label Bahasa Indonesia; ⌘K/ctrl+K untuk navigasi, toast hanya umpan balik aksi | e2e AC-11, NFR-USE-01, D-09 & Admin UX, e2e Paket inti |
 | NFR-USE-02 | Satu format error `{"error":{"code","message","fields"}}`, handler DomainError/ValidationError (`localized_validation_message`)/HTTP/500, Zod + RHF di form | `test_ac04...` (422), `test_ac05...` (422), unit rules; e2e memperagakan pesan validasi |
 | NFR-MAIN-01 | `docs/DECISIONS.md`, `docs/TRACEABILITY.md`, `docs/OOP_SOLID.md`, `docs/VERIFICATION.md`, commit per fase | Dokumentasi dan riwayat Git |
 | NFR-COMP-01 | Tailwind responsif, target ≥44px, `:focus-visible`, `aria-live`, `prefers-reduced-motion`; dijalankan di Chrome desktop | e2e 3 skenario pada Chromium/Chrome; audit UX di `docs/VERIFICATION.md` |
@@ -86,8 +86,8 @@ Singkatan bukti: `unit` = `backend/tests/unit`, `integration` = `backend/tests/i
 | Admin katalog | `GET /admin/rooms`, `POST/PUT/DELETE /admin/rooms[/{id}]`, `POST/PUT/DELETE /admin/room-types[/{id}]` |
 | Admin pengguna | `GET /admin/users?page&page_size`, `PATCH /admin/users/{id}/status` |
 | Admin operasional | `GET /admin/bookings?status&search&page&page_size`, `GET /admin/bookings/needing-action`, `POST /admin/bookings/{id}/check-in`, `POST /admin/bookings/{id}/check-out` |
-| Admin pembayaran | `GET /admin/payments?status&page&page_size` (default `PENDING_VERIFICATION`, `ALL` untuk semua status), `POST /admin/payments/{id}/verify` |
-| Admin laporan | `GET /admin/reports/summary` |
+| Admin pembayaran | `GET /admin/payments?status&page&page_size` (default `PENDING_VERIFICATION`, `ALL` untuk semua status), `GET /admin/payments/{id}`, `POST /admin/payments/{id}/verify` dengan `decision` dan `reason` opsional (wajib untuk `REJECT`) |
+| Admin laporan | `GET /admin/reports/summary`, `GET /admin/reports/timeseries?days=7\|30\|90`, `GET /admin/reports/room-types` |
 
 Semua daftar memakai `page` dan `page_size` dengan `page_size` maksimal 100. Respons sukses dan error memakai kontrak yang sama seperti yang diverifikasi di `docs/VERIFICATION.md`.
 
@@ -95,6 +95,6 @@ Semua daftar memakai `page` dan `page_size` dengan `page_size` maksimal 100. Res
 
 | Peran | Halaman |
 |---|---|
-| Visitor | `/`, `/rooms`, `/login`, `/register` |
-| Guest | `/rooms`, `/booking/new`, `/bookings`, `/bookings/[id]` |
-| Admin | `/admin`, `/admin/users`, `/admin/room-types`, `/admin/rooms`, `/admin/bookings`, `/admin/payments`, `/bookings/[id]` (baca detail) |
+| Visitor | `/`, `/room-types/[id]`, `/rooms`, `/login`, `/register` |
+| Guest | `/`, `/room-types/[id]`, `/rooms`, `/booking/new`, `/bookings`, `/bookings/[id]` |
+| Admin | `/admin`, `/admin/users`, `/admin/room-types`, `/admin/rooms`, `/admin/bookings`, `/admin/payments`, `/admin/reports`, `/bookings/[id]` (baca detail) |

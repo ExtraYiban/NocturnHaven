@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from decimal import Decimal
 
 from sqlalchemy import func, select
@@ -56,3 +57,15 @@ class SqlAlchemyPaymentRepository(SqlAlchemyRepository[Payment], IPaymentReposit
             )
         ).one()
         return int(count), Decimal(str(total))
+
+    def daily_verified_totals(self, start: date, end: date) -> dict[date, Decimal]:
+        rows = self.session.execute(
+            select(func.date(Payment.verified_at), func.coalesce(func.sum(Payment.amount), 0))
+            .where(
+                Payment._status == PaymentStatus.VERIFIED.value,
+                func.date(Payment.verified_at) >= start,
+                func.date(Payment.verified_at) < end,
+            )
+            .group_by(func.date(Payment.verified_at))
+        ).all()
+        return {day: Decimal(str(total)) for day, total in rows}

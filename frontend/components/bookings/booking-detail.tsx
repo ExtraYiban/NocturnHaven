@@ -340,7 +340,9 @@ function PaymentPanel({
           <div>
             <p className="font-medium">Pembayaran ditolak</p>
             <p className="mt-1">
-              Periksa kembali instruksi pembayaran, lalu kirim bukti pembayaran yang baru.
+              {payment?.rejection_reason
+                ? `Alasan Admin: ${payment.rejection_reason}. Periksa instruksi pembayaran, lalu kirim bukti yang baru.`
+                : "Periksa kembali instruksi pembayaran, lalu kirim bukti pembayaran yang baru."}
             </p>
           </div>
         </div>
@@ -413,6 +415,23 @@ function PaymentPanel({
             </div>
           </details>
         </div>
+      )}
+
+      {payment && payment.proofs.length > 0 && (
+        <section className="mt-6 border-t border-slate-line pt-5">
+          <h3 className="font-display text-base text-navy">Riwayat bukti pembayaran</h3>
+          <ol className="mt-4 space-y-3">
+            {payment.proofs.map((proof, index) => (
+              <li key={proof.id} className="rounded-lg border border-slate-line bg-slate-canvas px-3 py-2 text-sm">
+                <p className="font-medium text-navy">{proof.original_name}</p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Diunggah {formatDateTime(proof.uploaded_at)}
+                  {index === payment.proofs.length - 1 ? " · Bukti aktif" : ""}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </section>
       )}
 
       {canSubmit && <PaymentForm bookingId={booking.id} instructions={booking.payment_instructions} />}

@@ -1,7 +1,10 @@
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+
 import { formatIDR } from "@/lib/format";
 import type { RoomType } from "@/lib/api/types";
 
-function RoomGlyph({ name }: { name: string }) {
+export function RoomGlyph({ name }: { name: string }) {
   const normalized = name.toLowerCase();
   const beds = normalized.includes("family") ? 2 : normalized.includes("suite") ? 1 : 1;
   return (
@@ -41,6 +44,12 @@ export function RoomTypeCard({ roomType }: { roomType: RoomType }) {
           </dd>
         </div>
       </dl>
+      <Link
+        href={`/room-types/${roomType.id}`}
+        className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-navy underline underline-offset-4"
+      >
+        Lihat detail tipe kamar <ArrowRight size={16} strokeWidth={1.5} aria-hidden />
+      </Link>
     </article>
   );
 }

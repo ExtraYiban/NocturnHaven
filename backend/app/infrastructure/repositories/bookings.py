@@ -3,12 +3,14 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Sequence
 from datetime import date
+from decimal import Decimal
 
 from sqlalchemy import func, or_, select
 
 from app.domain.entities.booking import Booking
 from app.domain.entities.payment import Payment
 from app.domain.entities.room import Room
+from app.domain.entities.room_type import RoomType
 from app.domain.entities.user import Guest
 from app.domain.ports.repositories import IBookingReader, IBookingWriter
 from app.domain.value_objects.date_range import DateRange
@@ -155,3 +157,30 @@ class SqlAlchemyBookingRepository(SqlAlchemyRepository[Booking], IBookingReader,
             .limit(12)
         )
         return list(self.session.scalars(statement).all())
+
+    def daily_counts(self, start: date, end: date) -> dict[date, int]:
+        rows = self.session.execute(
+            select(func.date(Booking.created_at), func.count(Booking.id))
+            .where(
+                func.date(Booking.created_at) >= start,
+                func.date(Booking.created_at) < end,
+                Booking._status != BookingStatus.CANCELLED.value,
+            )
+            .group_by(func.date(Booking.created_at))
+        ).all()
+        return {day: int(count) for day, count in rows}
+
+    def room_type_totals(self) -> list[tuple[str, int, Decimal]]:
+        rows = self.session.execute(
+            select(
+                RoomType.name,
+                func.count(Booking.id),
+                func.coalesce(func.sum(Booking.total_amount), 0),
+            )
+            .join(Room, Booking.room_id == Room.id)
+            .join(RoomType, Room.room_type_id == RoomType.id)
+            .where(Booking._status != BookingStatus.CANCELLED.value)
+            .group_by(RoomType.name)
+            .order_by(func.count(Booking.id).desc(), RoomType.name)
+        ).all()
+        return [(str(name), int(count), Decimal(str(total))) for name, count, total in rows]

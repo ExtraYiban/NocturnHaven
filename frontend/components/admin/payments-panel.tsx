@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Drawer } from "@/components/ui/drawer";
-import { Select } from "@/components/ui/field";
+import { Field, Select, TextArea } from "@/components/ui/field";
 import { StatusBadge } from "@/components/ui/badge";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { useToast } from "@/components/ui/toast";
 import { api, errorMessage } from "@/lib/api/client";
 import { formatDateShort, formatIDR } from "@/lib/format";
 import type { Payment, PaymentStatus } from "@/lib/api/types";
@@ -24,8 +24,20 @@ const STATUS_OPTIONS: { value: PaymentStatus | "ALL"; label: string }[] = [
 
 const VALID_STATUSES = new Set<string>(STATUS_OPTIONS.map((opt) => opt.value));
 
+function formatDateTime(value: string): string {
+  return new Date(value).toLocaleString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Jakarta",
+  });
+}
+
 export function PaymentsPanel() {
   const queryClient = useQueryClient();
+  const toast = useToast();
   const searchParams = useSearchParams();
   const paramStatus = searchParams.get("status") ?? "";
   const initialStatus: PaymentStatus | "ALL" = VALID_STATUSES.has(paramStatus)
@@ -35,29 +47,55 @@ export function PaymentsPanel() {
   const [page, setPage] = useState(1);
   const [rejecting, setRejecting] = useState<Payment | null>(null);
   const [previewing, setPreviewing] = useState<Payment | null>(null);
-  const [message, setMessage] = useState("");
+  const [reason, setReason] = useState("");
+  const [reasonError, setReasonError] = useState("");
   const query = useQuery({
     queryKey: ["admin-payments", status, page],
     queryFn: () => api.adminPayments({ status, page }),
   });
+  const detailId = previewing?.id ?? null;
+  const detailQuery = useQuery({
+    queryKey: ["admin-payment", detailId],
+    queryFn: () => api.adminPayment(detailId ?? 0),
+    enabled: detailId !== null,
+  });
 
   const verify = useMutation({
-    mutationFn: ({ id, decision }: { id: number; decision: "APPROVE" | "REJECT" }) =>
-      api.verifyPayment(id, decision),
+    mutationFn: ({
+      id,
+      decision,
+      reason: rejectReason,
+    }: {
+      id: number;
+      decision: "APPROVE" | "REJECT";
+      reason?: string;
+    }) => api.verifyPayment(id, decision, rejectReason),
     onSuccess: (_payment, variables) => {
       setRejecting(null);
       setPreviewing(null);
-      setMessage(variables.decision === "APPROVE" ? "Pembayaran berhasil diverifikasi." : "Pembayaran ditolak.");
+      setReason("");
+      setReasonError("");
+      toast.success(
+        variables.decision === "APPROVE" ? "Pembayaran berhasil diverifikasi." : "Pembayaran ditolak.",
+      );
       void queryClient.invalidateQueries({ queryKey: ["admin-payments"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin-payment"] });
       void queryClient.invalidateQueries({ queryKey: ["admin-bookings"] });
       void queryClient.invalidateQueries({ queryKey: ["admin-needing-action"] });
       void queryClient.invalidateQueries({ queryKey: ["admin-report"] });
     },
     onError: (error: unknown) => {
       setRejecting(null);
-      setMessage(errorMessage(error));
+      toast.error(errorMessage(error));
     },
   });
+
+  const openReject = (payment: Payment) => {
+    setReason("");
+    setReasonError("");
+    setPreviewing(null);
+    setRejecting(payment);
+  };
 
   const data = query.data;
 
@@ -89,10 +127,6 @@ export function PaymentsPanel() {
         </label>
         {data && <p className="text-sm tabular-nums text-slate-500">{data.total} pembayaran</p>}
       </div>
-
-      <p aria-live="polite" className={`mt-4 text-sm ${message.includes("berhasil") || message.includes("ditolak") ? "text-success" : "text-danger"}`}>
-        {message}
-      </p>
 
       {query.isPending && <div className="mt-8"><LoadingState label="Memuat antrean pembayaran" /></div>}
       {query.isError && (
@@ -137,6 +171,12 @@ export function PaymentsPanel() {
                     </div>
                   </div>
 
+                  {payment.rejection_reason && (
+                    <p role="status" className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+                      Alasan penolakan: {payment.rejection_reason}
+                    </p>
+                  )}
+
                   <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-slate-line pt-4 text-sm">
                     {payment.proof_available ? (
                       <>
@@ -177,7 +217,7 @@ export function PaymentsPanel() {
                         <button
                           type="button"
                           disabled={verify.isPending}
-                          onClick={() => setRejecting(payment)}
+                          onClick={() => openReject(payment)}
                           className="inline-flex min-h-11 items-center rounded-lg border border-rose-200 px-5 text-sm font-medium text-danger transition-colors hover:bg-rose-50 disabled:opacity-60"
                         >
                           Tolak
@@ -221,7 +261,7 @@ export function PaymentsPanel() {
 
       <Drawer
         open={previewing !== null}
-        title={previewing ? `Bukti pembayaran #${previewing.id}` : "Pratinjau bukti"}
+        title={previewing ? `Detail pembayaran #${previewing.id}` : "Detail pembayaran"}
         description={
           previewing?.booking_summary
             ? `${previewing.booking_summary.guest_name} · Kamar ${previewing.booking_summary.room_number} · ${formatIDR(previewing.amount)}`
@@ -253,8 +293,40 @@ export function PaymentsPanel() {
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center text-navy underline underline-offset-4"
             >
-              Buka di tab baru
+              Buka bukti aktif di tab baru
             </a>
+
+            <section className="border-t border-slate-line pt-4">
+              <h3 className="font-display text-base text-navy">Riwayat bukti</h3>
+              {detailQuery.isPending && <div className="mt-3"><LoadingState label="Memuat riwayat bukti" /></div>}
+              {detailQuery.isError && (
+                <div className="mt-3">
+                  <ErrorState message={errorMessage(detailQuery.error)} onRetry={() => void detailQuery.refetch()} />
+                </div>
+              )}
+              {detailQuery.data && detailQuery.data.proofs.length === 0 && (
+                <p className="mt-3 text-slate-500">Belum ada bukti yang diunggah.</p>
+              )}
+              {detailQuery.data && detailQuery.data.proofs.length > 0 && (
+                <ol className="mt-3 space-y-3">
+                  {detailQuery.data.proofs.map((proof, index) => (
+                    <li key={proof.id} className="rounded-lg border border-slate-line bg-slate-canvas px-3 py-2">
+                      <p className="font-medium text-navy">{proof.original_name}</p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        Diunggah {formatDateTime(proof.uploaded_at)}
+                        {index === detailQuery.data.proofs.length - 1 ? " · Bukti aktif" : ""}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {detailQuery.data?.rejection_reason && (
+                <p role="status" className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-rose-900">
+                  Alasan penolakan terakhir: {detailQuery.data.rejection_reason}
+                </p>
+              )}
+            </section>
+
             {previewing.status === "PENDING_VERIFICATION" && (
               <div className="flex flex-wrap gap-3 border-t border-slate-line pt-4">
                 <button
@@ -268,11 +340,7 @@ export function PaymentsPanel() {
                 <button
                   type="button"
                   disabled={verify.isPending}
-                  onClick={() => {
-                    const target = previewing;
-                    setPreviewing(null);
-                    setRejecting(target);
-                  }}
+                  onClick={() => openReject(previewing)}
                   className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg border border-rose-200 px-5 text-sm font-medium text-danger transition-colors hover:bg-rose-50 disabled:opacity-60"
                 >
                   Tolak
@@ -283,17 +351,62 @@ export function PaymentsPanel() {
         )}
       </Drawer>
 
-      <ConfirmDialog
+      <Drawer
         open={rejecting !== null}
-        title="Tolak pembayaran?"
-        description="Reservasi akan tetap menunggu pembayaran dan tamu dapat mengirim bukti pembayaran baru."
-        confirmLabel="Ya, tolak"
-        destructive
-        onCancel={() => setRejecting(null)}
-        onConfirm={() => {
-          if (rejecting) verify.mutate({ id: rejecting.id, decision: "REJECT" });
-        }}
-      />
+        title={rejecting ? `Tolak pembayaran #${rejecting.id}` : "Tolak pembayaran"}
+        description="Reservasi tetap menunggu pembayaran dan tamu dapat mengirim bukti baru."
+        onClose={() => setRejecting(null)}
+      >
+        {rejecting && (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!reason.trim()) {
+                setReasonError("Alasan penolakan wajib diisi.");
+                return;
+              }
+              verify.mutate({ id: rejecting.id, decision: "REJECT", reason: reason.trim() });
+            }}
+            className="space-y-5 text-sm"
+          >
+            <Field
+              label="Alasan penolakan"
+              name="reject-reason"
+              error={reasonError}
+              hint="Ditampilkan kepada tamu pada detail reservasi. Maksimal 500 karakter."
+            >
+              <TextArea
+                id="reject-reason"
+                name="reject-reason"
+                value={reason}
+                maxLength={500}
+                onChange={(event) => {
+                  setReason(event.target.value);
+                  setReasonError("");
+                }}
+                placeholder="Contoh: Nominal pada bukti tidak sesuai dengan total reservasi."
+                invalid={Boolean(reasonError)}
+              />
+            </Field>
+            <div className="flex flex-wrap gap-3 border-t border-slate-line pt-4">
+              <button
+                type="submit"
+                disabled={verify.isPending}
+                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-danger px-5 font-medium text-white transition-colors hover:bg-[#862f2b] disabled:opacity-60"
+              >
+                {verify.isPending ? "Memproses..." : "Ya, tolak pembayaran"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setRejecting(null)}
+                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-line px-5 text-navy transition-colors hover:bg-slate-canvas"
+              >
+                Kembali
+              </button>
+            </div>
+          </form>
+        )}
+      </Drawer>
     </div>
   );
 }

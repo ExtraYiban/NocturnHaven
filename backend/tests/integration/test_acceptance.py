@@ -51,10 +51,11 @@ def submit_payment(client: TestClient, booking_id: int, method: str = "BANK_TRAN
     )
 
 
-def verify(client: TestClient, payment_id: int, decision: str = "APPROVE"):
-    return client.post(
-        f"/api/v1/admin/payments/{payment_id}/verify", json={"decision": decision}
-    )
+def verify(client: TestClient, payment_id: int, decision: str = "APPROVE", reason: str | None = None):
+    payload: dict[str, str] = {"decision": decision}
+    if reason:
+        payload["reason"] = reason
+    return client.post(f"/api/v1/admin/payments/{payment_id}/verify", json=payload)
 
 
 def test_ac01_registrasi_login_logout_dan_status_akun(client: TestClient) -> None:
@@ -525,3 +526,49 @@ def test_audit_performa_200_kamar_2000_booking(client: TestClient, db_session) -
     assert admin_page.status_code == 200 and admin_page.json()["total"] >= 2000
     print(f"AUDIT-PERF daftar booking: {elapsed_admin:.3f}s")
     assert elapsed_admin < 2.0, f"Daftar booking memakan {elapsed_admin:.2f}s"
+
+
+def test_riwayat_bukti_dan_alasan_penolakan(client: TestClient, db_session) -> None:
+    """Bukti ditolak tetap tercatat; unggahan ulang menambah entri riwayat."""
+    login(client)
+    booking = create_booking(client, room_id(db_session, "201"), iso(2), iso(4)).json()
+    payment_id = submit_payment(client, booking["id"]).json()["id"]
+    login_admin(client)
+    detail = client.get(f"/api/v1/admin/payments/{payment_id}")
+    assert detail.status_code == 200, detail.text
+    assert len(detail.json()["proofs"]) == 1
+    assert detail.json()["proofs"][0]["original_name"] == "bukti.pdf"
+
+    rejected = verify(client, payment_id, "REJECT", "Jumlah pada bukti tidak sesuai")
+    assert rejected.status_code == 200
+    assert rejected.json()["rejection_reason"] == "Jumlah pada bukti tidak sesuai"
+    assert client.get(f"/api/v1/bookings/{booking['id']}").json()["payment"]["rejection_reason"]
+
+    login(client)
+    resubmitted = submit_payment(client, booking["id"])
+    assert resubmitted.status_code == 200, resubmitted.text
+    assert resubmitted.json()["rejection_reason"] is None
+    login_admin(client)
+    history = client.get(f"/api/v1/admin/payments/{payment_id}").json()["proofs"]
+    assert len(history) == 2 and [item["id"] for item in history] == sorted(
+        item["id"] for item in history
+    )
+
+
+def test_laporan_grafik_dan_distribusi_tipe(client: TestClient, db_session) -> None:
+    login(client)
+    booking = create_booking(client, room_id(db_session), iso(2), iso(4))
+    assert booking.status_code == 201
+    login_admin(client)
+    series = client.get("/api/v1/admin/reports/timeseries", params={"days": 7})
+    assert series.status_code == 200, series.text
+    assert len(series.json()) == 7
+    assert sum(day["bookings"] for day in series.json()) >= 1
+    assert all("revenue" in day for day in series.json())
+    invalid = client.get("/api/v1/admin/reports/timeseries", params={"days": 8})
+    assert invalid.status_code == 409
+    assert invalid.json()["error"]["code"] == "BUSINESS_RULE_VIOLATION"
+    assert "7, 30, atau 90 hari" in invalid.json()["error"]["message"]
+    breakdown = client.get("/api/v1/admin/reports/room-types")
+    assert breakdown.status_code == 200 and len(breakdown.json()) >= 1
+    assert breakdown.json()[0]["bookings"] >= 1

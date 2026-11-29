@@ -11,6 +11,7 @@ from app.api.v1.schemas.auth import (
     BookingOut,
     PaymentBookingOut,
     PaymentOut,
+    PaymentProofOut,
     ReviewOut,
     RoomOut,
     RoomSummaryOut,
@@ -114,6 +115,16 @@ def payment_out(
         verified_at=payment.verified_at,
         instructions=instructions,
         booking_summary=summary,
+        rejection_reason=payment.rejection_reason,
+        proofs=[
+            PaymentProofOut(
+                id=proof.id,
+                original_name=proof.original_name,
+                mime_type=proof.mime_type,
+                uploaded_at=proof.uploaded_at,
+            )
+            for proof in (payment.proofs if _loaded(payment, "proofs") else [])
+        ],
     )
 
 

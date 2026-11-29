@@ -55,7 +55,13 @@ class Clock(ABC):
 
 class PaymentVerifier(ABC):
     @abstractmethod
-    def verify(self, payment_id: int, admin: User, decision: VerificationDecision) -> Payment: ...
+    def verify(
+        self,
+        payment_id: int,
+        admin: User,
+        decision: VerificationDecision,
+        reason: str | None = None,
+    ) -> Payment: ...
 
 
 class UnitOfWork(ABC):

@@ -11,6 +11,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Drawer } from "@/components/ui/drawer";
 import { Field, TextArea, TextInput } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { useToast } from "@/components/ui/toast";
 import { api, errorMessage, fieldErrors } from "@/lib/api/client";
 import { formatIDR } from "@/lib/format";
 import type { RoomType } from "@/lib/api/types";
@@ -20,9 +21,9 @@ type Editor = { mode: "create" | "edit"; item?: RoomType } | null;
 
 export function RoomTypesPanel() {
   const queryClient = useQueryClient();
+  const toast = useToast();
   const [editor, setEditor] = useState<Editor>(null);
   const [deleting, setDeleting] = useState<RoomType | null>(null);
-  const [message, setMessage] = useState("");
   const query = useQuery({ queryKey: ["room-types"], queryFn: () => api.roomTypes() });
 
   const form = useForm<RoomTypeValues>({
@@ -36,7 +37,11 @@ export function RoomTypesPanel() {
       mode === "create" ? api.createRoomType(values) : api.updateRoomType(id ?? 0, values),
     onSuccess: (_data, variables) => {
       setEditor(null);
-      setMessage(variables.mode === "create" ? "Tipe kamar berhasil ditambahkan." : "Tipe kamar berhasil diperbarui.");
+      toast.success(
+        variables.mode === "create"
+          ? "Tipe kamar berhasil ditambahkan."
+          : "Tipe kamar berhasil diperbarui.",
+      );
       void queryClient.invalidateQueries({ queryKey: ["room-types"] });
       void queryClient.invalidateQueries({ queryKey: ["rooms"] });
       void refreshRoomTypes();
@@ -56,13 +61,13 @@ export function RoomTypesPanel() {
     mutationFn: (id: number) => api.deleteRoomType(id),
     onSuccess: () => {
       setDeleting(null);
-      setMessage("Tipe kamar berhasil dihapus.");
+      toast.success("Tipe kamar berhasil dihapus.");
       void queryClient.invalidateQueries({ queryKey: ["room-types"] });
       void refreshRoomTypes();
     },
     onError: (error: unknown) => {
       setDeleting(null);
-      setMessage(errorMessage(error));
+      toast.error(errorMessage(error));
     },
   });
 
@@ -89,19 +94,12 @@ export function RoomTypesPanel() {
         </div>
         <button
           type="button"
-          onClick={() => {
-            setMessage("");
-            setEditor({ mode: "create" });
-          }}
+          onClick={() => setEditor({ mode: "create" })}
           className="inline-flex min-h-12 items-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f]"
         >
           Tambah tipe kamar
         </button>
       </div>
-
-      <p aria-live="polite" className={`mt-4 text-sm ${message.includes("berhasil") ? "text-success" : "text-danger"}`}>
-        {message}
-      </p>
 
       {query.isPending && <div className="mt-8"><LoadingState label="Memuat tipe kamar" /></div>}
       {query.isError && (
@@ -169,7 +167,6 @@ export function RoomTypesPanel() {
       >
         <form
           onSubmit={form.handleSubmit((values) => {
-            setMessage("");
             if (editor?.mode === "edit") mutation.mutate({ mode: "edit", id: editor.item?.id, values });
             else mutation.mutate({ mode: "create", values });
           })}

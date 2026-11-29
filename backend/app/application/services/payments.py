@@ -88,6 +88,13 @@ class PaymentService(PaymentVerifier):
                 raise BusinessRuleViolation(reason)
             payment.ensure_submittable(method)
             proof_name = self._storage.save(content, suffix) if suffix else None
+            if proof_name:
+                payment.record_proof(
+                    stored_name=proof_name,
+                    original_name=(filename or proof_name)[:255],
+                    mime_type=(content_type or None),
+                    now=self._clock.now(),
+                )
             payment.submit(method, proof_name)
             return payment
 
@@ -114,6 +121,13 @@ class PaymentService(PaymentVerifier):
             name = payment.proof
         return name, self._storage.read(name)
 
+    def get(self, payment_id: int) -> Payment:
+        with self._uow_factory() as uow:
+            payment = uow.payments.get(payment_id)
+            if payment is None:
+                raise NotFoundError("Pembayaran tidak ditemukan")
+            return payment
+
     def list_queue(
         self, status: PaymentStatus | None, page: int, page_size: int
     ) -> tuple[list[Payment], int]:
@@ -121,7 +135,11 @@ class PaymentService(PaymentVerifier):
             return uow.payments.list_queue(status, page, page_size)
 
     def verify(
-        self, payment_id: int, admin: User, decision: VerificationDecision
+        self,
+        payment_id: int,
+        admin: User,
+        decision: VerificationDecision,
+        reason: str | None = None,
     ) -> Payment:
         if admin.role != Role.ADMIN:
             raise PermissionDeniedError("Hanya Admin yang dapat memverifikasi pembayaran")
@@ -135,5 +153,5 @@ class PaymentService(PaymentVerifier):
             if decision == VerificationDecision.APPROVE:
                 payment.verify(verified_admin, self._clock.now())
             else:
-                payment.reject(verified_admin, self._clock.now())
+                payment.reject(verified_admin, self._clock.now(), reason)
             return payment

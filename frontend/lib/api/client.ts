@@ -5,11 +5,13 @@ import type {
   Booking,
   Page,
   Payment,
+  ReportDay,
   ReportSummary,
   Review,
   Room,
   RoomStatus,
   RoomType,
+  RoomTypeReport,
   User,
 } from "./types";
 
@@ -105,17 +107,18 @@ export const api = {
     query.set("page_size", "10");
     return apiFetch<Page<Payment>>(`/admin/payments?${query}`);
   },
-  verifyPayment: (id: number, decision: "APPROVE" | "REJECT") =>
+  verifyPayment: (id: number, decision: "APPROVE" | "REJECT", reason?: string) =>
     apiFetch<Payment>(`/admin/payments/${id}/verify`, {
       method: "POST",
-      body: JSON.stringify({ decision }),
+      body: JSON.stringify({ decision, ...(reason ? { reason } : {}) }),
     }),
-  adminBookings: (params: { status?: string; search?: string; page?: number } = {}) => {
+  adminPayment: (id: number) => apiFetch<Payment>(`/admin/payments/${id}`),
+  adminBookings: (params: { status?: string; search?: string; page?: number; page_size?: number } = {}) => {
     const query = new URLSearchParams();
     if (params.status) query.set("status", params.status);
     if (params.search) query.set("search", params.search);
     query.set("page", String(params.page ?? 1));
-    query.set("page_size", "10");
+    query.set("page_size", String(params.page_size ?? 10));
     return apiFetch<Page<Booking>>(`/admin/bookings?${query}`);
   },
   adminNeedingAction: () => apiFetch<Booking[]>("/admin/bookings/needing-action"),
@@ -131,6 +134,9 @@ export const api = {
       body: JSON.stringify({ status }),
     }),
   report: () => apiFetch<ReportSummary>("/admin/reports/summary"),
+  reportTimeseries: (days: 7 | 30 | 90) =>
+    apiFetch<ReportDay[]>(`/admin/reports/timeseries?days=${days}`),
+  reportRoomTypes: () => apiFetch<RoomTypeReport[]>("/admin/reports/room-types"),
   proofUrl: (paymentId: number) => `${BASE}/payments/${paymentId}/proof`,
   adminRooms: () => apiFetch<Room[]>("/admin/rooms"),
   createRoomType: (data: {

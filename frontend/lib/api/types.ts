@@ -57,6 +57,13 @@ export interface PaymentBookingSummary {
   total_amount: string;
 }
 
+export interface PaymentProof {
+  id: number;
+  original_name: string;
+  mime_type: string | null;
+  uploaded_at: string;
+}
+
 export interface Payment {
   id: number;
   booking_id: number;
@@ -69,6 +76,8 @@ export interface Payment {
   verified_at: string | null;
   instructions: string;
   booking_summary: PaymentBookingSummary | null;
+  rejection_reason: string | null;
+  proofs: PaymentProof[];
 }
 
 export interface Review {
@@ -114,4 +123,16 @@ export interface ReportSummary {
   bookings: Record<BookingStatus, number>;
   payments: { verified_count: number; verified_total: string };
   rooms: Record<RoomStatus, number>;
+}
+
+export interface ReportDay {
+  date: string;
+  bookings: number;
+  revenue: string;
+}
+
+export interface RoomTypeReport {
+  room_type: string;
+  bookings: number;
+  value: string;
 }

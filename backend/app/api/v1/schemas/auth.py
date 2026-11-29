@@ -100,6 +100,13 @@ class PaymentBookingOut(BaseModel):
     total_amount: Decimal
 
 
+class PaymentProofOut(ORMModel):
+    id: int
+    original_name: str
+    mime_type: str | None
+    uploaded_at: datetime
+
+
 class PaymentOut(ORMModel):
     id: int
     booking_id: int
@@ -112,6 +119,8 @@ class PaymentOut(ORMModel):
     verified_at: datetime | None
     instructions: str = ""
     booking_summary: PaymentBookingOut | None = None
+    rejection_reason: str | None = None
+    proofs: list[PaymentProofOut] = Field(default_factory=list)
 
 
 class ReviewOut(ORMModel):
@@ -156,6 +165,7 @@ class PaymentSubmitRequest(BaseModel):
 
 class PaymentVerificationRequest(BaseModel):
     decision: Literal["APPROVE", "REJECT"]
+    reason: str | None = Field(default=None, max_length=500)
 
 
 class ReviewCreateRequest(BaseModel):
@@ -171,6 +181,18 @@ class ReportOut(BaseModel):
     bookings: dict[str, int]
     payments: dict[str, object]
     rooms: dict[str, int]
+
+
+class ReportDayOut(BaseModel):
+    date: date
+    bookings: int
+    revenue: Decimal
+
+
+class RoomTypeReportOut(BaseModel):
+    room_type: str
+    bookings: int
+    value: Decimal
 
 
 class MessageOut(BaseModel):

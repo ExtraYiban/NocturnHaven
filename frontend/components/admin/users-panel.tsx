@@ -1,20 +1,20 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import clsx from "clsx";
 import { useState } from "react";
 
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/badge";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { useToast } from "@/components/ui/toast";
 import { api, errorMessage } from "@/lib/api/client";
 import { formatDateShort } from "@/lib/format";
 
 export function UsersPanel() {
   const queryClient = useQueryClient();
+  const toast = useToast();
   const [page, setPage] = useState(1);
   const [pendingId, setPendingId] = useState<number | null>(null);
-  const [message, setMessage] = useState("");
   const query = useQuery({
     queryKey: ["admin-users", page],
     queryFn: () => api.adminUsers(page),
@@ -24,12 +24,12 @@ export function UsersPanel() {
       api.setUserStatus(id, status),
     onSuccess: (user) => {
       setPendingId(null);
-      setMessage(`Status ${user.name} berhasil diperbarui.`);
+      toast.success(`Status ${user.name} berhasil diperbarui.`);
       void queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     },
     onError: (error: unknown) => {
       setPendingId(null);
-      setMessage(errorMessage(error));
+      toast.error(errorMessage(error));
     },
   });
   const data = query.data;
@@ -41,10 +41,6 @@ export function UsersPanel() {
       <h1 className="signature-rule mt-2 font-display text-3xl text-navy sm:text-4xl">Kelola pengguna</h1>
       <p className="mt-5 max-w-2xl text-sm leading-6 text-slate-600">
         Aktifkan atau nonaktifkan akun tamu. Status akun Admin tidak dapat diubah.
-      </p>
-
-      <p aria-live="polite" className={clsx("mt-4 text-sm", message.startsWith("Status") ? "text-success" : "text-danger")}>
-        {message}
       </p>
 
       {query.isPending && <div className="mt-8"><LoadingState label="Memuat pengguna" /></div>}
