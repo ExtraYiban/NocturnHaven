@@ -1,0 +1,54 @@
+# Keputusan Implementasi dan Pelengkap SRS
+
+Dokumen ini menjadi sumber kebenaran kedua setelah `SRS-Hotel.md`. Semua keputusan di bawah **wajib** dipatuhi implementasi dan test. Tidak ada fitur di luar SRS yang ditambahkan.
+
+## 1. Keputusan untuk area yang tidak tegas (dari brief)
+
+| # | Keputusan | Dampak implementasi |
+|---|---|---|
+| D-01 | Admin tidak bisa registrasi; Admin hanya dibuat oleh `scripts/seed.py` dari `ADMIN_EMAIL` / `ADMIN_PASSWORD`; Admin tidak bisa dinonaktifkan; daftar pengguna FR-USER-01 hanya Guest. | Registrasi selalu membuat `Guest`. `Admin.deactivate()` menolak. `GET /admin/users` memfilter `role = GUEST`. |
+| D-02 | BR-05: membuat Booking otomatis membuat Payment `UNPAID`, `amount = total_amount`, `method = UNSET`. | `BookingService.create()` membuat dua entitas dalam satu UnitOfWork. `UNSET` bukan metode yang bisa dipilih Guest. |
+| D-03 | Total = `nights × price_per_night`, disimpan sebagai snapshot `bookings.total_amount`. Tanpa pajak/promo. | `Money` menghitung total; harga tidak diambil ulang saat pembayaran/verifikasi. |
+| D-04 | `check_in_date >= today`; `check_out_date > check_in_date` (BR-01); interval `[in, out)`. | `DateRange` memvalidasi BR-01; overlap memakai `in < existing_out AND out > existing_in`. |
+| D-05 | Pemblokir BR-04: `PENDING_PAYMENT`, `CONFIRMED`, `CHECKED_IN`. `CANCELLED`/`CHECKED_OUT` tidak memblokir. `MAINTENANCE` tidak ditawarkan. `DIRTY` tetap bisa dipesan. | Query availability memakai daftar status pemblokir; filter kondisi kamar hanya `MAINTENANCE` yang dikecualikan. |
+| D-06 | Cegah double booking: cek overlap + insert dalam satu transaksi dengan `SELECT ... FOR UPDATE` pada Room. | `BookingRepository.lock_by_id()` dipanggil sebelum `has_overlap()` di dalam UnitOfWork yang sama. |
+| D-07 | Metode `BANK_TRANSFER`, `EWALLET`, `CASH`; bukti wajib untuk dua pertama; jpg/png/pdf maks 2 MB; nominal tidak diinput; instruksi dari konfigurasi. | `PaymentMethod.requires_proof`; validasi di `PaymentService`; `BANK_NAME`, `BANK_ACCOUNT_NUMBER`, `EWALLET_NAME`, `EWALLET_NUMBER` di settings. |
+| D-08 | Setuju → Payment `VERIFIED` (`verified_at`, `verified_by`) + Booking `CONFIRMED`; tolak → Payment `REJECTED`, Booking tetap `PENDING_PAYMENT`; verifikasi Booking `CANCELLED` ditolak; antrean Admin tidak menampilkannya. | `Payment.verify()` melakukan dua perubahan dalam satu UoW; query antrean memfilter booking status `PENDING_PAYMENT`. |
+| D-09 | Pembatalan sesuai state machine; tanpa refund; dialog Booking `CONFIRMED` menyebut "Pengembalian dana tidak diproses oleh sistem"; tanpa kedaluwarsa otomatis. | Teks dialog ada di UI; tidak ada job cron. |
+| D-10 | Check-out membuat Room `DIRTY`; Admin mengembalikan ke `CLEAN` lewat pengelolaan kamar. | `Booking.check_out()` memanggil `room.mark_dirty()`; dropdown status kamar Admin tersedia. |
+| D-11 | Review hanya Guest pemilik, Booking `CHECKED_OUT`, belum ada review; tampil hanya untuk penulisnya di detail Booking. | `ReviewRules` + `ReviewService`; tidak ada endpoint/halaman review publik. |
+| D-12 | Laporan: jumlah Booking per status; jumlah dan total Payment `VERIFIED` pada Booking non-`CANCELLED`; jumlah Room per kondisi. | `ReportService.summary()` mengembalikan tiga blok tersebut. |
+| D-13 | Hapus Room Type ditolak jika masih punya Room; hapus Room ditolak jika punya Booking; pesan alasan jelas. | Pemeriksaan di repository/service, `ConflictError` berbahasa Indonesia. |
+| D-14 | Zona waktu `HOTEL_TIMEZONE` (default `Asia/Jakarta`) lewat abstraksi `Clock`. | Semua `now()`/`today()` berasal dari `Clock`; tidak ada `datetime.now()` di service. |
+| D-15 | Registrasi tidak auto-login; sukses → `/login` dengan banner sukses + email terisi; password >= 8 char, huruf + angka; email lowercase unik; telepon wajib di form (format Indonesia), kolom DB nullable. | Zod schema + AuthService; cookie hanya diset endpoint login. |
+
+## 2. Konflik brief vs SRS
+
+Tidak ada konflik substansial antara brief dan SRS. Penyesuaian yang bersifat penegasan:
+
+- SRS Lampiran A tidak memiliki `checked_in_at` / `checked_out_at`, tetapi FR-CHECKIN-01 dan FR-CHECKOUT-01 mewajibkan pencatatan waktu. Brief mengizinkan penambahan dua kolom ini; dicatat sebagai **deviasi aditif yang disetujui**.
+- SRS tidak menetapkan struktur tabel teknis ("Detail struktur penyimpanan data ... belum ditetapkan"), sehingga Lampiran A dipakai persis sebagaimana diarahkan brief, termasuk tipe VARCHAR untuk enum.
+- SRS Bagian 8 hanya memuat AC-01..AC-10; AC-11 berasal dari brief dan diimplementasikan sebagai skenario end-to-end.
+
+## 3. Keputusan teknis tambahan
+
+| # | Keputusan | Alasan |
+|---|---|---|
+| T-01 | Entitas domain adalah kelas ORM SQLAlchemy 2.0 dengan atribut status privat `_status` dan `@property status` read-only. | Memenuhi encapsulation sekaligus memetakan persis Lampiran A; state pattern menyimpan kode di `_status`. |
+| T-02 | Semua operasi tulis lewat `UnitOfWork` sinkron; endpoint FastAPI berupa `def` (threadpool). | `SELECT ... FOR UPDATE` dan transaksi konkurensi lebih sederhana dan dapat diuji dengan PostgreSQL nyata. |
+| T-03 | Hash password memakai argon2-cffi; JWT PyJWT di cookie httpOnly `hotel_session`, `SameSite=Lax`, `Secure` hanya di `production`, TTL 8 jam. | NFR-SEC-01, FR-AUTH-03, status akun dicek ulang setiap request. |
+| T-04 | Semua error domain mengarah ke satu handler FastAPI; error validasi FastAPI dinormalisasi ke format yang sama. | Format error seragam NFR-USE-02. |
+| T-05 | `/api/*` di-rewrite Next.js ke `BACKEND_ORIGIN` (default `http://backend:8000`). Frontend tidak memakai CORS. | Satu origin, cookie httpOnly. |
+| T-06 | Next.js 16.4.6 memakai `proxy.ts` (bukan `middleware.ts`, yang deprecated). | Sesuai `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md`. |
+| T-07 | Data tipe kamar publik di-cache di Server Component Next.js dengan `unstable_cache` + `revalidate`, dan di-invalidate setelah CRUD Admin. | NFR-PERF-01; tidak ada data statis palsu. |
+| T-08 | Deviasi environment: Python runtime 3.14.4 (bukan 3.12), Docker CLI tidak tersedia di environment pengembangan. File `docker-compose.yml` tetap dibuat dan divalidasi secara struktural; test dijalankan dengan PostgreSQL lokal + venv. | Keterbatasan environment, bukan perubahan desain. |
+| T-09 | Skip/install Playwright browser bergantung ketersediaan jaringan; hasil audit dicatat apa adanya di `docs/VERIFICATION.md`. | Tidak boleh mengklaim test yang tidak dijalankan. |
+
+## 4. Arah desain (unslop)
+
+- **Product:** Sistem reservasi satu hotel yang dipakai tamu untuk memesan kamar dan staf untuk memverifikasi pembayaran serta operasional menginap.
+- **Character:** tenang, presisi, hangat.
+- **World:** meja resepsionis hotel butik: kertas timbang, tinta navy, amplop krem, lampu sorot lembut.
+- **Moments:** ilustrasi SVG arsitektur hotel di hero (satu elemen kaya warna) dan kartu status reservasi dengan detail nyata (tanggal, nomor kamar, nominal) di detail Booking.
+- **Signature:** garis emas 2px di bawah heading serif dan indikator aktif emas tipis di sidebar Admin.
+- Tidak ada gradient ungu/biru, glassmorphism, blob, glow, emoji sebagai ikon, atau copy generik. Satu set ikon lucide stroke 1.5. Semua teks Bahasa Indonesia.
