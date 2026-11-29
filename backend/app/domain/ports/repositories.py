@@ -74,6 +74,9 @@ class IRoomRepository(ABC):
     def has_bookings(self, room_id: int) -> bool: ...
 
     @abstractmethod
+    def count_by_status(self) -> dict[str, int]: ...
+
+    @abstractmethod
     def delete(self, room: Room) -> None: ...
 
 
@@ -98,10 +101,15 @@ class IBookingReader(ABC):
     def has_overlap(self, room_id: int, date_range: DateRange, blocking: tuple[str, ...]) -> bool: ...
 
     @abstractmethod
+    def list_ranges_for_room(
+        self, room_id: int, blocking: tuple[str, ...]
+    ) -> tuple[DateRange, ...]: ...
+
+    @abstractmethod
     def count_by_status(self) -> dict[str, int]: ...
 
     @abstractmethod
-    def list_needing_action(self) -> list[Booking]: ...
+    def list_needing_action(self, today: date) -> list[Booking]: ...
 
 
 class IBookingWriter(ABC):

@@ -65,6 +65,8 @@ class Booking(Entity):
             _status=BookingStatus.PENDING_PAYMENT.value,
             total_amount=total.amount,
             created_at=now,
+            payment=None,
+            review=None,
         )
 
     @property

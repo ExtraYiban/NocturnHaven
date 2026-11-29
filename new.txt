@@ -1,0 +1,253 @@
+# PERAN & TUJUAN
+
+Kamu adalah senior full-stack engineer sekaligus software architect. Bangun **Hotel Management System (MVP)** yang lengkap dan siap dijalankan: frontend **Next.js**, backend **Python FastAPI**, berdasarkan **SRS terlampir** (`SRS-Hotel.md`). Hasil akhir harus benar-benar sesuai SRS, bukan sekadar mirip. Setiap FR, NFR, BR, dan AC harus punya implementasi dan bukti uji.
+
+## Aturan sumber kebenaran
+1. SRS adalah sumber kebenaran: FR-*, NFR-*, BR-01…BR-12, AC-01…AC-11, status utama (Bagian 9), dan tabel basis data (Lampiran A).
+2. Bagian "Keputusan untuk area yang tidak tegas" di bawah mengisi celah SRS. Ikuti, lalu catat semuanya di `docs/DECISIONS.md`.
+3. Jika prompt ini bertentangan dengan SRS, ikuti SRS dan catat konfliknya.
+4. Jangan membuat fitur di luar SRS (lihat "Di luar cakupan"). Tidak boleh ada TODO, data palsu di UI, atau tombol yang belum berfungsi.
+5. Semua teks UI dan pesan error dalam **Bahasa Indonesia**. Identifier kode dalam bahasa Inggris.
+
+---
+
+# STACK
+
+- **Backend:** Python 3.12, FastAPI, SQLAlchemy 2.0 (typed), Alembic, Pydantic v2, PostgreSQL, argon2 atau bcrypt untuk hash password, PyJWT, pytest.
+- **Frontend:** Next.js App Router + TypeScript strict, Tailwind CSS, React Hook Form + Zod, TanStack Query, react-day-picker, lucide-react, `next/font`.
+- **Infra:** `docker-compose.yml` (db, backend, frontend), `.env.example`, `README.md` berisi cara menjalankan dan akun seed.
+- Next.js memakai `rewrites` agar `/api/*` diteruskan ke FastAPI sehingga satu origin dan tanpa masalah CORS.
+
+---
+
+# ARSITEKTUR BACKEND (OOP 4 PILAR + SOLID, HARUS NYATA DAN DIPAKAI)
+
+```
+backend/
+├─ app/
+│  ├─ main.py                    # create_app, error handler, router
+│  ├─ core/                      # config, exceptions (hierarki), container.py (composition root / DI)
+│  ├─ domain/
+│  │  ├─ entities/               # user.py (User, Guest, Admin), room_type, room, booking, payment, review
+│  │  ├─ value_objects/          # date_range, money, rating, email
+│  │  ├─ booking_states/         # base + pending_payment, confirmed, checked_in, checked_out, cancelled
+│  │  ├─ rules/                  # booking_rules.py (BR-01..BR-04), review_rules.py
+│  │  ├─ payment_methods/        # base + bank_transfer, ewallet, cash
+│  │  └─ ports/                  # ABC: repositories, PasswordHasher, TokenService, FileStorage, Clock, UnitOfWork, PaymentVerifier
+│  ├─ application/services/      # auth, user, room_type, room, availability, booking, payment, stay, review, report
+│  ├─ infrastructure/            # db (session, uow), repositories (SQLAlchemy), security, storage (local), clock
+│  └─ api/v1/                    # routers/, schemas/ (Pydantic DTO), dependencies.py, error_handlers.py
+├─ alembic/   ├─ tests/ (unit/, integration/)   └─ scripts/seed.py
+```
+
+## Empat pilar OOP, wajib terbukti di kode yang dipakai alur nyata
+
+| Pilar | Wujud konkret yang wajib ada |
+|---|---|
+| **Encapsulation** | Entitas menyimpan state secara privat dan hanya berubah lewat metode berperilaku: `Booking.confirm()/check_in(now)/check_out(now)/cancel()`, `Room.mark_clean()/mark_dirty()/set_maintenance()`, `Payment.submit()/verify(admin, now)/reject(admin, now)`, `User.activate()/deactivate()`. Tidak ada kode luar yang mengisi `booking.status = ...` secara langsung. Atribut ORM `_status` privat, dengan `@property status` read-only. Value object immutable: `DateRange` (validasi BR-01, `nights`, `overlaps()`), `Money` (Decimal), `Rating` (1–5), `Email`. Password hash tidak pernah keluar dari entitas atau skema respons. |
+| **Abstraction** | Semua dependensi lintas lapisan berupa `ABC`/`Protocol` di `domain/ports`: `IUserRepository`, `IRoomRepository`, `IBookingRepository`, `IPaymentRepository`, `IReviewRepository`, `PasswordHasher`, `TokenService`, `FileStorage`, `Clock`, `UnitOfWork`, `PaymentVerifier`. Service hanya mengenal abstraksi ini. |
+| **Inheritance** | `User` → `Guest`, `Admin` (single-table inheritance, discriminator = kolom `role`, sesuai Lampiran A). `Entity` base. `SqlAlchemyRepository[T]` generik → repository konkret. Hierarki exception: `DomainError` → `ValidationError`, `NotFoundError`, `ConflictError`, `PermissionDeniedError`, `BusinessRuleViolation`, dipetakan ke HTTP status di **satu** error handler. |
+| **Polymorphism** | (a) State pattern: `BookingState` dengan `can_cancel/can_check_in/can_check_out/can_review/can_receive_payment`, dioverride tiap status, tanpa rantai `if status == ...`. (b) `BookingRule.check(ctx)` dengan implementasi `CheckOutAfterCheckInRule` (BR-01), `GuestCapacityRule` (BR-02), `RoomNotInMaintenanceRule` (BR-03), `NoOverlapRule` (BR-04), dijalankan lewat daftar yang diinjeksi. (c) `Guest`/`Admin` meng-override `permissions` dan `home_path`. (d) `PaymentMethod.requires_proof` (`BankTransfer`/`EWallet` = true, `Cash` = false). |
+
+## SOLID, pemetaan yang harus terlihat
+
+- **S:** router hanya HTTP, service hanya use case, repository hanya persistensi, entitas hanya aturan domain, schema hanya DTO. Satu service per modul.
+- **O:** menambah aturan Booking atau metode pembayaran baru = menambah kelas, tanpa mengubah `BookingValidator` atau `PaymentService`.
+- **L:** semua repository, state, rule, dan `Guest`/`Admin` dapat saling menggantikan basisnya. Tulis contract test yang diparametrisasi untuk membuktikan ini.
+- **I:** antarmuka kecil dan spesifik, misalnya `IBookingReader` dan `IBookingWriter` dipisah, `IUserRepository` tidak memuat method booking.
+- **D:** service menerima abstraksi lewat konstruktor. `core/container.py` + FastAPI `Depends` adalah satu-satunya tempat yang merakit implementasi konkret. Router tidak pernah `new` repository.
+
+Aturan tambahan: **UnitOfWork** membungkus setiap operasi ubah-data dalam satu transaksi (NFR-REL-01). Dilarang membuat kelas atau pattern kosong yang tidak dipakai. Tulis `docs/OOP_SOLID.md` yang memetakan tiap pilar dan prinsip ke file, kelas, dan alasannya.
+
+**Frontend:** OOP penuh tidak dipaksakan di React. Terapkan SOLID lewat pemisahan layer: komponen UI murni, hooks, API client per resource (`lib/api/*`), validasi (Zod), tanpa logika bisnis di komponen.
+
+---
+
+# MODEL DATA
+
+Ikuti **Lampiran A persis** (nama tabel, kolom, tipe, key, nullability, relasi). Penyimpangan hanya dua, keduanya aditif:
+- `bookings.checked_in_at`, `bookings.checked_out_at` (DATETIME, nullable), karena FR-CHECKIN-01/FR-CHECKOUT-01 mewajibkan "mencatat waktu".
+- Indeks: `bookings(room_id, check_in_date, check_out_date)`, `bookings(guest_id)`, `bookings(status)`, `rooms(room_type_id, status)`, `payments(status)` untuk NFR-PERF-01.
+
+Migrasi lewat Alembic. `scripts/seed.py`: 1 Admin (dari env), 1 Guest demo, 3 Room Type (Standard, Deluxe, Suite), ±12 Room, dan beberapa Booking contoh dengan status bervariasi.
+
+## State machine
+
+| Objek | Transisi | Pelaku | Syarat |
+|---|---|---|---|
+| Booking | PENDING_PAYMENT → CONFIRMED | Sistem saat Admin menyetujui Payment | Payment VERIFIED |
+| Booking | PENDING_PAYMENT → CANCELLED | Guest pemilik | – |
+| Booking | CONFIRMED → CANCELLED | Guest pemilik | hari ini < check_in_date |
+| Booking | CONFIRMED → CHECKED_IN | Admin | hari ini ≥ check_in_date dan kamar CLEAN |
+| Booking | CHECKED_IN → CHECKED_OUT | Admin | kamar menjadi DIRTY |
+| Payment | UNPAID → PENDING_VERIFICATION | Guest | metode + bukti sesuai metode |
+| Payment | PENDING_VERIFICATION → VERIFIED / REJECTED | Admin | Booking masih PENDING_PAYMENT |
+| Payment | REJECTED → PENDING_VERIFICATION | Guest | kirim ulang |
+
+CHECKED_OUT dan CANCELLED bersifat final. Transisi lain ditolak dengan pesan jelas.
+
+---
+
+# KEPUTUSAN UNTUK AREA YANG TIDAK TEGAS (wajib diikuti, catat di `docs/DECISIONS.md`)
+
+1. **Admin** tidak bisa registrasi. Dibuat lewat seed (env `ADMIN_EMAIL`, `ADMIN_PASSWORD`). Admin tidak bisa dinonaktifkan. Daftar pengguna (FR-USER-01) hanya menampilkan Guest.
+2. **BR-05:** membuat Booking otomatis membuat Payment (UNPAID, `amount` = `total_amount`, `method` = `UNSET` karena kolom NOT NULL).
+3. **Total** = jumlah malam × `price_per_night`, disimpan sebagai snapshot di `bookings.total_amount`. Tanpa pajak dan promo.
+4. **Tanggal:** `check_in_date` ≥ hari ini. `check_out_date` > `check_in_date` (BR-01). Interval setengah-terbuka `[in, out)`, jadi check-out hari X boleh bertemu check-in hari X.
+5. **Pemblokir kamar (BR-04):** Booking berstatus PENDING_PAYMENT, CONFIRMED, CHECKED_IN. CANCELLED dan CHECKED_OUT tidak memblokir. Kamar MAINTENANCE tidak ditawarkan (BR-03). Kamar DIRTY tetap bisa dipesan untuk tanggal mendatang.
+6. **Cegah double booking:** cek overlap dan insert dalam satu transaksi dengan row lock pada Room (`SELECT … FOR UPDATE`).
+7. **Pembayaran:** metode `BANK_TRANSFER`, `EWALLET`, `CASH`. Bukti (jpg/png/pdf, maks 2 MB) wajib untuk dua metode pertama. Nominal tidak diinput, selalu = total. Instruksi pembayaran (nama bank, nomor rekening) dari konfigurasi.
+8. **Verifikasi:** setuju → Payment VERIFIED (isi `verified_at`, `verified_by`) + Booking CONFIRMED. Tolak → Payment REJECTED, Booking tetap PENDING_PAYMENT. Verifikasi Payment milik Booking CANCELLED ditolak. Antrean Admin tidak menampilkannya.
+9. **Pembatalan:** sesuai tabel state. Tanpa refund. Dialog pembatalan Booking CONFIRMED harus menyebut "Pengembalian dana tidak diproses oleh sistem". Tidak ada kedaluwarsa otomatis.
+10. **Check-out** membuat Room DIRTY. Admin mengembalikannya ke CLEAN lewat pengelolaan kamar (FR-ROOM-01).
+11. **Review:** hanya Guest pemilik, Booking CHECKED_OUT, belum ada review. Review tampil hanya untuk penulisnya di detail Booking.
+12. **Laporan:** jumlah Booking per status, jumlah dan total nominal Payment VERIFIED pada Booking non-CANCELLED, jumlah Room per kondisi.
+13. **Hapus:** Room Type ditolak jika masih punya Room. Room ditolak jika punya Booking. Pesan alasan jelas.
+14. **Zona waktu** dari `HOTEL_TIMEZONE` (default `Asia/Jakarta`) lewat abstraksi `Clock`.
+15. **Registrasi:** tidak auto-login. Sukses → redirect ke `/login` dengan banner sukses dan email terisi. Password ≥ 8 karakter, mengandung huruf dan angka. Email dinormalisasi lowercase dan unik. Telepon wajib di form (format Indonesia), kolom DB tetap nullable sesuai Lampiran A.
+
+## Di luar cakupan (JANGAN dibuat, termasuk tombol atau link-nya)
+Semua butir SRS 1.4 dan Bagian 10 (OTP, payment gateway, WhatsApp/email otomatis, reschedule, refund lanjutan, QR/e-voucher, loyalty, dynamic pricing, analitik, add-on, promo, pre check-in, review moderation, audit log, customer care). Ditambah: **lupa password, login sosial, edit profil, tampilan review publik, notifikasi, Admin membuat Booking.**
+
+---
+
+# KEAMANAN & KONSISTENSI
+
+- NFR-SEC-01: password di-hash (argon2/bcrypt), tidak pernah disimpan atau ditampilkan.
+- Auth: JWT di cookie **httpOnly**, `SameSite=Lax`, `Secure` di produksi, masa berlaku wajar. Status akun (ACTIVE/INACTIVE) dicek di **setiap** request terautentikasi agar penonaktifan langsung berlaku (FR-USER-02).
+- NFR-SEC-02: otorisasi **di server** lewat dependency `require_role(...)`. Guard route di Next.js (`middleware.ts`) hanya untuk UX.
+- NFR-SEC-03 / BR-11 / AC-09: Guest yang mengakses Booking milik Guest lain mendapat **404**. File bukti pembayaran hanya bisa diunduh lewat endpoint terautentikasi (pemilik atau Admin), dengan nama file acak dan validasi tipe dan ukuran.
+- Format error seragam: `{"error": {"code", "message", "fields": [{"field", "message"}]}}`. Frontend memetakan `fields` ke input terkait (NFR-USE-02).
+- NFR-PERF-01: query ketersediaan memakai satu query `NOT EXISTS` dan indeks di atas. Data referensi (tipe kamar) di-cache di sisi Next.js.
+
+---
+
+# PETA FR → ENDPOINT → HALAMAN (semua wajib ada)
+
+Prefix API: `/api/v1`.
+
+| FR | Endpoint | Halaman |
+|---|---|---|
+| AUTH-01 | `POST /auth/register` | `/register` |
+| AUTH-02 | `POST /auth/login`, `GET /auth/me` | `/login` |
+| AUTH-03 | `POST /auth/logout` | menu pengguna → "Keluar" |
+| USER-01 / 02 | `GET /admin/users`, `PATCH /admin/users/{id}/status` | `/admin/users` |
+| ROOMTYPE-01 / 02 | `GET /room-types` (publik), `POST /admin/room-types`, `PUT/DELETE /admin/room-types/{id}` | beranda, `/admin/room-types` |
+| ROOM-01 | `GET/POST /admin/rooms`, `PUT/DELETE /admin/rooms/{id}` | `/admin/rooms` |
+| ROOM-02 | `GET /availability?check_in&check_out&guests` (publik) | `/rooms` |
+| BOOK-01 | `POST /bookings` | `/booking/new` |
+| BOOK-02 | `GET /bookings/{id}` (Guest milik sendiri atau Admin) | `/bookings/[id]`, panel detail Admin |
+| BOOK-03 | `GET /bookings` (milik Guest; filter status, urut waktu) | `/bookings` |
+| BOOK-04 | `POST /bookings/{id}/cancel` | `/bookings/[id]` |
+| PAY-01 | `POST /bookings/{id}/payment` (multipart), `GET /payments/{id}/proof` | `/bookings/[id]` |
+| PAY-02 | `GET /admin/payments?status=`, `POST /admin/payments/{id}/verify` (`APPROVE` atau `REJECT`) | `/admin/payments` |
+| CHECKIN-01 / CHECKOUT-01 | `POST /admin/bookings/{id}/check-in`, `…/check-out`; `GET /admin/bookings` | `/admin/bookings` |
+| REVIEW-01 | `POST /bookings/{id}/review` | `/bookings/[id]` |
+| REPORT-01 | `GET /admin/reports/summary` | `/admin` (dashboard) |
+
+Daftar dengan data banyak memakai paginasi di server (`page`, `page_size`).
+
+---
+
+# ALUR & UX (WAJIB, INI KRITERIA UTAMA)
+
+**Alur utama:** Visitor → Daftar/Masuk → Lihat Kamar → Booking → Pembayaran → Verifikasi → Check-in → Menginap → Check-out → Review.
+
+## Halaman per peran
+- **Visitor:** `/` (hero + form cari ketersediaan: tanggal masuk/keluar + jumlah tamu, daftar tipe kamar, informasi hotel statis dari konfigurasi), `/rooms`, `/login`, `/register`.
+- **Guest:** `/rooms` (aksi Pesan), `/booking/new`, `/bookings`, `/bookings/[id]`.
+- **Admin:** `/admin` (laporan + daftar "perlu tindakan" yang menaut ke daftar terfilter), `/admin/users`, `/admin/room-types`, `/admin/rooms`, `/admin/bookings`, `/admin/payments`. Layout sidebar. Admin diarahkan ke `/admin` setelah login dan saat membuka `/login` atau `/register`. Tombol "Pesan" tidak tampil untuk Admin.
+
+## Perilaku kunci
+1. **`/rooms`:** hasil dikelompokkan per Room Type (nama, deskripsi, kapasitas, harga/malam). Nomor kamar yang tersedia tampil sebagai chip yang bisa dipilih. Satu CTA "Pesan Kamar {nomor}" aktif setelah satu chip dipilih. Parameter pencarian tersimpan di URL. Jika kosong, tampilkan empty state dengan saran mengubah tanggal.
+2. **Visitor menekan Pesan** → diarahkan ke `/login?next=…` dengan pilihan kamar dan tanggal tidak hilang → setelah login langsung ke `/booking/new` dengan pilihan itu.
+3. **`/booking/new`:** ringkasan kamar, tanggal, jumlah malam, stepper jumlah tamu (dibatasi kapasitas, BR-02), rincian harga (N malam × Rp…) dan total. Satu CTA emas "Buat Reservasi". Setelah sukses → `/bookings/[id]` dengan bagian pembayaran langsung terlihat.
+4. **`/bookings/[id]`:** header status + stepper (Menunggu Pembayaran → Dikonfirmasi → Check-in → Check-out). Panel pembayaran mengikuti status Payment: UNPAID dan REJECTED menampilkan form (metode, upload bukti, instruksi bayar; REJECTED disertai alert), PENDING_VERIFICATION menampilkan "Menunggu verifikasi Admin" beserta data yang dikirim, VERIFIED menampilkan ringkasan sukses. Tombol **Batalkan** (teks destruktif + dialog konfirmasi) hanya muncul jika boleh. Form **Review** (rating bintang 1–5 + komentar) hanya muncul jika CHECKED_OUT dan belum ada review. Jika sudah ada, tampilkan review milik sendiri.
+5. **`/admin/payments`:** default filter PENDING_VERIFICATION. Panel detail menampilkan pratinjau bukti, data Booking dan Guest, tombol **Setujui** dan **Tolak** (dengan konfirmasi). Item hilang dari antrean setelah diproses.
+6. **`/admin/bookings`:** filter status + pencarian. Panel detail menampilkan tombol **Check-in** hanya untuk Booking yang memenuhi syarat dan **Check-out** hanya untuk CHECKED_IN. Jika syarat gagal (misalnya kamar belum CLEAN), tampilkan alasannya.
+7. **CRUD Admin:** tabel + drawer form, hapus dengan dialog konfirmasi, pesan penolakan hapus yang menjelaskan keterkaitan data. Ubah status kamar cepat lewat dropdown inline.
+8. **Navigasi:** Visitor = Logo · Kamar · Masuk · Daftar. Guest = Logo · Kamar · Reservasi Saya · menu nama (Keluar). Admin = sidebar enam menu + Keluar.
+
+## Aturan anti-tombol-berlebih
+- Setiap tombol harus memicu aksi nyata yang ada di SRS. Tidak ada tombol dekoratif, placeholder, atau link mati.
+- Aksi bersifat **kontekstual**: hanya tampil jika valid untuk status saat ini, bukan ditampilkan lalu di-disable tanpa alasan. Jika perlu disabled, beri penjelasan.
+- Satu CTA emas utama per konteks (per layar, per kartu, atau per form). Tidak ada dua CTA emas yang bersaing.
+- Aksi destruktif selalu pakai dialog konfirmasi yang menyebut dampaknya.
+- Setiap layar punya state loading (skeleton), empty (dengan langkah berikutnya), error (dengan opsi coba lagi), dan sukses (toast atau banner).
+- Form: label di atas input, helper text, validasi inline saat blur, error spesifik di bawah field, fokus pindah ke error pertama saat submit gagal, tombol submit menampilkan loading dan mencegah double-submit.
+- Aksesibilitas: kontras WCAG AA, `focus-visible` jelas, target sentuh ≥ 44px, `aria-live` untuk error dan toast, navigasi keyboard penuh, hormati `prefers-reduced-motion`.
+- Responsif dan teruji di peramban modern desktop dan mobile (NFR-COMP-01). Tabel Admin menjadi kartu atau scroll horizontal di mobile.
+- Format: mata uang `Intl.NumberFormat('id-ID', {style:'currency', currency:'IDR', maximumFractionDigits:0})`, tanggal berlokal `id-ID`.
+
+---
+
+# DESAIN: MODERN LUXURY HOSPITALITY
+
+## WAJIB: gunakan skill `unslop`
+**Sebelum menulis komponen UI pertama, panggil dan baca skill `unslop`, lalu terapkan pedomannya pada seluruh layar.** Jalankan lagi sebagai pass review terakhir sebelum selesai. Jika skill tidak tersedia di environment-mu, jangan lanjut diam-diam: laporkan, lalu pakai checklist ini:
+- Tanpa gradient ungu/biru generik, glassmorphism, blob dekoratif, glow neon, atau emoji sebagai ikon.
+- Tanpa copy generik atau lorem ipsum. Tulis copy Indonesia yang spesifik untuk hotel.
+- Hierarki tipografi tegas, spacing grid 4/8px, radius konsisten, bayangan halus (maksimal 2 level).
+- Satu set ikon (lucide, stroke 1.5). Tanpa baris "3 fitur dengan ikon" generik di landing.
+- Tidak semua elemen rata tengah. Tidak ada kartu bersarang berlebihan.
+- Transisi 150–200ms, tanpa animasi berlebihan.
+
+## Palet warna (token CSS + Tailwind theme)
+```css
+:root {
+  --navy-900: #111827;   /* logo, heading, teks utama, teks di atas emas */
+  --navy-800: #1E293B;   /* border atas kartu, sidebar Admin, hero */
+  --gold-400: #E5C170;   /* CTA utama + aksen kecil (garis, ikon aktif) */
+  --slate-100: #F1F5F9;  /* latar halaman */
+  --surface: #FFFFFF;    /* kartu elevated */
+  --text-muted: #475569; /* teks sekunder */
+  --border: #E2E8F0;
+}
+```
+- **Deep Navy** memberi kesan percaya, otoritas, dan keamanan. **Champagne Gold** hanya untuk CTA utama dan aksen halus. Teks di atas tombol emas memakai `--navy-900` (kontras), dan emas tidak dipakai sebagai warna teks di latar terang. **Alabaster Slate** sebagai latar rendah-kontras yang membingkai kartu putih elevated (bayangan lembut), mengurangi kelelahan visual.
+- Variasi hover/pressed/tint boleh diturunkan dari token ini tanpa menambah hue baru.
+- Warna status (PENDING, CONFIRMED, CHECKED_IN, CHECKED_OUT, CANCELLED; CLEAN, DIRTY, MAINTENANCE) dibuat satu set muted yang serasi dengan palet. Status **selalu** punya label teks (dan ikon), tidak mengandalkan warna saja.
+
+## Tipografi (`next/font/google`)
+- **Display:** serif kontras tinggi mirip **Playfair Display**, untuk H1/H2 dan judul besar, memberi nuansa alat tulis hotel yang klasik-editorial.
+- **UI & body:** sans geometris bersih, **Plus Jakarta Sans** (alternatif Inter), untuk label, helper text, input, tabel, tombol.
+
+## Layar acuan: halaman Registrasi (bangun lebih dulu, lalu turunkan sistem desainnya ke semua halaman)
+- Latar penuh `--slate-100`. Kartu putih terpusat (lebar maks ±28rem), radius 12px, bayangan elevated lembut, **border atas 4px `--navy-800`**.
+- Logo ikon bermonogram (SVG sederhana, navy) + nama hotel di bagian atas kartu. Nama hotel dari `NEXT_PUBLIC_HOTEL_NAME` (default placeholder "Aurum Hotel").
+- H1 serif navy: **"Pendaftaran Akun Tamu Baru"**, dengan satu kalimat pengantar sans berwarna slate.
+- Field: Nama Lengkap, Email, Nomor Telepon, Kata Sandi (tombol tampilkan/sembunyikan). Tiap field punya helper text (misalnya aturan kata sandi). Error inline berbahasa jelas.
+- CTA tunggal penuh lebar berwarna emas: **"Buat Akun"**, dengan state hover, focus, loading, dan disabled.
+- Tautan kaki: "Sudah punya akun? Masuk". Tanpa login sosial dan tanpa "Lupa kata sandi".
+- Halaman Login memakai layout `AuthCard` yang sama (judul serif "Masuk ke Akun Anda").
+
+## Area lain
+- **Beranda:** hero navy dengan headline serif dan form pencarian putih elevated. Di bawahnya tipe kamar dan informasi hotel yang spesifik. Tanpa foto hotlink. Karena skema tidak punya kolom gambar, gunakan ilustrasi SVG atau pola per tipe kamar dari file statis frontend yang mudah diganti.
+- **Admin:** latar slate, sidebar navy dengan indikator aktif emas tipis, kartu putih, tabel padat tapi terbaca.
+
+---
+
+# PENGUJIAN & VERIFIKASI (syarat selesai)
+
+1. **`docs/TRACEABILITY.md`:** tabel semua FR (19), NFR (9), BR (12), AC (11) → file implementasi → nama test. Tidak boleh ada baris kosong.
+2. **Unit test (pytest):** `DateRange`, semua transisi state Booking (valid dan invalid), setiap `BookingRule` (BR-01…BR-04), Payment verify/reject, aturan Review (BR-09, BR-10), contract test LSP untuk repository dan state.
+3. **Integration test API:** satu skenario per AC-01…AC-11, termasuk AC-11 end-to-end (registrasi → review). Otorisasi: Guest → endpoint Admin = 403, Guest → Booking Guest lain = 404. Booking bentrok = ditolak (AC-03). Test konkurensi: dua request bersamaan untuk kamar dan tanggal yang sama, hanya satu berhasil (PostgreSQL).
+4. **Frontend:** `lint`, `tsc --noEmit`, dan `next build` harus bersih. **Playwright e2e:** alur AC-11 lewat UI, redirect Guest dari `/admin`, dan alur Visitor → login → lanjut booking tanpa kehilangan pilihan.
+5. **Audit performa NFR-PERF-01:** seed ±200 kamar dan ±2.000 booking, lalu ukur `/availability` dan beranda < 2 detik. Laporkan hasilnya.
+6. **Audit UX:** daftar semua tombol per layar dan buktikan masing-masing punya aksi SRS yang valid. Hapus yang tidak perlu.
+7. **Pass `unslop` terakhir** pada semua layar.
+
+---
+
+# CARA KERJA
+
+Kerjakan bertahap. Jalankan test di akhir tiap fase, jangan lanjut jika masih gagal, dan commit per fase.
+
+- **Fase 0:** baca SRS dan skill `unslop`. Buat `docs/DECISIONS.md` dan kerangka repo + docker-compose.
+- **Fase 1:** domain (entitas, value object, state, rule, ports) + unit test.
+- **Fase 2:** infrastruktur (ORM, migrasi, repository, UoW, security, storage) + service + API + integration test + seed.
+- **Fase 3:** design system (token, font, komponen UI dasar), mulai dari halaman Registrasi.
+- **Fase 4:** semua halaman Visitor, Guest, Admin sesuai peta di atas.
+- **Fase 5:** e2e, audit performa dan UX, `docs/TRACEABILITY.md`, `docs/OOP_SOLID.md`, `README.md`.
+
+**Laporan akhir (singkat):** status tiap FR/NFR/BR/AC (lulus atau tidak, dengan bukti), daftar deviasi dari SRS, dan perintah untuk menjalankan semuanya. Jangan menyatakan selesai sebelum seluruh test lulus.

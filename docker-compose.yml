@@ -22,8 +22,8 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-nocturnhaven}:${POSTGRES_PASSWORD:-nocturnhaven}@db:5432/${POSTGRES_DB:-nocturnhaven}
-      JWT_SECRET: ${JWT_SECRET:-ganti-dengan-rahasia-panjang}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@aurumhotel.test}
+      JWT_SECRET: ${JWT_SECRET:-ganti-dengan-rahasia-panjang-yang-unik-dan-aman}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@aurumhotel.com}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin1234}
       HOTEL_TIMEZONE: ${HOTEL_TIMEZONE:-Asia/Jakarta}
       HOTEL_NAME: ${HOTEL_NAME:-Aurum Hotel}

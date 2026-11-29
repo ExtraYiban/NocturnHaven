@@ -15,9 +15,9 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+psycopg://nocturnhaven:nocturnhaven@localhost:5432/nocturnhaven"
     test_database_url: str = ""
-    jwt_secret: str = "ganti-dengan-rahasia-panjang"
+    jwt_secret: str = "ganti-dengan-rahasia-panjang-yang-unik-dan-aman"
     jwt_expire_seconds: int = 28_800
-    admin_email: str = "admin@aurumhotel.test"
+    admin_email: str = "admin@aurumhotel.com"
     admin_password: str = "Admin1234"
     hotel_name: str = "Aurum Hotel"
     hotel_timezone: str = "Asia/Jakarta"

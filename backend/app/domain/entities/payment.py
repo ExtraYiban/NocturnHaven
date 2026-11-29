@@ -54,6 +54,8 @@ class Payment(Entity):
 
     @property
     def method_label(self) -> str:
+        if self.method_code == PaymentMethodCode.UNSET:
+            return "Belum dipilih"
         from app.domain.payment_methods.registry import method_for
 
         return method_for(self.method_code).label

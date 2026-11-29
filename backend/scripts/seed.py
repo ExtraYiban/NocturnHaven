@@ -1,0 +1,138 @@
+"""Seed data MVP: 1 Admin (env), 1 Guest demo, 3 tipe kamar, 12 kamar, booking bervariasi."""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+from decimal import Decimal
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.core.config import get_settings
+from app.domain.entities.booking import Booking
+from app.domain.entities.payment import Payment
+from app.domain.entities.review import Review
+from app.domain.entities.room import Room
+from app.domain.entities.room_type import RoomType
+from app.domain.entities.user import Admin, Guest
+from app.domain.payment_methods.registry import method_for
+from app.domain.value_objects.date_range import DateRange
+from app.domain.value_objects.enums import PaymentMethodCode, RoomStatus
+from app.domain.value_objects.money import Money
+from app.domain.value_objects.rating import Rating
+from app.infrastructure.clock.hotel_clock import HotelClock
+from app.infrastructure.db.session import SessionLocal
+from app.infrastructure.security.passwords import Argon2PasswordHasher
+
+settings = get_settings()
+hasher = Argon2PasswordHasher()
+clock = HotelClock(settings.hotel_timezone)
+
+ROOM_TYPES = [
+    ("Deluxe", "Kamar nyaman dengan jendela menghadap kota.", 2, "650000.00"),
+    ("Premier", "Ruang lebih luas dengan meja kerja.", 3, "950000.00"),
+    ("Suite", "Ruang keluarga terpisah dan pemandangan kota.", 4, "1500000.00"),
+]
+ROOM_NUMBERS = ["201", "202", "203", "204", "301", "302", "303", "304", "401", "402", "403", "404"]
+
+
+def seed(session: Session) -> None:
+    if (session.scalar(select(func.count()).select_from(Room)) or 0) > 0:
+        print("Seed dilewati: data kamar sudah ada.")
+        return
+
+    now = clock.now()
+    today = now.date()
+    admin = Admin.create(
+        name="Administrator",
+        email=settings.admin_email.lower(),
+        password_hash=hasher.hash(settings.admin_password),
+        now=now,
+    )
+    guest = Guest.register(
+        name="Tamu Demo",
+        email="tamu@aurumhotel.com",
+        phone="081234567890",
+        password_hash=hasher.hash("Tamu1234"),
+        now=now,
+    )
+    session.add_all([admin, guest])
+    session.flush()
+
+    types: dict[str, RoomType] = {}
+    for name, description, capacity, price in ROOM_TYPES:
+        room_type = RoomType.create(
+            name=name, description=description, capacity=capacity,
+            price_per_night=Money(Decimal(price)),
+        )
+        session.add(room_type)
+        session.flush()
+        types[name] = room_type
+
+    rooms: dict[str, Room] = {}
+    for index, number in enumerate(ROOM_NUMBERS):
+        type_name = "Deluxe" if number.startswith("2") else "Premier" if number.startswith("3") else "Suite"
+        room = Room.create(room_number=number, room_type=types[type_name])
+        if number in {"204", "404"}:
+            room.set_maintenance()
+        elif number == "203":
+            room.mark_dirty()
+        session.add(room)
+        session.flush()
+        rooms[number] = room
+
+    def add_booking(number: str, start: date, end: date, guests: int, status: str) -> Booking:
+        room = rooms[number]
+        period = DateRange(start, end)
+        booking = Booking.create(
+            guest=guest, room=room, date_range=period, guest_count=guests,
+            total=types[room.room_type.name].price.times(period.nights), now=now,
+        )
+        session.add(booking)
+        session.flush()
+        payment = Payment.create(booking=booking, amount=booking.total_amount)
+        session.add(payment)
+        session.flush()
+        if status == "PENDING_VERIFICATION":
+            payment.submit(method_for(PaymentMethodCode.BANK_TRANSFER), "seed-bukti.pdf")
+        elif status == "VERIFIED":
+            payment.submit(method_for(PaymentMethodCode.BANK_TRANSFER), "seed-bukti.pdf")
+            payment.verify(admin, now)
+        if booking.status.value == "CONFIRMED" and status == "CHECKED_IN":
+            booking.check_in(now.replace(year=start.year, month=start.month, day=start.day), room)
+        if booking.status.value == "CONFIRMED" and status == "CHECKED_OUT":
+            booking.check_in(now.replace(year=start.year, month=start.month, day=start.day), room)
+            booking.check_out(now.replace(year=end.year, month=end.month, day=end.day), room)
+        if status == "CANCELLED":
+            booking.cancel(now)
+        session.flush()
+        return booking
+
+    add_booking("202", today + timedelta(days=2), today + timedelta(days=4), 2, "PENDING_VERIFICATION")
+    add_booking("302", today + timedelta(days=5), today + timedelta(days=7), 3, "VERIFIED")
+    add_booking("303", today, today + timedelta(days=2), 2, "CHECKED_IN")
+    past = add_booking("304", today - timedelta(days=4), today - timedelta(days=2), 2, "CHECKED_OUT")
+    session.add(
+        Review.create(
+            booking=past, guest=guest, rating=Rating(5),
+            comment="Kamar bersih dan staf sangat membantu.", now=now,
+        )
+    )
+    add_booking("402", today + timedelta(days=9), today + timedelta(days=11), 4, "CANCELLED")
+    session.commit()
+    print(
+        f"Seed selesai: Admin={admin.email}, Guest={guest.email}, "
+        f"tipe={len(types)}, kamar={len(rooms)}, booking=5."
+    )
+
+
+def main() -> None:
+    session = SessionLocal()
+    try:
+        seed(session)
+    finally:
+        session.close()
+
+
+if __name__ == "__main__":
+    main()

@@ -72,6 +72,9 @@ class InMemoryRooms(IRoomRepository):
     def has_bookings(self, room_id: int):
         return False
 
+    def count_by_status(self):
+        return {}
+
     def delete(self, room: Room) -> None:
         self.items.pop(room.id, None)
 
