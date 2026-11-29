@@ -128,3 +128,34 @@ test("NFR-USE-01: Visitor lanjut ke reservasi setelah masuk", async ({ page }) =
   await expect(page).toHaveURL(/\/booking\/new\?/);
   await expect(page.getByRole("heading", { name: "Konfirmasi reservasi" })).toBeVisible();
 });
+
+test("D-09 & Admin UX: dialog batal CONFIRMED, dropdown kamar cepat, filter pembayaran, perlu tindakan", async ({
+  page,
+}) => {
+  await login(page, GUEST_EMAIL, GUEST_PASSWORD);
+  await page.goto("/bookings");
+  const confirmedRow = page.locator("tbody tr").filter({ hasText: "302" }).first();
+  await expect(confirmedRow).toBeVisible();
+  await confirmedRow.getByRole("link", { name: "Detail" }).click();
+  await expect(page.getByRole("button", { name: "Batalkan reservasi" })).toBeVisible();
+  await page.getByRole("button", { name: "Batalkan reservasi" }).click();
+  await expect(page.getByText(/Pengembalian dana tidak diproses oleh sistem/)).toBeVisible();
+  await page.getByRole("button", { name: "Kembali" }).click();
+
+  await page.getByRole("button", { name: "Keluar" }).click();
+  await login(page, ADMIN_EMAIL, ADMIN_PASSWORD);
+  await expect(page.getByRole("heading", { name: "Perlu tindakan" })).toBeVisible();
+  await page.getByRole("link", { name: "Siap check-in" }).click();
+  await expect(page).toHaveURL(/\/admin\/bookings\?status=CONFIRMED/);
+
+  await page.goto("/admin/payments");
+  await page.getByLabel("Filter status").selectOption("ALL");
+  await expect(page.locator("article").first()).toBeVisible();
+
+  await page.goto("/admin/rooms");
+  const select203 = page.getByLabel("Ubah status cepat kamar 203");
+  await select203.selectOption("CLEAN");
+  await expect(page.getByText("Status kamar 203 berhasil diubah menjadi Bersih.")).toBeVisible();
+  await select203.selectOption("DIRTY");
+  await expect(page.getByText("Status kamar 203 berhasil diubah menjadi Perlu dibersihkan.")).toBeVisible();
+});

@@ -8,9 +8,10 @@ from decimal import Decimal
 
 import pytest
 
+from app.core.exceptions import BusinessRuleViolation
 from app.domain.entities.room import Room
 from app.domain.entities.room_type import RoomType
-from app.domain.entities.user import Guest
+from app.domain.entities.user import Admin, Guest, User
 from app.domain.ports.repositories import (
     IBookingReader,
     IBookingWriter,
@@ -20,9 +21,11 @@ from app.domain.ports.repositories import (
     IRoomTypeRepository,
     IUserRepository,
 )
+from app.domain.ports.services import PaymentVerifier
 from app.domain.value_objects.date_range import DateRange
+from app.domain.value_objects.enums import RoomStatus
 from app.domain.value_objects.money import Money
-from tests.unit.factories import NOW, booking, guest
+from tests.unit.factories import NOW, admin, booking, guest
 
 
 class InMemoryUsers(IUserRepository):
@@ -117,3 +120,32 @@ def test_semua_port_repository_adalah_abc() -> None:
     ):
         assert issubclass(port, ABC)
         assert port.__abstractmethods__
+
+
+def test_user_polimorfik_dan_enkapsulasi_room() -> None:
+    g = guest()
+    a = admin()
+    assert isinstance(g, User) and isinstance(a, User)
+    assert g.home_path == "/rooms" and a.home_path == "/admin"
+    assert "booking:create" in g.permissions and "booking:create" not in a.permissions
+    assert "payment:verify" in a.permissions and "payment:verify" not in g.permissions
+    with pytest.raises(BusinessRuleViolation):
+        a.deactivate()
+
+    rt = RoomType.create(
+        name="Standard", description=None, capacity=2, price_per_night=Money(Decimal("500000"))
+    )
+    r = Room.create(room_number="101", room_type=rt)
+    assert r.status == RoomStatus.CLEAN
+    r.mark_dirty()
+    assert r.status == RoomStatus.DIRTY
+    r.set_maintenance()
+    assert r.status == RoomStatus.MAINTENANCE
+    r.mark_clean()
+    assert r.status == RoomStatus.CLEAN
+
+
+def test_payment_service_mengimplementasikan_payment_verifier() -> None:
+    from app.application.services.payments import PaymentService
+
+    assert issubclass(PaymentService, PaymentVerifier)

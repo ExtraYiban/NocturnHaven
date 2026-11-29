@@ -7,7 +7,8 @@ from datetime import date, datetime
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from app.domain.entities.user import Admin, User
+    from app.domain.entities.payment import Payment
+    from app.domain.entities.user import User
     from app.domain.ports.repositories import (
         IBookingReader,
         IBookingWriter,
@@ -54,7 +55,7 @@ class Clock(ABC):
 
 class PaymentVerifier(ABC):
     @abstractmethod
-    def verify(self, payment_id: int, admin: Admin, decision: VerificationDecision) -> None: ...
+    def verify(self, payment_id: int, admin: User, decision: VerificationDecision) -> Payment: ...
 
 
 class UnitOfWork(ABC):

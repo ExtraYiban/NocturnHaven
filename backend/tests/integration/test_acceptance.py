@@ -118,8 +118,45 @@ def test_fr_user_admin_melihat_dan_mengubah_status_guest(client: TestClient) -> 
     )
     assert reactivated.status_code == 200 and reactivated.json()["status"] == "ACTIVE"
 
+    # Uji pencabutan sesi langsung saat Guest sudah login lalu dinonaktifkan Admin.
+    with TestClient(client.app) as session_guest:
+        login(session_guest, GUEST_EMAIL, GUEST_PASSWORD)
+        assert session_guest.get("/api/v1/auth/me").status_code == 200
+        assert (
+            client.patch(
+                f"/api/v1/admin/users/{guest_id}/status", json={"status": "INACTIVE"}
+            ).status_code
+            == 200
+        )
+        assert session_guest.get("/api/v1/auth/me").status_code == 401
+        assert (
+            client.patch(
+                f"/api/v1/admin/users/{guest_id}/status", json={"status": "ACTIVE"}
+            ).status_code
+            == 200
+        )
 
-def test_ac02_admin_mengelola_room_type_dan_room(client: TestClient) -> None:
+
+def test_nfr_use_02_pesan_field_validasi_berbahasa_indonesia(client: TestClient) -> None:
+    response = client.post("/api/v1/auth/register", json={"name": "Tamu"})
+    assert response.status_code == 422
+    payload = response.json()["error"]
+    assert payload["message"] == "Beberapa input tidak valid. Periksa kembali formulir Anda."
+    fields = payload["fields"]
+    assert {"email", "phone", "password"}.issubset({item["field"] for item in fields})
+    assert all(item["message"] == "Kolom ini wajib diisi" for item in fields)
+
+    invalid_date = client.get(
+        "/api/v1/availability",
+        params={"check_in": "bukan-tanggal", "check_out": "2026-12-01", "guests": 1},
+    )
+    assert invalid_date.status_code == 422
+    assert invalid_date.json()["error"]["fields"][0]["message"].startswith(
+        "Format tanggal tidak valid"
+    )
+
+
+def test_ac02_admin_mengelola_room_type_dan_room(client: TestClient, db_session) -> None:
     login(client)
     assert client.get("/api/v1/admin/rooms").status_code == 403
     login_admin(client)
@@ -152,6 +189,14 @@ def test_ac02_admin_mengelola_room_type_dan_room(client: TestClient) -> None:
     deleted = client.delete(f"/api/v1/admin/rooms/{rid}")
     assert deleted.status_code == 200, deleted.text
     assert client.delete(f"/api/v1/admin/room-types/{rt_id}").status_code == 200
+
+    # D-13: kamar yang memiliki booking tidak dapat dihapus.
+    login(client)
+    booked_rid = room_id(db_session, "201")
+    assert create_booking(client, booked_rid, iso(2), iso(4)).status_code == 201
+    login_admin(client)
+    blocked_room = client.delete(f"/api/v1/admin/rooms/{booked_rid}")
+    assert blocked_room.status_code == 409 and "booking" in blocked_room.json()["error"]["message"].lower()
 
 
 def test_ac03_availability_tidak_menawarkan_kamar_tumpang_tindih(
@@ -233,6 +278,8 @@ def test_ac05_pembayaran_submisi_verifikasi_dan_penolakan(client: TestClient, db
     assert rejected.status_code == 200 and rejected.json()["status"] == "REJECTED"
     assert client.get(f"/api/v1/bookings/{second['id']}").json()["status"] == "PENDING_PAYMENT"
     assert client.get("/api/v1/admin/payments", params={"status": "PENDING_VERIFICATION"}).json()["total"] == 0
+    all_payments = client.get("/api/v1/admin/payments", params={"status": "ALL"})
+    assert all_payments.status_code == 200 and all_payments.json()["total"] == 2
 
 
 def test_ac06_check_in_hanya_untuk_booking_yang_memenuhi_syarat(
@@ -353,6 +400,9 @@ def test_ac10_laporan_dasar(client: TestClient, db_session) -> None:
     assert report["payments"]["verified_count"] == 1
     assert report["payments"]["verified_total"] == "1000000.00"
     assert report["rooms"]["CLEAN"] == 4
+    needing = client.get("/api/v1/admin/bookings/needing-action")
+    assert needing.status_code == 200
+    assert any(item["id"] == second["id"] for item in needing.json())
 
 
 def test_ac11_alur_lengkap_registrasi_sampai_review(client: TestClient, db_session) -> None:
@@ -452,6 +502,13 @@ def test_audit_performa_200_kamar_2000_booking(client: TestClient, db_session) -
     )
     db_session.commit()
 
+    started_home = time.perf_counter()
+    room_types = client.get("/api/v1/room-types")
+    elapsed_home = time.perf_counter() - started_home
+    assert room_types.status_code == 200 and len(room_types.json()) >= 2
+    print(f"AUDIT-PERF katalog beranda: {elapsed_home:.3f}s")
+    assert elapsed_home < 2.0, f"Katalog beranda memakan {elapsed_home:.2f}s"
+
     started = time.perf_counter()
     response = client.get(
         "/api/v1/availability",
@@ -461,6 +518,7 @@ def test_audit_performa_200_kamar_2000_booking(client: TestClient, db_session) -
     assert response.status_code == 200, response.text
     print(f"AUDIT-PERF availability: {elapsed:.3f}s")
     assert elapsed < 2.0, f"Availability memakan {elapsed:.2f}s"
+
     started = time.perf_counter()
     admin_page = client.get("/api/v1/admin/bookings", params={"page": 1, "page_size": 20})
     elapsed_admin = time.perf_counter() - started

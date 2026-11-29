@@ -24,6 +24,13 @@ class BookingStatus(StrEnum):
     CANCELLED = "CANCELLED"
 
 
+BLOCKING_BOOKING_STATUSES: tuple[str, ...] = (
+    BookingStatus.PENDING_PAYMENT.value,
+    BookingStatus.CONFIRMED.value,
+    BookingStatus.CHECKED_IN.value,
+)
+
+
 class PaymentStatus(StrEnum):
     UNPAID = "UNPAID"
     PENDING_VERIFICATION = "PENDING_VERIFICATION"

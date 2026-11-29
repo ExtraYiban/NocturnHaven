@@ -23,7 +23,7 @@ export async function SiteHeader() {
           </Link>
           {user?.role === "GUEST" && (
             <Link href="/bookings" className="min-h-11 px-1 text-slate-600 transition-colors hover:text-navy">
-              Reservasi
+              Reservasi Saya
             </Link>
           )}
           {user?.role === "ADMIN" && (

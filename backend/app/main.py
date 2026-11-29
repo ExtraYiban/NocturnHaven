@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -41,6 +43,40 @@ def error_response(code: str, message: str, fields: list[dict[str, str]], status
     )
 
 
+def localized_validation_message(message: str) -> str:
+    """Terjemahkan pesan Pydantic/FastAPI agar seluruh error tampil Bahasa Indonesia."""
+    if message.startswith("Value error, "):
+        return message.removeprefix("Value error, ")
+
+    lowered = message.lower()
+    if lowered.startswith("field required"):
+        return "Kolom ini wajib diisi"
+    if "valid date" in lowered or "invalid date" in lowered:
+        return "Format tanggal tidak valid. Gunakan YYYY-MM-DD"
+    if "valid integer" in lowered:
+        return "Harus berupa bilangan bulat"
+    if "valid string" in lowered:
+        return "Harus berupa teks"
+    if "extra inputs" in lowered:
+        return "Input tidak dikenal"
+    if "pattern mismatch" in lowered or "should match pattern" in lowered:
+        return "Format tidak sesuai"
+    if "not a valid email" in lowered:
+        return "Masukkan alamat email yang valid"
+    if "greater than 0" in lowered:
+        return "Harus lebih dari 0"
+    for phrase, label in (
+        ("greater than or equal to", "Minimal"),
+        ("less than or equal to", "Maksimal"),
+        ("at least", "Minimal"),
+        ("at most", "Maksimal"),
+    ):
+        if phrase in lowered:
+            number = re.search(r"\d+", message)
+            return f"{label} {number.group()}" if number else "Nilai tidak sesuai rentang"
+    return "Input tidak valid"
+
+
 @app.exception_handler(DomainError)
 def domain_error_handler(_: Request, exc: DomainError) -> JSONResponse:
     return error_response(exc.code, exc.message, exc.fields, exc.http_status)
@@ -54,7 +90,7 @@ def validation_error_handler(_: Request, exc: RequestValidationError) -> JSONRes
         fields.append(
             {
                 "field": location[-1] if location else "form",
-                "message": str(item.get("msg", "Input tidak valid")),
+                "message": localized_validation_message(str(item.get("msg", "Input tidak valid"))),
             }
         )
     return error_response(

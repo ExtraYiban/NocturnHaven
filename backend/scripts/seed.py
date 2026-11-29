@@ -29,8 +29,8 @@ hasher = Argon2PasswordHasher()
 clock = HotelClock(settings.hotel_timezone)
 
 ROOM_TYPES = [
-    ("Deluxe", "Kamar nyaman dengan jendela menghadap kota.", 2, "650000.00"),
-    ("Premier", "Ruang lebih luas dengan meja kerja.", 3, "950000.00"),
+    ("Standard", "Kamar nyaman dengan fasilitas dasar lengkap.", 2, "650000.00"),
+    ("Deluxe", "Ruang lebih luas dengan jendela menghadap kota.", 3, "950000.00"),
     ("Suite", "Ruang keluarga terpisah dan pemandangan kota.", 4, "1500000.00"),
 ]
 ROOM_NUMBERS = ["201", "202", "203", "204", "301", "302", "303", "304", "401", "402", "403", "404"]
@@ -71,7 +71,7 @@ def seed(session: Session) -> None:
 
     rooms: dict[str, Room] = {}
     for index, number in enumerate(ROOM_NUMBERS):
-        type_name = "Deluxe" if number.startswith("2") else "Premier" if number.startswith("3") else "Suite"
+        type_name = "Standard" if number.startswith("2") else "Deluxe" if number.startswith("3") else "Suite"
         room = Room.create(room_number=number, room_type=types[type_name])
         if number in {"204", "404"}:
             room.set_maintenance()

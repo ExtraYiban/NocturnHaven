@@ -11,6 +11,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field, Select, TextArea, TextInput } from "@/components/ui/field";
 import { StatusBadge } from "@/components/ui/badge";
 import { ErrorState, LoadingState } from "@/components/ui/states";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { api, errorMessage, fieldErrors } from "@/lib/api/client";
 import { formatDate, formatIDR } from "@/lib/format";
 import type { Booking, BookingStatus, Role } from "@/lib/api/types";
@@ -233,32 +234,38 @@ export function BookingDetail({ id, role }: { id: number; role: Role }) {
               <p className="mt-2 text-sm text-slate-600">
                 Gunakan tombol di bawah sesuai tahap reservasi yang telah terpenuhi.
               </p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  disabled={!booking.actions.check_in.allowed || adminAction.isPending}
-                  onClick={() => adminAction.mutate("check_in")}
-                  className="inline-flex min-h-11 items-center rounded-lg bg-navy px-5 text-sm font-medium text-white transition-colors hover:bg-navy-mid disabled:opacity-40"
-                >
-                  Check-in
-                </button>
-                <button
-                  type="button"
-                  disabled={!booking.actions.check_out.allowed || adminAction.isPending}
-                  onClick={() => adminAction.mutate("check_out")}
-                  className="inline-flex min-h-11 items-center rounded-lg border border-slate-line px-5 text-sm text-navy transition-colors hover:bg-slate-canvas disabled:opacity-40"
-                >
-                  Check-out
-                </button>
-              </div>
-              {!booking.actions.check_in.allowed && booking.actions.check_in.reason && (
-                <p className="mt-4 text-xs text-slate-500">
-                  Check-in: {booking.actions.check_in.reason}
-                </p>
+              {booking.status === "CONFIRMED" && (
+                <div className="mt-5 space-y-3">
+                  <button
+                    type="button"
+                    disabled={!booking.actions.check_in.allowed || adminAction.isPending}
+                    onClick={() => adminAction.mutate("check_in")}
+                    className="inline-flex min-h-11 items-center rounded-lg bg-navy px-5 text-sm font-medium text-white transition-colors hover:bg-navy-mid disabled:opacity-40"
+                  >
+                    Check-in
+                  </button>
+                  {!booking.actions.check_in.allowed && booking.actions.check_in.reason && (
+                    <p className="text-xs text-slate-500">
+                      Check-in: {booking.actions.check_in.reason}
+                    </p>
+                  )}
+                </div>
               )}
-              {!booking.actions.check_out.allowed && booking.actions.check_out.reason && (
-                <p className="mt-1 text-xs text-slate-500">
-                  Check-out: {booking.actions.check_out.reason}
+              {booking.status === "CHECKED_IN" && (
+                <div className="mt-5">
+                  <button
+                    type="button"
+                    disabled={!booking.actions.check_out.allowed || adminAction.isPending}
+                    onClick={() => adminAction.mutate("check_out")}
+                    className="inline-flex min-h-11 items-center rounded-lg border border-slate-line px-5 text-sm text-navy transition-colors hover:bg-slate-canvas disabled:opacity-40"
+                  >
+                    Check-out
+                  </button>
+                </div>
+              )}
+              {booking.status !== "CONFIRMED" && booking.status !== "CHECKED_IN" && (
+                <p className="mt-4 text-sm text-slate-500">
+                  {booking.actions.check_in.reason || booking.actions.check_out.reason || "Tidak ada tindakan operasional untuk status ini."}
                 </p>
               )}
               <p aria-live="polite" className="sr-live">
@@ -299,7 +306,11 @@ export function BookingDetail({ id, role }: { id: number; role: Role }) {
       <ConfirmDialog
         open={cancelOpen}
         title="Batalkan reservasi?"
-        description="Status reservasi akan berubah menjadi dibatalkan dan kamar kembali tersedia. Tindakan ini tidak dapat dibatalkan."
+        description={
+          booking.status === "CONFIRMED"
+            ? "Pengembalian dana tidak diproses oleh sistem. Status reservasi akan berubah menjadi dibatalkan dan kamar kembali tersedia."
+            : "Status reservasi akan berubah menjadi dibatalkan dan kamar kembali tersedia. Tindakan ini tidak dapat dibatalkan."
+        }
         confirmLabel="Ya, batalkan"
         destructive
         onCancel={() => setCancelOpen(false)}
@@ -371,14 +382,37 @@ function PaymentPanel({
       )}
 
       {payment?.proof_available && (
-        <a
-          href={api.proofUrl(payment.id)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 inline-flex min-h-11 items-center text-navy underline underline-offset-4"
-        >
-          Lihat bukti pembayaran
-        </a>
+        <div className="mt-4 space-y-3">
+          <a
+            href={api.proofUrl(payment.id)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center text-navy underline underline-offset-4"
+          >
+            Lihat bukti pembayaran
+          </a>
+          <details className="rounded-lg border border-slate-line bg-slate-canvas p-3">
+            <summary className="cursor-pointer text-sm font-medium text-navy">
+              Pratinjau bukti
+            </summary>
+            <div className="mt-3 overflow-hidden rounded-lg border border-slate-line bg-white">
+              {payment.proof_mime?.startsWith("image/") ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={api.proofUrl(payment.id)}
+                  alt="Pratinjau bukti pembayaran"
+                  className="max-h-80 w-full object-contain"
+                />
+              ) : (
+                <iframe
+                  src={api.proofUrl(payment.id)}
+                  title="Pratinjau bukti pembayaran"
+                  className="h-80 w-full"
+                />
+              )}
+            </div>
+          </details>
+        </div>
       )}
 
       {canSubmit && <PaymentForm bookingId={booking.id} instructions={booking.payment_instructions} />}
@@ -399,6 +433,7 @@ function PaymentForm({
   instructions: Record<string, string>;
 }) {
   const queryClient = useQueryClient();
+  const hydrated = useHydrated();
   const [success, setSuccess] = useState(false);
   const {
     register,
@@ -409,6 +444,7 @@ function PaymentForm({
     formState: { errors },
   } = useForm<PaymentValues>({
     resolver: zodResolver(paymentSchema),
+    mode: "onBlur",
     defaultValues: { method: "BANK_TRANSFER", proof: null },
   });
   const [method, setMethod] = useState<PaymentValues["method"]>("BANK_TRANSFER");
@@ -470,6 +506,7 @@ function PaymentForm({
           <Field label="Bukti pembayaran" name="proof" error={errors.proof?.message}>
             <TextInput
               id="proof"
+              name="proof"
               type="file"
               accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
               onChange={(event) => setValue("proof", event.target.files?.[0] ?? null, { shouldValidate: true })}
@@ -490,8 +527,8 @@ function PaymentForm({
 
       <button
         type="submit"
-        disabled={mutation.isPending}
-        className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] disabled:opacity-60"
+        disabled={!hydrated || mutation.isPending}
+        className={`mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] ${mutation.isPending ? "opacity-60" : ""}`}
       >
         {mutation.isPending ? "Mengirim..." : "Kirim pembayaran"}
       </button>
@@ -504,6 +541,7 @@ function PaymentForm({
 
 function ReviewPanel({ id, onSaved }: { id: number; onSaved: () => void }) {
   const queryClient = useQueryClient();
+  const hydrated = useHydrated();
   const {
     register,
     handleSubmit,
@@ -512,6 +550,7 @@ function ReviewPanel({ id, onSaved }: { id: number; onSaved: () => void }) {
     formState: { errors },
   } = useForm<ReviewValues>({
     resolver: zodResolver(reviewSchema),
+    mode: "onBlur",
     defaultValues: { rating: 5, comment: "" },
   });
   const [rating, setRating] = useState(5);
@@ -571,8 +610,8 @@ function ReviewPanel({ id, onSaved }: { id: number; onSaved: () => void }) {
       )}
       <button
         type="submit"
-        disabled={mutation.isPending}
-        className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] disabled:opacity-60"
+        disabled={!hydrated || mutation.isPending}
+        className={`mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] ${mutation.isPending ? "opacity-60" : ""}`}
       >
         {mutation.isPending ? "Mengirim..." : "Kirim ulasan"}
       </button>

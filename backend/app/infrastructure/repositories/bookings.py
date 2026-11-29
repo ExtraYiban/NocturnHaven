@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections import defaultdict
+from collections.abc import Sequence
 from datetime import date
 
 from sqlalchemy import func, or_, select
@@ -10,9 +12,12 @@ from app.domain.entities.room import Room
 from app.domain.entities.user import Guest
 from app.domain.ports.repositories import IBookingReader, IBookingWriter
 from app.domain.value_objects.date_range import DateRange
-from app.domain.value_objects.enums import BookingStatus, PaymentStatus
+from app.domain.value_objects.enums import (
+    BLOCKING_BOOKING_STATUSES as BLOCKING_STATUSES,
+    BookingStatus,
+    PaymentStatus,
+)
 from app.infrastructure.repositories.base import SqlAlchemyRepository
-from app.infrastructure.repositories.rooms import BLOCKING_STATUSES
 
 
 class SqlAlchemyBookingRepository(SqlAlchemyRepository[Booking], IBookingReader, IBookingWriter):
@@ -109,6 +114,22 @@ class SqlAlchemyBookingRepository(SqlAlchemyRepository[Booking], IBookingReader,
             )
         ).all()
         return tuple(DateRange(start, end) for start, end in rows)
+
+    def list_ranges_for_rooms(
+        self, room_ids: Sequence[int], blocking: tuple[str, ...]
+    ) -> dict[int, tuple[DateRange, ...]]:
+        if not room_ids:
+            return {}
+        rows = self.session.execute(
+            select(Booking.room_id, Booking.check_in_date, Booking.check_out_date).where(
+                Booking.room_id.in_(room_ids),
+                Booking._status.in_(blocking or BLOCKING_STATUSES),
+            )
+        ).all()
+        grouped: dict[int, list[DateRange]] = defaultdict(list)
+        for room_id, start, end in rows:
+            grouped[room_id].append(DateRange(start, end))
+        return {room_id: tuple(ranges) for room_id, ranges in grouped.items()}
 
     def count_by_status(self) -> dict[str, int]:
         rows = self.session.execute(

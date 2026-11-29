@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Trash2 } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -12,21 +13,43 @@ import { Drawer } from "@/components/ui/drawer";
 import { Field, Select, TextInput } from "@/components/ui/field";
 import { StatusBadge } from "@/components/ui/badge";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
-import { api, errorMessage } from "@/lib/api/client";
-import { formatIDR } from "@/lib/format";
+import { api, errorMessage, fieldErrors } from "@/lib/api/client";
+import { formatIDR, statusLabel } from "@/lib/format";
 import type { Room, RoomStatus } from "@/lib/api/types";
 import { roomSchema, type RoomValues } from "@/lib/validations/forms";
 
 type Editor = { mode: "create" | "edit"; item?: Room } | null;
 const STATUSES: RoomStatus[] = ["CLEAN", "DIRTY", "MAINTENANCE"];
+const VALID_STATUSES = new Set<string>(STATUSES);
 
 export function RoomsPanel() {
   const queryClient = useQueryClient();
+  const searchParams = useSearchParams();
+  const paramStatus = searchParams.get("status") ?? "";
+  const initialStatus: RoomStatus | "" = VALID_STATUSES.has(paramStatus)
+    ? (paramStatus as RoomStatus)
+    : "";
+  const [statusFilter, setStatusFilter] = useState<RoomStatus | "">(initialStatus);
   const [editor, setEditor] = useState<Editor>(null);
   const [deleting, setDeleting] = useState<Room | null>(null);
   const [message, setMessage] = useState("");
   const rooms = useQuery({ queryKey: ["admin-rooms"], queryFn: () => api.adminRooms() });
   const types = useQuery({ queryKey: ["room-types"], queryFn: () => api.roomTypes() });
+
+  const form = useForm<RoomValues>({
+    resolver: zodResolver(roomSchema),
+    mode: "onBlur",
+    defaultValues: { room_number: "", room_type_id: 0, status: "CLEAN" },
+  });
+
+  const invalidateCatalog = () => {
+    void queryClient.invalidateQueries({ queryKey: ["admin-rooms"] });
+    void queryClient.invalidateQueries({ queryKey: ["rooms"] });
+    void queryClient.invalidateQueries({ queryKey: ["availability"] });
+    void queryClient.invalidateQueries({ queryKey: ["admin-report"] });
+    void queryClient.invalidateQueries({ queryKey: ["admin-bookings"] });
+    void refreshRoomTypes();
+  };
 
   const mutation = useMutation({
     mutationFn: ({ mode, id, values }: { mode: "create" | "edit"; id?: number; values: RoomValues }) =>
@@ -34,11 +57,29 @@ export function RoomsPanel() {
     onSuccess: (_data, variables) => {
       setEditor(null);
       setMessage(variables.mode === "create" ? "Kamar berhasil ditambahkan." : "Kamar berhasil diperbarui.");
-      void queryClient.invalidateQueries({ queryKey: ["admin-rooms"] });
-      void queryClient.invalidateQueries({ queryKey: ["rooms"] });
-      void queryClient.invalidateQueries({ queryKey: ["availability"] });
-      void queryClient.invalidateQueries({ queryKey: ["admin-report"] });
-      void refreshRoomTypes();
+      invalidateCatalog();
+    },
+    onError: (error: unknown) => {
+      const mapped = fieldErrors(error);
+      for (const [field, msg] of Object.entries(mapped)) {
+        if (field === "room_number" || field === "room_type_id" || field === "status") {
+          form.setError(field, { message: msg });
+        }
+      }
+      form.setError("root", { message: errorMessage(error) });
+    },
+  });
+
+  const quickStatus = useMutation({
+    mutationFn: ({ room, status }: { room: Room; status: RoomStatus }) =>
+      api.updateRoom(room.id, {
+        room_number: room.room_number,
+        room_type_id: room.room_type_id,
+        status,
+      }),
+    onSuccess: (updated) => {
+      setMessage(`Status kamar ${updated.room_number} berhasil diubah menjadi ${statusLabel(updated.status)}.`);
+      invalidateCatalog();
     },
     onError: (error: unknown) => setMessage(errorMessage(error)),
   });
@@ -48,20 +89,12 @@ export function RoomsPanel() {
     onSuccess: () => {
       setDeleting(null);
       setMessage("Kamar berhasil dihapus.");
-      void queryClient.invalidateQueries({ queryKey: ["admin-rooms"] });
-      void queryClient.invalidateQueries({ queryKey: ["rooms"] });
-      void queryClient.invalidateQueries({ queryKey: ["availability"] });
-      void refreshRoomTypes();
+      invalidateCatalog();
     },
     onError: (error: unknown) => {
       setDeleting(null);
       setMessage(errorMessage(error));
     },
-  });
-
-  const form = useForm<RoomValues>({
-    resolver: zodResolver(roomSchema),
-    defaultValues: { room_number: "", room_type_id: 0, status: "CLEAN" },
   });
 
   useEffect(() => {
@@ -74,6 +107,10 @@ export function RoomsPanel() {
     });
     form.clearErrors();
   }, [editor, form, types.data]);
+
+  const filteredRooms = (rooms.data ?? []).filter((room) =>
+    statusFilter ? room.status === statusFilter : true,
+  );
 
   return (
     <div>
@@ -98,6 +135,25 @@ export function RoomsPanel() {
         </button>
       </div>
 
+      <div className="mt-8 flex flex-wrap items-end justify-between gap-4 rounded-xl border border-slate-line bg-surface p-5">
+        <label htmlFor="room-status-filter" className="flex flex-col gap-2 text-sm font-medium text-slate-700">
+          Filter kondisi
+          <Select
+            id="room-status-filter"
+            name="room-status-filter"
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value as RoomStatus | "")}
+            className="w-64"
+          >
+            <option value="">Semua kondisi</option>
+            {STATUSES.map((status) => (
+              <option key={status} value={status}>{statusLabel(status)}</option>
+            ))}
+          </Select>
+        </label>
+        {rooms.data && <p className="text-sm tabular-nums text-slate-500">{filteredRooms.length} kamar</p>}
+      </div>
+
       <p aria-live="polite" className={`mt-4 text-sm ${message.includes("berhasil") ? "text-success" : "text-danger"}`}>
         {message}
       </p>
@@ -108,15 +164,22 @@ export function RoomsPanel() {
           <ErrorState message={errorMessage(rooms.error)} onRetry={() => void rooms.refetch()} />
         </div>
       )}
-      {rooms.isSuccess && rooms.data.length === 0 && (
+      {rooms.isSuccess && filteredRooms.length === 0 && (
         <div className="mt-8">
-          <EmptyState title="Belum ada kamar" description="Tambahkan unit kamar setelah tipe kamar tersedia." />
+          <EmptyState
+            title={rooms.data.length === 0 ? "Belum ada kamar" : "Tidak ada kamar pada kondisi ini"}
+            description={
+              rooms.data.length === 0
+                ? "Tambahkan unit kamar setelah tipe kamar tersedia."
+                : "Pilih kondisi lain untuk melihat seluruh unit kamar."
+            }
+          />
         </div>
       )}
 
-      {rooms.data && rooms.data.length > 0 && (
+      {filteredRooms.length > 0 && (
         <div className="mt-8 overflow-x-auto rounded-xl border border-slate-line bg-surface">
-          <table className="w-full min-w-[760px] border-collapse text-sm">
+          <table className="w-full min-w-[820px] border-collapse text-sm">
             <thead className="bg-slate-canvas text-left text-xs text-slate-500">
               <tr>
                 <th scope="col" className="px-5 py-4 font-medium">Nomor</th>
@@ -124,17 +187,36 @@ export function RoomsPanel() {
                 <th scope="col" className="px-5 py-4 font-medium">Kapasitas</th>
                 <th scope="col" className="px-5 py-4 text-right font-medium">Harga</th>
                 <th scope="col" className="px-5 py-4 font-medium">Status</th>
+                <th scope="col" className="px-5 py-4 font-medium">Ubah cepat</th>
                 <th scope="col" className="px-5 py-4 text-right font-medium">Aksi</th>
               </tr>
             </thead>
             <tbody>
-              {rooms.data.map((room) => (
+              {filteredRooms.map((room) => (
                 <tr key={room.id} className="border-t border-slate-line">
                   <td className="px-5 py-4 font-medium text-navy">{room.room_number}</td>
                   <td className="px-5 py-4 text-slate-600">{room.room_type_name}</td>
                   <td className="px-5 py-4 tabular-nums text-slate-600">{room.capacity} tamu</td>
                   <td className="px-5 py-4 text-right tabular-nums text-navy">{formatIDR(room.price_per_night)}</td>
                   <td className="px-5 py-4"><StatusBadge status={room.status} /></td>
+                  <td className="px-5 py-4">
+                    <Select
+                      aria-label={`Ubah status cepat kamar ${room.room_number}`}
+                      value={room.status}
+                      disabled={quickStatus.isPending}
+                      onChange={(event) => {
+                        const nextStatus = event.target.value as RoomStatus;
+                        if (nextStatus !== room.status) {
+                          quickStatus.mutate({ room, status: nextStatus });
+                        }
+                      }}
+                      className="w-44"
+                    >
+                      {STATUSES.map((status) => (
+                        <option key={status} value={status}>{statusLabel(status)}</option>
+                      ))}
+                    </Select>
+                  </td>
                   <td className="px-5 py-4 text-right">
                     <div className="flex justify-end gap-2">
                       <button
@@ -194,12 +276,12 @@ export function RoomsPanel() {
           <Field label="Status kamar" name="status" error={form.formState.errors.status?.message}>
             <Select id="status" {...form.register("status")}>
               {STATUSES.map((status) => (
-                <option key={status} value={status}>{status === "CLEAN" ? "Bersih" : status === "DIRTY" ? "Perlu dibersihkan" : "Perawatan"}</option>
+                <option key={status} value={status}>{statusLabel(status)}</option>
               ))}
             </Select>
           </Field>
-          {message && !message.includes("berhasil") && (
-            <p role="alert" className="text-sm text-danger">{message}</p>
+          {form.formState.errors.root?.message && (
+            <p role="alert" className="text-sm text-danger">{form.formState.errors.root.message}</p>
           )}
           <button
             type="submit"

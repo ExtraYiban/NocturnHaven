@@ -8,14 +8,8 @@ from app.domain.entities.room import Room
 from app.domain.entities.room_type import RoomType
 from app.domain.ports.repositories import IRoomRepository
 from app.domain.value_objects.date_range import DateRange
-from app.domain.value_objects.enums import BookingStatus, RoomStatus
+from app.domain.value_objects.enums import BLOCKING_BOOKING_STATUSES as BLOCKING_STATUSES, RoomStatus
 from app.infrastructure.repositories.base import SqlAlchemyRepository
-
-BLOCKING_STATUSES = (
-    BookingStatus.PENDING_PAYMENT.value,
-    BookingStatus.CONFIRMED.value,
-    BookingStatus.CHECKED_IN.value,
-)
 
 
 class SqlAlchemyRoomRepository(SqlAlchemyRepository[Room], IRoomRepository):

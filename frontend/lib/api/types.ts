@@ -65,6 +65,7 @@ export interface Payment {
   method_label: string;
   status: PaymentStatus;
   proof_available: boolean;
+  proof_mime?: string | null;
   verified_at: string | null;
   instructions: string;
   booking_summary: PaymentBookingSummary | null;
@@ -81,6 +82,8 @@ export interface Review {
 export interface Booking {
   id: number;
   guest_id: number;
+  guest_name: string;
+  guest_email: string;
   room: Room;
   check_in_date: string;
   check_out_date: string;

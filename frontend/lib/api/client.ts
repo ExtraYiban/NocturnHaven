@@ -100,7 +100,7 @@ export const api = {
     }),
   adminPayments: (params: { status?: string; page?: number } = {}) => {
     const query = new URLSearchParams();
-    query.set("status", params.status ?? "PENDING_VERIFICATION");
+    query.set("status", params.status === "" ? "ALL" : (params.status ?? "PENDING_VERIFICATION"));
     query.set("page", String(params.page ?? 1));
     query.set("page_size", "10");
     return apiFetch<Page<Payment>>(`/admin/payments?${query}`);
@@ -118,6 +118,7 @@ export const api = {
     query.set("page_size", "10");
     return apiFetch<Page<Booking>>(`/admin/bookings?${query}`);
   },
+  adminNeedingAction: () => apiFetch<Booking[]>("/admin/bookings/needing-action"),
   checkIn: (id: number) =>
     apiFetch<Booking>(`/admin/bookings/${id}/check-in`, { method: "POST" }),
   checkOut: (id: number) =>

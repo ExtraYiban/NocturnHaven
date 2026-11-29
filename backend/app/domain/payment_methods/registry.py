@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-from app.core.config import Settings
 from app.core.exceptions import ValidationError
-from app.domain.payment_methods.base import PaymentMethod
+from app.domain.payment_methods.base import PaymentConfig, PaymentMethod
 from app.domain.payment_methods.bank_transfer import BankTransfer
 from app.domain.payment_methods.cash import Cash
 from app.domain.payment_methods.ewallet import EWallet
@@ -24,7 +23,7 @@ def method_for(code: PaymentMethodCode) -> PaymentMethod:
         raise ValidationError("Metode pembayaran tidak dikenal") from exc
 
 
-def instructions_for(code: PaymentMethodCode, settings: Settings) -> str:
+def instructions_for(code: PaymentMethodCode, settings: PaymentConfig) -> str:
     """Teks yang ditampilkan Guest, sumbernya konfigurasi hotel."""
     return method_for(code).instructions(
         bank_name=settings.bank_name,
@@ -34,5 +33,5 @@ def instructions_for(code: PaymentMethodCode, settings: Settings) -> str:
     )
 
 
-def all_instructions(settings: Settings) -> dict[str, str]:
+def all_instructions(settings: PaymentConfig) -> dict[str, str]:
     return {method.code.value: instructions_for(method.code, settings) for method in SELECTABLE_METHODS}

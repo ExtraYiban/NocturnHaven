@@ -17,6 +17,7 @@ from app.application.services.reviews import ReviewService
 from app.core.container import Container, get_container
 from app.core.exceptions import AuthenticationError, PermissionDeniedError
 from app.domain.entities.user import User
+from app.domain.ports.services import PaymentVerifier
 from app.domain.value_objects.enums import Role
 from app.infrastructure.db.session import SessionLocal
 
@@ -47,6 +48,10 @@ def payment_service(container: ContainerDep, factory: SessionFactory) -> Payment
     return container.payments(factory)
 
 
+def payment_verifier(container: ContainerDep, factory: SessionFactory) -> PaymentVerifier:
+    return container.payments(factory)
+
+
 def review_service(container: ContainerDep, factory: SessionFactory) -> ReviewService:
     return container.reviews(factory)
 
@@ -63,6 +68,7 @@ AuthServiceDep = Annotated[AuthService, Depends(auth_service)]
 CatalogServiceDep = Annotated[CatalogService, Depends(catalog_service)]
 BookingServiceDep = Annotated[BookingService, Depends(booking_service)]
 PaymentServiceDep = Annotated[PaymentService, Depends(payment_service)]
+PaymentVerifierDep = Annotated[PaymentVerifier, Depends(payment_verifier)]
 ReviewServiceDep = Annotated[ReviewService, Depends(review_service)]
 ReportServiceDep = Annotated[ReportService, Depends(report_service)]
 UserServiceDep = Annotated[UserService, Depends(user_service)]

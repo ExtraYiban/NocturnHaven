@@ -8,11 +8,13 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Field, TextInput } from "@/components/ui/field";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { fromISODate, toISODate } from "@/lib/format";
 import { searchSchema, type SearchValues } from "@/lib/validations/forms";
 
 export function SearchForm() {
   const router = useRouter();
+  const hydrated = useHydrated();
   const today = new Date();
   const initial = {
     check_in: toISODate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)),
@@ -31,6 +33,7 @@ export function SearchForm() {
     formState: { errors },
   } = useForm<SearchValues>({
     resolver: zodResolver(searchSchema),
+    mode: "onBlur",
     defaultValues: initial,
   });
 
@@ -108,6 +111,7 @@ export function SearchForm() {
 
       <button
         type="submit"
+        disabled={!hydrated}
         className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f]"
       >
         Lihat kamar tersedia

@@ -71,6 +71,8 @@ export function BookingList() {
           <EmptyState
             title="Belum ada reservasi"
             description="Cari kamar yang tersedia untuk membuat reservasi pertama Anda."
+            actionLabel="Cari kamar"
+            actionHref="/"
           />
         )}
       </div>

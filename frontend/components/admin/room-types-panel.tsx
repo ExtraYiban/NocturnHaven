@@ -11,7 +11,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Drawer } from "@/components/ui/drawer";
 import { Field, TextArea, TextInput } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
-import { api, errorMessage } from "@/lib/api/client";
+import { api, errorMessage, fieldErrors } from "@/lib/api/client";
 import { formatIDR } from "@/lib/format";
 import type { RoomType } from "@/lib/api/types";
 import { roomTypeSchema, type RoomTypeValues } from "@/lib/validations/forms";
@@ -25,6 +25,12 @@ export function RoomTypesPanel() {
   const [message, setMessage] = useState("");
   const query = useQuery({ queryKey: ["room-types"], queryFn: () => api.roomTypes() });
 
+  const form = useForm<RoomTypeValues>({
+    resolver: zodResolver(roomTypeSchema),
+    mode: "onBlur",
+    defaultValues: { name: "", description: "", capacity: 2, price_per_night: 500000 },
+  });
+
   const mutation = useMutation({
     mutationFn: ({ mode, id, values }: { mode: "create" | "edit"; id?: number; values: RoomTypeValues }) =>
       mode === "create" ? api.createRoomType(values) : api.updateRoomType(id ?? 0, values),
@@ -35,7 +41,15 @@ export function RoomTypesPanel() {
       void queryClient.invalidateQueries({ queryKey: ["rooms"] });
       void refreshRoomTypes();
     },
-    onError: (error: unknown) => setMessage(errorMessage(error)),
+    onError: (error: unknown) => {
+      const mapped = fieldErrors(error);
+      for (const [field, msg] of Object.entries(mapped)) {
+        if (field === "name" || field === "description" || field === "capacity" || field === "price_per_night") {
+          form.setError(field, { message: msg });
+        }
+      }
+      form.setError("root", { message: errorMessage(error) });
+    },
   });
 
   const remove = useMutation({
@@ -50,11 +64,6 @@ export function RoomTypesPanel() {
       setDeleting(null);
       setMessage(errorMessage(error));
     },
-  });
-
-  const form = useForm<RoomTypeValues>({
-    resolver: zodResolver(roomTypeSchema),
-    defaultValues: { name: "", description: "", capacity: 2, price_per_night: 500000 },
   });
 
   useEffect(() => {

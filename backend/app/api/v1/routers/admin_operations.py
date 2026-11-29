@@ -32,6 +32,18 @@ def list_all_bookings(
     )
 
 
+@router.get("/bookings/needing-action", response_model=list[BookingOut])
+def list_needing_action(
+    service: BookingServiceDep,
+    container: ContainerDep,
+    _: AdminUser,
+) -> list[BookingOut]:
+    return [
+        booking_out(b, container.clock.today(), container.settings)
+        for b in service.list_needing_action()
+    ]
+
+
 @router.post("/bookings/{booking_id}/check-in", response_model=BookingOut)
 def check_in(
     booking_id: int, service: BookingServiceDep, container: ContainerDep, _: AdminUser

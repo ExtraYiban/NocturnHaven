@@ -46,17 +46,40 @@ export const bookingSchema = z
   });
 export type BookingValues = z.infer<typeof bookingSchema>;
 
+const MAX_PROOF_BYTES = 2 * 1024 * 1024;
+const ALLOWED_PROOF_TYPES = new Set(["image/jpeg", "image/png", "application/pdf"]);
+const ALLOWED_PROOF_EXTENSIONS = new Set(["jpg", "jpeg", "png", "pdf"]);
+
 export const paymentSchema = z
   .object({
     method: z.enum(["BANK_TRANSFER", "EWALLET", "CASH"]),
     proof: z.instanceof(File).optional().nullable(),
   })
   .superRefine((data, context) => {
-    if (data.method !== "CASH" && !data.proof) {
+    if (data.method === "CASH") return;
+    if (!data.proof) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["proof"],
         message: "Bukti pembayaran wajib diunggah",
+      });
+      return;
+    }
+    const ext = data.proof.name.split(".").pop()?.toLowerCase() ?? "";
+    const validType =
+      ALLOWED_PROOF_TYPES.has(data.proof.type) || ALLOWED_PROOF_EXTENSIONS.has(ext);
+    if (!validType) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["proof"],
+        message: "Bukti harus berupa file JPG, PNG, atau PDF",
+      });
+    }
+    if (data.proof.size > MAX_PROOF_BYTES) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["proof"],
+        message: "Ukuran bukti maksimal 2 MB",
       });
     }
   });

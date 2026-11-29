@@ -60,11 +60,14 @@ class Payment(Entity):
 
         return method_for(self.method_code).label
 
-    def submit(self, method: PaymentMethod, proof: str | None) -> None:
+    def ensure_submittable(self, method: PaymentMethod) -> None:
         if self.status not in (PaymentStatus.UNPAID, PaymentStatus.REJECTED):
             raise BusinessRuleViolation("Pembayaran ini tidak dapat dikirim ulang")
         if method.code == PaymentMethodCode.UNSET:
             raise BusinessRuleViolation("Metode pembayaran belum dipilih")
+
+    def submit(self, method: PaymentMethod, proof: str | None) -> None:
+        self.ensure_submittable(method)
         if method.requires_proof and not proof:
             raise BusinessRuleViolation("Bukti pembayaran wajib diunggah untuk metode ini")
         if not method.requires_proof:

@@ -24,8 +24,11 @@ from app.domain.rules.booking_rules import (
     RoomNotInMaintenanceRule,
 )
 from app.domain.value_objects.date_range import DateRange
-from app.domain.value_objects.enums import BookingStatus, Role, RoomStatus
-from app.infrastructure.repositories.rooms import BLOCKING_STATUSES
+from app.domain.value_objects.enums import (
+    BLOCKING_BOOKING_STATUSES,
+    BookingStatus,
+    Role,
+)
 
 
 class BookingService:
@@ -60,7 +63,7 @@ class BookingService:
             room = uow.rooms.lock_by_id(room_id)
             if room is None:
                 raise NotFoundError("Kamar tidak ditemukan")
-            ranges = uow.bookings.list_ranges_for_room(room_id, BLOCKING_STATUSES)
+            ranges = uow.bookings.list_ranges_for_room(room_id, BLOCKING_BOOKING_STATUSES)
             self._validator.validate(
                 BookingContext(period, guest_count, room, ranges, self._clock.today())
             )

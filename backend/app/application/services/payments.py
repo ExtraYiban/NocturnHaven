@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from app.core.config import Settings
 from app.core.exceptions import (
     BusinessRuleViolation,
     NotFoundError,
@@ -13,8 +12,9 @@ from app.core.exceptions import (
 )
 from app.domain.entities.payment import Payment
 from app.domain.entities.user import Admin, User
-from app.domain.ports.services import Clock, FileStorage, UnitOfWork
+from app.domain.payment_methods.base import PaymentConfig
 from app.domain.payment_methods.registry import SELECTABLE_METHODS, instructions_for, method_for
+from app.domain.ports.services import Clock, FileStorage, PaymentVerifier, UnitOfWork
 from app.domain.value_objects.enums import (
     PaymentMethodCode,
     PaymentStatus,
@@ -30,13 +30,13 @@ ALLOWED_CONTENT_TYPES = {
 }
 
 
-class PaymentService:
+class PaymentService(PaymentVerifier):
     def __init__(
         self,
         uow_factory: Callable[[], UnitOfWork],
         storage: FileStorage,
         clock: Clock,
-        settings: Settings,
+        settings: PaymentConfig,
     ) -> None:
         self._uow_factory = uow_factory
         self._storage = storage
@@ -86,6 +86,7 @@ class PaymentService:
             allowed, reason = payment.booking.may_receive_payment()
             if not allowed:
                 raise BusinessRuleViolation(reason)
+            payment.ensure_submittable(method)
             proof_name = self._storage.save(content, suffix) if suffix else None
             payment.submit(method, proof_name)
             return payment

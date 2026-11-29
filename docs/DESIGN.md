@@ -52,6 +52,6 @@ Audit ulang memakai daftar tanda slop `unslop`, kode komponen, dan tangkapan lay
 | Motion | `scroll-behavior: smooth` pada `<html>` berjalan tanpa tujuan dan memicu peringatan Next.js | Properti dan atribut `data-scroll-behavior` dihapus; navigasi memakai perilaku standar peramban |
 | Ikon | Ikon sidebar Admin untuk `Kamar` dan `Reservasi` tidak menggambarkan labelnya | `BedDouble` untuk Kamar, `CalendarCheck` untuk Reservasi, `LayoutGrid` untuk Tipe kamar; stroke tetap 1.5 |
 | Copy | Dokumen arah desain masih menyebut token lama dan layout split autentikasi | Token dan layout diselaraskan dengan palet serta kartu registrasi yang menjadi acuan |
-| Detail | Status badge memakai empat warna semantik | Dipertahankan karena tiap warna menandakan status berbeda; semuanya hairline dan teks gelap, bukan aksen bersaing |
+| Detail | Status badge memakai warna semantik harmonis beserta ikon lucide 14px stroke 1.5; `LoadingState` memakai bar skeleton statis tanpa `animate-pulse` | Tetap terbaca tanpa mengandalkan warna saja dan tanpa animasi loop |
 
 Checklist akhir: satu ramp netral dengan tiga peran teks, satu emas sebagai aksen, target sentuh ≥44px, `:focus-visible` terlihat, `aria-live` untuk hasil mutasi, tabel dan kartu memakai radius bertingkat, dan seluruh teks tampilan berbahasa Indonesia.

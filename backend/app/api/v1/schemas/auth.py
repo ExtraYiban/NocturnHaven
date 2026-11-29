@@ -108,6 +108,7 @@ class PaymentOut(ORMModel):
     method_label: str
     status: str
     proof_available: bool
+    proof_mime: str | None = None
     verified_at: datetime | None
     instructions: str = ""
     booking_summary: PaymentBookingOut | None = None
@@ -129,6 +130,8 @@ class BookingActionOut(BaseModel):
 class BookingOut(ORMModel):
     id: int
     guest_id: int
+    guest_name: str = ""
+    guest_email: str = ""
     room: RoomSummaryOut
     check_in_date: date
     check_out_date: date

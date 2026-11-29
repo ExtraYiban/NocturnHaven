@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Literal
+
 from fastapi import APIRouter
 from fastapi.responses import Response
 
@@ -9,6 +11,7 @@ from app.api.v1.deps import (
     CurrentUser,
     Pagination,
     PaymentServiceDep,
+    PaymentVerifierDep,
 )
 from app.api.v1.schemas.auth import PaymentOut, PaymentVerificationRequest
 from app.api.v1.schemas.common import Page, page_of
@@ -42,10 +45,11 @@ def list_payments(
     service: PaymentServiceDep,
     container: ContainerDep,
     _: AdminUser,
-    status: PaymentStatus = PaymentStatus.PENDING_VERIFICATION,
+    status: PaymentStatus | Literal["ALL"] | None = PaymentStatus.PENDING_VERIFICATION,
 ) -> Page[PaymentOut]:
     page, page_size = pagination
-    payments, total = service.list_queue(status, page, page_size)
+    status_filter = None if status in (None, "ALL") else status
+    payments, total = service.list_queue(status_filter, page, page_size)
     return page_of([payment_out(p, container.settings) for p in payments], page, page_size, total)
 
 
@@ -53,8 +57,8 @@ def list_payments(
 def verify_payment(
     payment_id: int,
     request: PaymentVerificationRequest,
-    service: PaymentServiceDep,
+    verifier: PaymentVerifierDep,
     container: ContainerDep,
     admin: AdminUser,
 ) -> PaymentOut:
-    return payment_out(service.verify(payment_id, admin, request.decision), container.settings)
+    return payment_out(verifier.verify(payment_id, admin, request.decision), container.settings)

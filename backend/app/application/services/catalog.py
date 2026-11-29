@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from decimal import Decimal
 
-from app.core.exceptions import ConflictError, NotFoundError, ValidationError
+from app.core.exceptions import BusinessRuleViolation, ConflictError, NotFoundError, ValidationError
 from app.domain.entities.room import Room
 from app.domain.entities.room_type import RoomType
 from app.domain.ports.services import Clock, UnitOfWork
@@ -17,7 +17,7 @@ from app.domain.rules.booking_rules import (
     RoomNotInMaintenanceRule,
 )
 from app.domain.value_objects.date_range import DateRange
-from app.domain.value_objects.enums import RoomStatus
+from app.domain.value_objects.enums import BLOCKING_BOOKING_STATUSES, RoomStatus
 from app.domain.value_objects.money import Money
 
 
@@ -62,6 +62,16 @@ class CatalogService:
         self, room_type_id: int, *, name: str, description: str | None,
         capacity: int, price_per_night: Decimal,
     ) -> RoomType:
+        if capacity < 1:
+            raise ValidationError(
+                "Kapasitas minimal satu tamu",
+                fields=[{"field": "capacity", "message": "Kapasitas minimal 1"}],
+            )
+        if price_per_night <= 0:
+            raise ValidationError(
+                "Harga per malam harus lebih dari nol",
+                fields=[{"field": "price_per_night", "message": "Harga harus positif"}],
+            )
         with self._uow_factory() as uow:
             room_type = uow.room_types.get(room_type_id)
             if room_type is None:
@@ -161,19 +171,16 @@ class CatalogService:
             )
         with self._uow_factory() as uow:
             rooms = uow.rooms.list_available(period, guests)
+            ranges_by_room = uow.bookings.list_ranges_for_rooms(
+                [room.id for room in rooms], BLOCKING_BOOKING_STATUSES
+            )
             result: list[Room] = []
             for room in rooms:
-                ranges = uow.bookings.list_ranges_for_room(room.id, self._blocking_statuses())
+                ranges = ranges_by_room.get(room.id, ())
                 ctx = BookingContext(period, guests, room, ranges, self._clock.today())
                 try:
                     self._availability_validator.validate(ctx)
-                except Exception:
+                except BusinessRuleViolation:
                     continue
                 result.append(room)
             return result
-
-    @staticmethod
-    def _blocking_statuses() -> tuple[str, ...]:
-        from app.infrastructure.repositories.rooms import BLOCKING_STATUSES
-
-        return BLOCKING_STATUSES

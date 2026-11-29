@@ -2,9 +2,11 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Drawer } from "@/components/ui/drawer";
 import { Select } from "@/components/ui/field";
 import { StatusBadge } from "@/components/ui/badge";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
@@ -12,23 +14,31 @@ import { api, errorMessage } from "@/lib/api/client";
 import { formatDateShort, formatIDR } from "@/lib/format";
 import type { Payment, PaymentStatus } from "@/lib/api/types";
 
-const STATUS_OPTIONS: { value: PaymentStatus | ""; label: string }[] = [
+const STATUS_OPTIONS: { value: PaymentStatus | "ALL"; label: string }[] = [
   { value: "PENDING_VERIFICATION", label: "Menunggu verifikasi" },
   { value: "VERIFIED", label: "Terverifikasi" },
   { value: "REJECTED", label: "Ditolak" },
   { value: "UNPAID", label: "Belum dibayar" },
-  { value: "", label: "Semua status" },
+  { value: "ALL", label: "Semua status" },
 ];
+
+const VALID_STATUSES = new Set<string>(STATUS_OPTIONS.map((opt) => opt.value));
 
 export function PaymentsPanel() {
   const queryClient = useQueryClient();
-  const [status, setStatus] = useState<PaymentStatus | "">("PENDING_VERIFICATION");
+  const searchParams = useSearchParams();
+  const paramStatus = searchParams.get("status") ?? "";
+  const initialStatus: PaymentStatus | "ALL" = VALID_STATUSES.has(paramStatus)
+    ? (paramStatus as PaymentStatus | "ALL")
+    : "PENDING_VERIFICATION";
+  const [status, setStatus] = useState<PaymentStatus | "ALL">(initialStatus);
   const [page, setPage] = useState(1);
   const [rejecting, setRejecting] = useState<Payment | null>(null);
+  const [previewing, setPreviewing] = useState<Payment | null>(null);
   const [message, setMessage] = useState("");
   const query = useQuery({
     queryKey: ["admin-payments", status, page],
-    queryFn: () => api.adminPayments({ status: status || undefined, page }),
+    queryFn: () => api.adminPayments({ status, page }),
   });
 
   const verify = useMutation({
@@ -36,9 +46,11 @@ export function PaymentsPanel() {
       api.verifyPayment(id, decision),
     onSuccess: (_payment, variables) => {
       setRejecting(null);
+      setPreviewing(null);
       setMessage(variables.decision === "APPROVE" ? "Pembayaran berhasil diverifikasi." : "Pembayaran ditolak.");
       void queryClient.invalidateQueries({ queryKey: ["admin-payments"] });
       void queryClient.invalidateQueries({ queryKey: ["admin-bookings"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin-needing-action"] });
       void queryClient.invalidateQueries({ queryKey: ["admin-report"] });
     },
     onError: (error: unknown) => {
@@ -65,7 +77,7 @@ export function PaymentsPanel() {
             name="payment-status"
             value={status}
             onChange={(event) => {
-              setStatus(event.target.value as PaymentStatus | "");
+              setStatus(event.target.value as PaymentStatus | "ALL");
               setPage(1);
             }}
             className="w-64"
@@ -127,14 +139,23 @@ export function PaymentsPanel() {
 
                   <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-slate-line pt-4 text-sm">
                     {payment.proof_available ? (
-                      <a
-                        href={api.proofUrl(payment.id)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center text-navy underline underline-offset-4"
-                      >
-                        Lihat bukti pembayaran
-                      </a>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewing(payment)}
+                          className="inline-flex min-h-11 items-center rounded-lg border border-slate-line px-4 text-sm text-navy transition-colors hover:bg-slate-canvas"
+                        >
+                          Pratinjau bukti
+                        </button>
+                        <a
+                          href={api.proofUrl(payment.id)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-11 items-center text-navy underline underline-offset-4"
+                        >
+                          Buka di tab baru
+                        </a>
+                      </>
                     ) : (
                       <span className="text-slate-500">Tidak ada bukti untuk metode tunai</span>
                     )}
@@ -197,6 +218,70 @@ export function PaymentsPanel() {
           </nav>
         </>
       )}
+
+      <Drawer
+        open={previewing !== null}
+        title={previewing ? `Bukti pembayaran #${previewing.id}` : "Pratinjau bukti"}
+        description={
+          previewing?.booking_summary
+            ? `${previewing.booking_summary.guest_name} · Kamar ${previewing.booking_summary.room_number} · ${formatIDR(previewing.amount)}`
+            : undefined
+        }
+        onClose={() => setPreviewing(null)}
+      >
+        {previewing && (
+          <div className="space-y-5 text-sm">
+            <div className="overflow-hidden rounded-lg border border-slate-line bg-slate-canvas">
+              {previewing.proof_mime?.startsWith("image/") ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={api.proofUrl(previewing.id)}
+                  alt={`Bukti pembayaran #${previewing.id}`}
+                  className="max-h-96 w-full object-contain"
+                />
+              ) : (
+                <iframe
+                  src={api.proofUrl(previewing.id)}
+                  title={`Bukti pembayaran #${previewing.id}`}
+                  className="h-96 w-full"
+                />
+              )}
+            </div>
+            <a
+              href={api.proofUrl(previewing.id)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center text-navy underline underline-offset-4"
+            >
+              Buka di tab baru
+            </a>
+            {previewing.status === "PENDING_VERIFICATION" && (
+              <div className="flex flex-wrap gap-3 border-t border-slate-line pt-4">
+                <button
+                  type="button"
+                  disabled={verify.isPending}
+                  onClick={() => verify.mutate({ id: previewing.id, decision: "APPROVE" })}
+                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] disabled:opacity-60"
+                >
+                  Setujui
+                </button>
+                <button
+                  type="button"
+                  disabled={verify.isPending}
+                  onClick={() => {
+                    const target = previewing;
+                    setPreviewing(null);
+                    setRejecting(target);
+                  }}
+                  className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg border border-rose-200 px-5 text-sm font-medium text-danger transition-colors hover:bg-rose-50 disabled:opacity-60"
+                >
+                  Tolak
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </Drawer>
 
       <ConfirmDialog
         open={rejecting !== null}

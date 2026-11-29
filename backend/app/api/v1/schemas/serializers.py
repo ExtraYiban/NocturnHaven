@@ -72,6 +72,18 @@ def _loaded(instance: object, attribute: str) -> bool:
     return attribute not in inspect(instance).unloaded
 
 
+def _proof_mime(stored_name: str | None) -> str | None:
+    if not stored_name:
+        return None
+    suffix = stored_name.rsplit(".", 1)[-1].lower()
+    return {
+        "jpg": "image/jpeg",
+        "jpeg": "image/jpeg",
+        "png": "image/png",
+        "pdf": "application/pdf",
+    }.get(suffix)
+
+
 def payment_out(
     payment: Payment, settings: Settings | None = None, booking: Booking | None = None
 ) -> PaymentOut:
@@ -98,6 +110,7 @@ def payment_out(
         method_label=payment.method_label,
         status=payment.status.value,
         proof_available=bool(payment.proof),
+        proof_mime=_proof_mime(payment.proof),
         verified_at=payment.verified_at,
         instructions=instructions,
         booking_summary=summary,
@@ -120,9 +133,12 @@ def booking_out(booking: Booking, today: date, settings: Settings | None = None)
     check_out_ok, check_out_reason = booking.may_check_out()
     review_ok, review_reason = booking.may_review(booking.review is not None)
     payment_ok, payment_reason = booking.may_receive_payment()
+    guest = booking.guest if _loaded(booking, "guest") else None
     return BookingOut(
         id=booking.id,
         guest_id=booking.guest_id,
+        guest_name=guest.name if guest else "",
+        guest_email=guest.email if guest else "",
         room=room_summary_out(booking.room),
         check_in_date=booking.check_in_date,
         check_out_date=booking.check_out_date,

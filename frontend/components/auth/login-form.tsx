@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Field, TextInput } from "@/components/ui/field";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { api, errorMessage, fieldErrors } from "@/lib/api/client";
 import type { User } from "@/lib/api/types";
 import { loginSchema, type LoginValues } from "@/lib/validations/forms";
@@ -19,6 +20,7 @@ function safeDestination(next: string | null, role: User["role"]): string {
 
 export function LoginForm() {
   const router = useRouter();
+  const hydrated = useHydrated();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const [showPassword, setShowPassword] = useState(false);
@@ -114,8 +116,8 @@ export function LoginForm() {
 
       <button
         type="submit"
-        disabled={mutation.isPending}
-        className="mt-1 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] disabled:opacity-60"
+        disabled={!hydrated || mutation.isPending}
+        className={`mt-1 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] ${mutation.isPending ? "opacity-60" : ""}`}
       >
         {mutation.isPending ? "Memeriksa..." : "Masuk"}
       </button>

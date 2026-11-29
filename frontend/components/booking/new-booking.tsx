@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { ErrorState, LoadingState } from "@/components/ui/states";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { api, errorMessage } from "@/lib/api/client";
 import { formatDate, formatIDR, fromISODate } from "@/lib/format";
 import type { BookingValues } from "@/lib/validations/forms";
@@ -22,6 +23,7 @@ interface NewBookingProps {
 
 export function NewBooking({ roomId, checkIn, checkOut, guests }: NewBookingProps) {
   const router = useRouter();
+  const hydrated = useHydrated();
   const rooms = useQuery({ queryKey: ["rooms"], queryFn: () => api.rooms() });
   const room = rooms.data?.find((item) => item.id === roomId);
   const {
@@ -157,16 +159,16 @@ export function NewBooking({ roomId, checkIn, checkOut, guests }: NewBookingProp
             </div>
           </dl>
 
-          {errors.root && (
+          {(errors.root?.message || errors.check_in_date?.message || errors.check_out_date?.message) && (
             <p role="alert" className="mt-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
-              {errors.root.message}
+              {errors.root?.message ?? errors.check_out_date?.message ?? errors.check_in_date?.message}
             </p>
           )}
 
           <button
             type="submit"
-            disabled={mutation.isPending}
-            className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] disabled:opacity-60"
+            disabled={!hydrated || mutation.isPending}
+            className={`mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-gold px-5 text-sm font-medium text-navy transition-colors hover:bg-[#d9b35f] ${mutation.isPending ? "opacity-60" : ""}`}
           >
             {mutation.isPending ? "Membuat reservasi..." : "Buat Reservasi"}
           </button>

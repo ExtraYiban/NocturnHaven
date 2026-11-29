@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 from datetime import date
 from typing import TYPE_CHECKING
 
@@ -104,6 +105,11 @@ class IBookingReader(ABC):
     def list_ranges_for_room(
         self, room_id: int, blocking: tuple[str, ...]
     ) -> tuple[DateRange, ...]: ...
+
+    @abstractmethod
+    def list_ranges_for_rooms(
+        self, room_ids: Sequence[int], blocking: tuple[str, ...]
+    ) -> dict[int, tuple[DateRange, ...]]: ...
 
     @abstractmethod
     def count_by_status(self) -> dict[str, int]: ...
