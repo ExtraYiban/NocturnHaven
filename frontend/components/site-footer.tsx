@@ -1,10 +1,17 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import { AnimatedRoosterLogo } from "@/components/brand/animated-rooster-logo";
+import { SiteFooterGarden } from "@/components/site-footer-garden";
 import type { User } from "@/lib/api/types";
 import { site } from "@/lib/site";
 
 export function SiteFooter({ user }: { user: User | null }) {
+  const pathname = usePathname();
+  const isAuthPage = pathname === "/login" || pathname === "/register";
+
   return (
     <footer className="border-t border-line bg-charcoal text-beige">
       <div className="mx-auto grid w-full max-w-[1440px] gap-10 px-6 py-16 lg:grid-cols-12 lg:px-10">
@@ -37,7 +44,7 @@ export function SiteFooter({ user }: { user: User | null }) {
             <Link href="/my-bookings" className="inline-flex min-h-12 items-center text-sm text-beige/80 hover:text-white">
               Reservasi saya
             </Link>
-          ) : (
+          ) : isAuthPage ? null : (
             <>
               <Link href="/login" className="inline-flex min-h-12 items-center text-sm text-beige/80 hover:text-white">
                 Masuk
@@ -48,6 +55,9 @@ export function SiteFooter({ user }: { user: User | null }) {
             </>
           )}
         </nav>
+      </div>
+      <div className="mx-auto w-full max-w-[1440px] px-6 pb-10 lg:px-10">
+        <SiteFooterGarden />
       </div>
       <div className="border-t border-white/10">
         <p className="mx-auto max-w-[1440px] px-6 py-5 text-sm tracking-[0.04em] text-beige/50 lg:px-10">

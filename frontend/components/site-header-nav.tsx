@@ -25,6 +25,7 @@ interface NavItem {
 export function SiteHeaderNav({ user }: { user: User | null }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const isAuthPage = pathname === "/login" || pathname === "/register";
 
   const items: NavItem[] = [
     { href: "/rooms", label: "Kamar" },
@@ -62,7 +63,7 @@ export function SiteHeaderNav({ user }: { user: User | null }) {
             <span className="hidden text-sm text-ink-muted xl:inline">{user.name}</span>
             <LogoutButton />
           </div>
-        ) : (
+        ) : isAuthPage ? null : (
           <div className="flex items-center gap-5 border-l border-line pl-7">
             <Link href="/login" className={linkClass("/login")}>
               Masuk
@@ -98,7 +99,7 @@ export function SiteHeaderNav({ user }: { user: User | null }) {
                   {item.label}
                 </Link>
               ))}
-              {!user && (
+              {!user && !isAuthPage && (
                 <>
                   <Link href="/login" onClick={() => setMenuOpen(false)} className="min-h-12 border-b border-line py-3 text-base text-charcoal">
                     Masuk
