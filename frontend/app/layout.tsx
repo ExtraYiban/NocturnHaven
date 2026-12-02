@@ -7,6 +7,7 @@ import { Providers } from "@/components/providers";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { currentUser } from "@/lib/api/server";
+import { getSiteConfig } from "@/lib/site";
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
@@ -20,17 +21,28 @@ const inter = Inter({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Nocturn Haven — Hotel butik untuk menginap yang tenang",
-    template: "%s · Nocturn Haven",
-  },
-  description:
-    "Temukan kamar Nocturn Haven, pesan menginap Anda, dan kelola reservasi dalam satu tempat.",
-};
+function safeMetadataBase(url: string): URL {
+  try {
+    return new URL(url);
+  } catch {
+    return new URL("http://localhost:3000");
+  }
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const siteConfig = getSiteConfig();
+  return {
+    metadataBase: safeMetadataBase(siteConfig.url),
+    title: {
+      default: `${siteConfig.name} — Hotel butik untuk menginap yang tenang`,
+      template: `%s · ${siteConfig.name}`,
+    },
+    description: `Temukan kamar ${siteConfig.name}, pesan menginap Anda, dan kelola reservasi dalam satu tempat.`,
+  };
+}
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const user = await currentUser();
+  const [user, siteConfig] = await Promise.all([currentUser(), Promise.resolve(getSiteConfig())]);
 
   return (
     <html
@@ -40,9 +52,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col" suppressHydrationWarning>
-        <Providers>
-          <SiteHeader user={user} />
-          <main className="flex-1">{children}</main>
+        <Providers siteConfig={siteConfig}>
+          <SiteHeader user={user} siteName={siteConfig.name} />
+          <main className="min-w-0 w-full flex-1">{children}</main>
           <SiteFooter user={user} />
         </Providers>
       </body>

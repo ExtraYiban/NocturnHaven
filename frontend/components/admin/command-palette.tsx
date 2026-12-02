@@ -97,7 +97,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         aria-modal="true"
         aria-labelledby="command-palette-title"
         onKeyDown={onKeyDown}
-        className="w-full max-w-xl overflow-hidden rounded-[2px] border-t-4 border-gold bg-white "
+        className="w-full max-w-xl overflow-hidden rounded-[2px] border border-line border-t-4 border-t-gold bg-white shadow-xl"
       >
         <div className="border-b border-line px-5 py-4">
           <h2 id="command-palette-title" className="font-serif text-lg text-charcoal">
@@ -106,7 +106,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           <p className="mt-1 text-sm text-ink-muted">Cari halaman, lalu tekan Enter untuk membuka.</p>
         </div>
         <div className="px-5 py-4">
-          <div className="flex min-h-12 items-center gap-3 rounded-[2px] border border-line px-3">
+          <div className="flex min-h-12 items-center gap-3 rounded-[2px] border border-line bg-white px-3 focus-within:border-gold focus-within:ring-2 focus-within:ring-gold/30">
             <Search size={18} strokeWidth={1.5} className="text-ink-muted" aria-hidden />
             <input
               ref={inputRef}
@@ -120,12 +120,12 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               aria-label="Cari halaman"
               aria-controls="command-palette-results"
               aria-activedescendant={results[active] ? `command-item-${active}` : undefined}
-              className="w-full border-0 bg-transparent text-sm text-charcoal outline-none placeholder:text-ink-muted"
+              className="w-full border-0 bg-transparent text-sm text-charcoal outline-none focus-visible:outline-none placeholder:text-ink-muted"
             />
             <kbd className="rounded border border-line px-2 py-0.5 text-sm text-ink-muted">Esc</kbd>
           </div>
 
-          <div id="command-palette-results" role="listbox" aria-label="Daftar halaman" className="mt-4 max-h-[46vh] overflow-y-auto">
+          <div id="command-palette-results" role="listbox" aria-label="Daftar halaman" className="mt-4 max-h-[54vh] overflow-y-auto pb-2">
             {results.length === 0 ? (
               <p role="status" className="rounded-[2px] bg-ivory px-4 py-6 text-center text-sm text-ink-muted">
                 Tidak ada halaman yang cocok.

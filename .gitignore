@@ -5,9 +5,16 @@ __pycache__/
 proofs/
 *.egg-info/
 .env
+.env.*
+!.env.example
+!.env.production.example
+backups/
 frontend/.next/
 frontend/node_modules/
 docs/VERIFICATION.md.tmp
 frontend/test-results/
 frontend/playwright-report/
 Sistem-Toko-Buku/
+*:Zone.Identifier
+.DS_Store
+Thumbs.db

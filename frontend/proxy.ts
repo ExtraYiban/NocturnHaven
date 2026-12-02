@@ -5,6 +5,14 @@ interface SessionPayload {
   exp?: number;
 }
 
+function getBackendOrigin(): string {
+  return (
+    process.env.API_INTERNAL_ORIGIN ??
+    process.env.BACKEND_ORIGIN ??
+    "http://localhost:8000"
+  ).replace(/\/+$/, "");
+}
+
 function decodeSession(token: string | undefined): SessionPayload | null {
   if (!token) return null;
   try {
@@ -20,11 +28,25 @@ function decodeSession(token: string | undefined): SessionPayload | null {
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+
+  if (pathname === "/api/health") {
+    return NextResponse.next();
+  }
+
+  // Rewrite /api/* secara dinamis saat runtime agar satu image Docker
+  // dapat diarahkan ke BACKEND_ORIGIN mana pun tanpa rebuild.
+  if (pathname.startsWith("/api/")) {
+    const target = new URL(`${pathname}${search}`, getBackendOrigin());
+    return NextResponse.rewrite(target);
+  }
+
   const rawToken = request.cookies.get("hotel_session")?.value;
   const session = decodeSession(rawToken);
   // Cookie kedaluwarsa tidak boleh dianggap sebagai sesi aktif, kalau tidak
   // /login dan /register akan terus dialihkan ke /admin meski sesi sudah berakhir.
-  const isExpired = Boolean(session && typeof session.exp === "number" && session.exp <= Math.floor(Date.now() / 1000));
+  const isExpired = Boolean(
+    session && typeof session.exp === "number" && session.exp <= Math.floor(Date.now() / 1000),
+  );
   const token = rawToken && !isExpired ? rawToken : undefined;
   const role = session?.role ?? null;
   const destination = `${pathname}${search}`;
@@ -36,7 +58,9 @@ export function proxy(request: NextRequest) {
 
   if (pathname.startsWith("/admin")) {
     if (!token) {
-      return respond(NextResponse.redirect(new URL(`/login?next=${encodeURIComponent(destination)}`, request.url)));
+      return respond(
+        NextResponse.redirect(new URL(`/login?next=${encodeURIComponent(destination)}`, request.url)),
+      );
     }
     if (role && role !== "ADMIN") {
       return respond(NextResponse.redirect(new URL("/rooms", request.url)));
@@ -49,7 +73,9 @@ export function proxy(request: NextRequest) {
       pathname.startsWith("/my-bookings")) &&
     !token
   ) {
-    return respond(NextResponse.redirect(new URL(`/login?next=${encodeURIComponent(destination)}`, request.url)));
+    return respond(
+      NextResponse.redirect(new URL(`/login?next=${encodeURIComponent(destination)}`, request.url)),
+    );
   }
 
   if ((pathname === "/login" || pathname === "/register") && role === "ADMIN" && token) {
@@ -61,6 +87,7 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/api/v1/:path*",
     "/admin/:path*",
     "/booking/:path*",
     "/bookings/:path*",

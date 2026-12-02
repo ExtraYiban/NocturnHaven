@@ -36,7 +36,7 @@ def login(
         value=token,
         httponly=True,
         samesite="lax",
-        secure=container.settings.is_production,
+        secure=container.settings.effective_cookie_secure,
         max_age=container.settings.jwt_expire_seconds,
         path="/",
     )
@@ -49,6 +49,12 @@ def me(user: CurrentUser) -> UserOut:
 
 
 @router.post("/logout", response_model=MessageOut)
-def logout(response: Response) -> MessageOut:
-    response.delete_cookie("hotel_session", path="/")
+def logout(response: Response, container: ContainerDep) -> MessageOut:
+    response.delete_cookie(
+        "hotel_session",
+        path="/",
+        httponly=True,
+        samesite="lax",
+        secure=container.settings.effective_cookie_secure,
+    )
     return MessageOut(message="Anda telah keluar dari sesi.")

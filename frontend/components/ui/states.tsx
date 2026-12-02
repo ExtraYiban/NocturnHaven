@@ -7,11 +7,13 @@ export function LoadingState({ label = "Memuat data" }: { label?: string }) {
     <div
       role="status"
       aria-live="polite"
-      className="flex items-center gap-5 rounded-[2px] border border-line bg-white p-6"
+      className="rounded-[2px] border border-line bg-white p-6"
     >
-      <AnimatedRoosterLogo variant="icon" size="sm" decorative />
-      <p className="text-sm text-ink-muted">{label}...</p>
-      <div className="mt-4 space-y-3" aria-hidden>
+      <div className="flex items-center gap-4">
+        <AnimatedRoosterLogo variant="icon" size="sm" decorative />
+        <p className="text-sm text-ink-muted">{label}...</p>
+      </div>
+      <div className="mt-5 space-y-3" aria-hidden>
         <div className="h-4 w-2/5 rounded bg-line" />
         <div className="h-12 w-full rounded bg-ivory" />
         <div className="h-12 w-full rounded bg-ivory" />
@@ -22,18 +24,22 @@ export function LoadingState({ label = "Memuat data" }: { label?: string }) {
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="flex items-start gap-5 rounded-[2px] border border-danger/30 bg-danger/10 p-6 text-sm text-danger">
-      <AnimatedRoosterLogo variant="icon" size="sm" decorative className="mt-0.5" />
-      <p>{message}</p>
-      {onRetry && (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="mt-4 min-h-12 rounded-[2px] border border-rose-300 bg-white px-4 transition-colors hover:bg-rose-100"
-        >
-          Coba lagi
-        </button>
-      )}
+    <div role="alert" className="rounded-[2px] border border-danger/30 bg-danger/10 p-6 text-sm text-danger">
+      <div className="flex items-start gap-4">
+        <AnimatedRoosterLogo variant="icon" size="sm" decorative className="mt-0.5 shrink-0" />
+        <div className="min-w-0">
+          <p className="leading-6">{message}</p>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mt-4 inline-flex min-h-12 items-center rounded-[2px] border border-rose-300 bg-white px-4 text-danger transition-colors hover:bg-rose-100"
+            >
+              Coba lagi
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

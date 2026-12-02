@@ -22,6 +22,15 @@ docker compose up --build
 
 Compose menjalankan migrasi Alembic dan seed otomatis sebelum Uvicorn start.
 
+## Hosting & Deployment Produksi (DevOps)
+
+Untuk deploy ke server VPS / internet (Docker Compose produksi, Caddy HTTPS otomatis, Nginx, PaaS, backup & restore), lihat panduan lengkap di [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md):
+
+```bash
+./deploy/scripts/init-prod.sh hotel.domainanda.com admin@domainanda.com
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
 ## Menjalankan tanpa Docker (pengembangan lokal)
 
 Prasyarat: PostgreSQL berjalan, Python 3.12+, Node 20+.

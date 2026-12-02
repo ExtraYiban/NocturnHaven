@@ -1,0 +1,18 @@
+# Gunakan file ini bersama docker-compose.prod.yml apabila server memakai
+# Nginx host atau Cloudflare Tunnel sebagai reverse proxy eksternal:
+#   docker compose -f docker-compose.prod.yml -f deploy/nginx/docker-compose.external-proxy.yml up -d --build
+#
+# File ini menonaktifkan container Caddy dan hanya memetakan port ke 127.0.0.1.
+
+services:
+  proxy:
+    profiles:
+      - disabled
+
+  backend:
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+
+  frontend:
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"

@@ -142,47 +142,48 @@ export function AdminBookingsPanel() {
       {data && data.items.length > 0 && (
         <>
           <div className="mt-6 overflow-x-auto rounded-[2px] border border-line bg-white">
-            <table className="w-full min-w-[960px] border-collapse text-sm">
-              <thead className="bg-ivory text-left text-sm text-ink-muted">
+            <table className="w-full border-collapse text-sm">
+              <thead className="border-b border-line bg-ivory text-left text-sm text-ink-muted">
                 <tr>
-                  <th scope="col" className="px-5 py-4 font-medium">Reservasi</th>
-                  <th scope="col" className="px-5 py-4 font-medium">Tamu</th>
-                  <th scope="col" className="px-5 py-4 font-medium">Tanggal</th>
-                  <th scope="col" className="px-5 py-4 font-medium">Status</th>
-                  <th scope="col" className="px-5 py-4 text-right font-medium">Total</th>
-                  <th scope="col" className="px-5 py-4 text-right font-medium">Aksi</th>
+                  <th scope="col" className="px-3.5 py-3.5 font-medium">Reservasi</th>
+                  <th scope="col" className="px-3.5 py-3.5 font-medium">Tamu</th>
+                  <th scope="col" className="px-3.5 py-3.5 font-medium">Tanggal</th>
+                  <th scope="col" className="px-3.5 py-3.5 font-medium">Status</th>
+                  <th scope="col" className="px-3.5 py-3.5 text-right font-medium">Total</th>
+                  <th scope="col" className="px-3.5 py-3.5 text-right font-medium">Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {data.items.map((booking) => (
-                  <tr key={booking.id} className="border-t border-line align-top">
-                    <td className="px-5 py-4">
-                      <Link href={`/bookings/${booking.id}`} className="font-medium text-charcoal underline underline-offset-4">
+                  <tr key={booking.id} className="border-t border-line align-top first:border-t-0">
+                    <td className="whitespace-nowrap px-3.5 py-3.5">
+                      <Link href={`/bookings/${booking.id}`} className="inline-flex min-h-12 items-center font-medium text-charcoal underline underline-offset-4">
                         #{booking.id}
                       </Link>
-                      <p className="mt-1 text-sm text-ink-muted">Kamar {booking.room.room_number}</p>
+                      <p className="text-sm text-ink-muted">Kamar {booking.room.room_number}</p>
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-3.5 py-3.5">
                       <p className="font-medium text-charcoal">{booking.guest_name || `Tamu #${booking.guest_id}`}</p>
-                      {booking.guest_email && <p className="mt-1 text-sm text-ink-muted">{booking.guest_email}</p>}
+                      {booking.guest_email && <p className="mt-1 break-all text-sm text-ink-muted">{booking.guest_email}</p>}
                     </td>
-                    <td className="px-5 py-4 tabular-nums text-ink-secondary">
-                      {formatDateShort(booking.check_in_date)} — {formatDateShort(booking.check_out_date)}
+                    <td className="px-3.5 py-3.5 tabular-nums text-ink-secondary">
+                      <span className="whitespace-nowrap">{formatDateShort(booking.check_in_date)}</span>
+                      <span className="block whitespace-nowrap text-ink-muted">s.d. {formatDateShort(booking.check_out_date)}</span>
                     </td>
-                    <td className="px-5 py-4">
-                      <StatusBadge status={booking.status} />
-                      {booking.payment && (
-                        <div className="mt-2"><StatusBadge status={booking.payment.status} /></div>
-                      )}
+                    <td className="px-3.5 py-3.5">
+                      <div className="flex flex-col items-start gap-1.5">
+                        <StatusBadge status={booking.status} />
+                        {booking.payment && <StatusBadge status={booking.payment.status} />}
+                      </div>
                       {booking.status === "CONFIRMED" && !booking.actions.check_in.allowed && booking.actions.check_in.reason && (
-                        <p className="mt-2 max-w-[240px] text-sm text-ink-muted">
+                        <p className="mt-2 max-w-[220px] text-sm text-ink-muted">
                           Check-in: {booking.actions.check_in.reason}
                         </p>
                       )}
                     </td>
-                    <td className="px-5 py-4 text-right tabular-nums text-charcoal">{formatIDR(booking.total_amount)}</td>
-                    <td className="px-5 py-4 text-right">
-                      <div className="flex flex-wrap justify-end gap-2">
+                    <td className="whitespace-nowrap px-3.5 py-3.5 text-right tabular-nums text-charcoal">{formatIDR(booking.total_amount)}</td>
+                    <td className="whitespace-nowrap px-3.5 py-3.5 text-right">
+                      <div className="inline-flex items-center justify-end gap-2">
                         {booking.status === "CONFIRMED" && (
                           <button
                             type="button"
@@ -199,7 +200,7 @@ export function AdminBookingsPanel() {
                             type="button"
                             disabled={!booking.actions.check_out.allowed || action.isPending}
                             onClick={() => action.mutate({ id: booking.id, type: "check_out" })}
-                            className="inline-flex min-h-12 items-center rounded-[2px] border border-line px-4 text-sm text-charcoal transition-colors hover:bg-ivory disabled:opacity-40"
+                            className="inline-flex min-h-12 items-center rounded-[2px] border border-line bg-white px-4 text-sm text-charcoal transition-colors hover:bg-ivory disabled:opacity-40"
                           >
                             Check-out
                           </button>
@@ -207,7 +208,7 @@ export function AdminBookingsPanel() {
                         <button
                           type="button"
                           onClick={() => setSelectedId(booking.id)}
-                          className="inline-flex min-h-12 items-center rounded-[2px] border border-line px-4 text-sm text-charcoal transition-colors hover:bg-ivory"
+                          className="inline-flex min-h-12 items-center rounded-[2px] border border-line bg-white px-4 text-sm text-charcoal transition-colors hover:bg-ivory"
                         >
                           Detail
                         </button>
@@ -224,7 +225,7 @@ export function AdminBookingsPanel() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((value) => Math.max(1, value - 1))}
-              className="min-h-12 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-white disabled:opacity-40"
+              className="min-h-12 rounded-[2px] border border-line bg-white px-4 text-charcoal transition-colors hover:border-charcoal disabled:opacity-40"
             >
               Sebelumnya
             </button>
@@ -233,7 +234,7 @@ export function AdminBookingsPanel() {
               type="button"
               disabled={page >= data.total_pages}
               onClick={() => setPage((value) => Math.min(data.total_pages, value + 1))}
-              className="min-h-12 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-white disabled:opacity-40"
+              className="min-h-12 rounded-[2px] border border-line bg-white px-4 text-charcoal transition-colors hover:border-charcoal disabled:opacity-40"
             >
               Berikutnya
             </button>

@@ -95,7 +95,7 @@ export function BookingList() {
 
       {data && data.items.length > 0 && (
         <>
-          <div className="mt-6 overflow-x-auto rounded-[2px] border border-line bg-white">
+          <div className="mt-6 max-w-full overflow-x-auto rounded-[2px] border border-line bg-white">
             <table className="w-full border-collapse text-sm">
               <thead className="bg-ivory text-left text-sm text-ink-muted">
                 <tr>
@@ -103,7 +103,7 @@ export function BookingList() {
                   <th scope="col" className="px-5 py-4 font-medium">Tanggal</th>
                   <th scope="col" className="px-5 py-4 font-medium">Status</th>
                   <th scope="col" className="px-5 py-4 text-right font-medium">Total</th>
-                  <th scope="col" className="px-5 py-4"><span className="sr-live">Detail</span></th>
+                  <th scope="col" className="relative px-5 py-4"><span className="sr-live">Detail</span></th>
                 </tr>
               </thead>
               <tbody>

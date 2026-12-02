@@ -42,7 +42,7 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="confirm-title"
         aria-describedby="confirm-description"
-        className="w-full max-w-md rounded-[2px] border-t border-gold bg-white p-6 "
+        className="w-full max-w-md rounded-[2px] border border-line border-t-2 border-t-gold bg-white p-6 shadow-xl"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <h2 id="confirm-title" className="font-serif text-xl text-charcoal">{title}</h2>

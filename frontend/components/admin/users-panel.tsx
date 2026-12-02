@@ -59,7 +59,7 @@ export function UsersPanel() {
         <>
           <div className="mt-8 overflow-x-auto rounded-[2px] border border-line bg-white">
             <table className="w-full min-w-[720px] border-collapse text-sm">
-              <thead className="bg-ivory text-left text-sm text-ink-muted">
+              <thead className="border-b border-line bg-ivory text-left text-sm text-ink-muted">
                 <tr>
                   <th scope="col" className="px-5 py-4 font-medium">Nama</th>
                   <th scope="col" className="px-5 py-4 font-medium">Email</th>
@@ -71,13 +71,13 @@ export function UsersPanel() {
               </thead>
               <tbody>
                 {data.items.map((user) => (
-                  <tr key={user.id} className="border-t border-line">
-                    <td className="px-5 py-4 font-medium text-charcoal">{user.name}</td>
+                  <tr key={user.id} className="border-t border-line first:border-t-0">
+                    <td className="whitespace-nowrap px-5 py-4 font-medium text-charcoal">{user.name}</td>
                     <td className="px-5 py-4 text-ink-secondary">{user.email}</td>
-                    <td className="px-5 py-4 tabular-nums text-ink-secondary">{user.phone ?? "—"}</td>
-                    <td className="px-5 py-4 tabular-nums text-ink-secondary">{formatDateShort(new Date(user.created_at))}</td>
+                    <td className="whitespace-nowrap px-5 py-4 tabular-nums text-ink-secondary">{user.phone ?? "—"}</td>
+                    <td className="whitespace-nowrap px-5 py-4 tabular-nums text-ink-secondary">{formatDateShort(new Date(user.created_at))}</td>
                     <td className="px-5 py-4"><StatusBadge status={user.status} /></td>
-                    <td className="px-5 py-4 text-right">
+                    <td className="whitespace-nowrap px-5 py-4 text-right">
                       <button
                         type="button"
                         disabled={mutation.isPending}
@@ -86,7 +86,7 @@ export function UsersPanel() {
                             ? setPendingId(user.id)
                             : mutation.mutate({ id: user.id, status: "ACTIVE" })
                         }
-                        className="inline-flex min-h-12 items-center rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-ivory disabled:opacity-40"
+                        className="inline-flex min-h-12 items-center rounded-[2px] border border-line bg-white px-4 text-charcoal transition-colors hover:border-charcoal disabled:opacity-40"
                       >
                         {user.status === "ACTIVE" ? "Nonaktifkan" : "Aktifkan"}
                       </button>
@@ -102,7 +102,7 @@ export function UsersPanel() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((value) => Math.max(1, value - 1))}
-              className="min-h-12 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-white disabled:opacity-40"
+              className="min-h-12 rounded-[2px] border border-line bg-white px-4 text-charcoal transition-colors hover:border-charcoal disabled:opacity-40"
             >
               Sebelumnya
             </button>
@@ -111,7 +111,7 @@ export function UsersPanel() {
               type="button"
               disabled={page >= data.total_pages}
               onClick={() => setPage((value) => Math.min(data.total_pages, value + 1))}
-              className="min-h-12 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-white disabled:opacity-40"
+              className="min-h-12 rounded-[2px] border border-line bg-white px-4 text-charcoal transition-colors hover:border-charcoal disabled:opacity-40"
             >
               Berikutnya
             </button>

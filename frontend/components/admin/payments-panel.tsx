@@ -107,9 +107,9 @@ export function PaymentsPanel() {
         Antrean pembayaran menunggu verifikasi secara default. Periksa bukti sebelum menyetujui.
       </p>
 
-      <div className="mt-8 flex flex-wrap items-end justify-between gap-4 rounded-[2px] border border-line bg-white p-5">
-        <label htmlFor="payment-status" className="flex flex-col gap-2 text-sm font-medium text-charcoal-soft">
-          Filter status
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-[2px] border border-line bg-white p-5">
+        <label htmlFor="payment-status" className="flex flex-wrap items-center gap-3 text-sm font-medium text-charcoal-soft">
+          <span>Filter status</span>
           <Select
             id="payment-status"
             name="payment-status"
@@ -125,7 +125,11 @@ export function PaymentsPanel() {
             ))}
           </Select>
         </label>
-        {data && <p className="text-sm tabular-nums text-ink-muted">{data.total} pembayaran</p>}
+        {data && (
+          <p className="rounded-[2px] border border-line bg-ivory px-3 py-1.5 text-sm tabular-nums text-ink-secondary">
+            {data.total} pembayaran
+          </p>
+        )}
       </div>
 
       {query.isPending && <div className="mt-8"><LoadingState label="Memuat antrean pembayaran" /></div>}
@@ -149,7 +153,7 @@ export function PaymentsPanel() {
             {data.items.map((payment) => {
               const booking = payment.booking_summary;
               return (
-                <article key={payment.id} className="rounded-[2px] border-t border-gold bg-white p-6">
+                <article key={payment.id} className="rounded-[2px] border border-line border-t-2 border-t-gold bg-white p-6">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
                       <p className="text-sm font-medium text-charcoal">
@@ -164,9 +168,9 @@ export function PaymentsPanel() {
                         </p>
                       )}
                     </div>
-                    <div className="text-right">
+                    <div className="flex flex-col items-start gap-2 sm:items-end sm:text-right">
                       <StatusBadge status={payment.status} />
-                      <p className="mt-2 font-serif text-xl tabular-nums text-charcoal">{formatIDR(payment.amount)}</p>
+                      <p className="font-serif text-xl tabular-nums text-charcoal">{formatIDR(payment.amount)}</p>
                       <p className="text-sm text-ink-muted">{payment.method_label}</p>
                     </div>
                   </div>
@@ -242,7 +246,7 @@ export function PaymentsPanel() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((value) => Math.max(1, value - 1))}
-              className="min-h-12 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-white disabled:opacity-40"
+              className="min-h-12 rounded-[2px] border border-line bg-white px-4 text-charcoal transition-colors hover:border-charcoal disabled:opacity-40"
             >
               Sebelumnya
             </button>
@@ -251,7 +255,7 @@ export function PaymentsPanel() {
               type="button"
               disabled={page >= data.total_pages}
               onClick={() => setPage((value) => Math.min(data.total_pages, value + 1))}
-              className="min-h-12 rounded-[2px] border border-line px-4 text-charcoal transition-colors hover:bg-white disabled:opacity-40"
+              className="min-h-12 rounded-[2px] border border-line bg-white px-4 text-charcoal transition-colors hover:border-charcoal disabled:opacity-40"
             >
               Berikutnya
             </button>

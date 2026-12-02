@@ -20,6 +20,7 @@ from app.api.v1.schemas.auth import (
 )
 from app.api.v1.schemas.common import Page, page_of
 from app.api.v1.schemas.serializers import booking_out, payment_out, review_out
+from app.application.services.payments import MAX_PROOF_BYTES
 from app.domain.value_objects.enums import BookingStatus, PaymentMethodCode, Role
 
 router = APIRouter(prefix="/bookings", tags=["Booking"])
@@ -88,7 +89,8 @@ def submit_payment(
     method: PaymentMethodCode = Form(...),
     proof: UploadFile | None = File(default=None),
 ) -> PaymentOut:
-    content = proof.file.read() if proof else None
+    # Batasi pembacaan di memori agar upload raksasa tidak menghabiskan RAM worker.
+    content = proof.file.read(MAX_PROOF_BYTES + 1) if proof else None
     content_type = proof.content_type if proof else None
     filename = proof.filename if proof else None
     payment = service.submit(

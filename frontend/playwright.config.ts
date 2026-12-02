@@ -1,10 +1,21 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const databaseUrl =
   process.env.DATABASE_URL ??
-  "postgresql+psycopg://nocturnhaven@/nocturnhaven?host=/tmp/opencode&port=55432";
-const python = process.env.PYTHON_BIN ?? "/tmp/opencode/hms-venv/bin/python";
+  "postgresql+psycopg://nocturnhaven:nocturnhaven@localhost:5432/nocturnhaven";
+const localVenvPython = path.resolve(process.cwd(), "../backend/.venv/bin/python");
+const localWinVenvPython = path.resolve(process.cwd(), "../backend/.venv/Scripts/python.exe");
+const defaultPython = existsSync(localVenvPython)
+  ? localVenvPython
+  : existsSync(localWinVenvPython)
+    ? localWinVenvPython
+    : "python3";
+const python = process.env.PYTHON_BIN ?? defaultPython;
 const backendPort = process.env.BACKEND_PORT ?? "8000";
+const backendOrigin = process.env.BACKEND_ORIGIN ?? `http://127.0.0.1:${backendPort}`;
+const browserChannel = process.env.PLAYWRIGHT_CHANNEL ?? "chrome";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -20,7 +31,7 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     ...devices["Desktop Chrome"],
-    channel: "chrome",
+    ...(browserChannel ? { channel: browserChannel } : {}),
   },
   projects: [{ name: "chromium" }],
   webServer: [
@@ -39,6 +50,10 @@ export default defineConfig({
     },
     {
       command: "npm run dev -- --hostname 127.0.0.1 --port 3000",
+      env: {
+        BACKEND_ORIGIN: backendOrigin,
+        API_INTERNAL_ORIGIN: process.env.API_INTERNAL_ORIGIN ?? backendOrigin,
+      },
       url: "http://127.0.0.1:3000",
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

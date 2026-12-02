@@ -8,7 +8,7 @@ Dokumen ini mencatat perintah yang benar-benar dijalankan dan hasilnya. Tidak ad
 |---|---|
 | Backend | FastAPI, SQLAlchemy 2.0 typed, Alembic, Pydantic v2, argon2-cffi, PyJWT, pytest |
 | Runtime Python | 3.14.4 pada environment ini (SRS menargetkan 3.12; deviasi T-08 dicatat di `docs/DECISIONS.md`) |
-| PostgreSQL | Server lokal socket `/tmp/opencode`, port `55432`; database `nocturnhaven` |
+| PostgreSQL | PostgreSQL 18 via TCP `localhost` (`DATABASE_URL` / `TEST_DATABASE_URL` standar) |
 | Frontend | Next.js 16.4.6 App Router, React 19, TypeScript strict, Tailwind 4, RHF + Zod, TanStack Query, react-day-picker, lucide-react, `next/font` |
 | Browser e2e | Google Chrome yang tersedia (`channel: "chrome"`), Playwright 1.65.1; tidak mengunduh browser tambahan (T-09) |
 | Docker | CLI tidak tersedia; `docker-compose.yml` hanya diperiksa secara struktural, tidak dijalankan (T-08) |
@@ -18,7 +18,7 @@ Dokumen ini mencatat perintah yang benar-benar dijalankan dan hasilnya. Tidak ad
 
 ```bash
 cd backend
-export DATABASE_URL='postgresql+psycopg://nocturnhaven@/nocturnhaven?host=/tmp/opencode&port=55432'
+export DATABASE_URL='postgresql+psycopg://nocturnhaven:nocturnhaven@localhost:5432/nocturnhaven'
 export PYTHONPATH=.
 .venv/bin/python -m alembic downgrade base
 .venv/bin/python -m alembic upgrade head
@@ -40,8 +40,8 @@ Tipe kamar seed: `Standard`, `Deluxe`, `Suite` (sesuai SRS Bagian 1.5 dan brief)
 
 ```bash
 cd backend
-DATABASE_URL='postgresql+psycopg://nocturnhaven@/nocturnhaven?host=/tmp/opencode&port=55432' \
-TEST_DATABASE_URL='postgresql+psycopg://nocturnhaven@/nocturnhaven_test?host=/tmp/opencode&port=55432' \
+DATABASE_URL='postgresql+psycopg://nocturnhaven:nocturnhaven@localhost:5432/nocturnhaven' \
+TEST_DATABASE_URL='postgresql+psycopg://nocturnhaven:nocturnhaven@localhost:5432/nocturnhaven_test' \
 PYTHONPATH=. .venv/bin/python -m pytest -s
 ```
 
@@ -97,8 +97,8 @@ Rute yang dibangun: `/`, `/admin`, `/admin/bookings`, `/admin/payments`, `/admin
 
 ```bash
 cd frontend
-DATABASE_URL='postgresql+psycopg://nocturnhaven@/nocturnhaven?host=/tmp/opencode&port=55432' \
-PYTHON_BIN=/home/zak/Work/nocturnhaven/backend/.venv/bin/python npm run test:e2e
+DATABASE_URL='postgresql+psycopg://nocturnhaven:nocturnhaven@localhost:5432/nocturnhaven' \
+npm run test:e2e
 ```
 
 Hasil akhir (server Next.js development dihentikan lebih dulu agar Playwright tidak memakai bundle stale):

@@ -32,7 +32,12 @@ export function RoomsPanel() {
   const initialStatus: RoomStatus | "" = VALID_STATUSES.has(paramStatus)
     ? (paramStatus as RoomStatus)
     : "";
-  const [statusFilter, setStatusFilter] = useState<RoomStatus | "">(initialStatus);
+  const [filterOverride, setFilterOverride] = useState<{
+    base: string;
+    value: RoomStatus | "";
+  } | null>(null);
+  const statusFilter =
+    filterOverride && filterOverride.base === paramStatus ? filterOverride.value : initialStatus;
   const [editor, setEditor] = useState<Editor>(null);
   const [deleting, setDeleting] = useState<Room | null>(null);
   const rooms = useQuery({ queryKey: ["admin-rooms"], queryFn: () => api.adminRooms() });
@@ -138,14 +143,19 @@ export function RoomsPanel() {
         </button>
       </div>
 
-      <div className="mt-8 flex flex-wrap items-end justify-between gap-4 rounded-[2px] border border-line bg-white p-5">
-        <label htmlFor="room-status-filter" className="flex flex-col gap-2 text-sm font-medium text-charcoal-soft">
-          Filter kondisi
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-[2px] border border-line bg-white p-5">
+        <label htmlFor="room-status-filter" className="flex flex-wrap items-center gap-3 text-sm font-medium text-charcoal-soft">
+          <span>Filter kondisi</span>
           <Select
             id="room-status-filter"
             name="room-status-filter"
             value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value as RoomStatus | "")}
+            onChange={(event) =>
+              setFilterOverride({
+                base: paramStatus,
+                value: event.target.value as RoomStatus | "",
+              })
+            }
             className="w-64"
           >
             <option value="">Semua kondisi</option>
@@ -154,7 +164,11 @@ export function RoomsPanel() {
             ))}
           </Select>
         </label>
-        {rooms.data && <p className="text-sm tabular-nums text-ink-muted">{filteredRooms.length} kamar</p>}
+        {rooms.data && (
+          <p className="rounded-[2px] border border-line bg-ivory px-3 py-1.5 text-sm tabular-nums text-ink-secondary">
+            {filteredRooms.length} kamar
+          </p>
+        )}
       </div>
 
       {rooms.isPending && <div className="mt-8"><LoadingState label="Memuat kamar" /></div>}
@@ -177,28 +191,28 @@ export function RoomsPanel() {
       )}
 
       {filteredRooms.length > 0 && (
-        <div className="mt-8 overflow-x-auto rounded-[2px] border border-line bg-white">
-          <table className="w-full min-w-[820px] border-collapse text-sm">
-            <thead className="bg-ivory text-left text-sm text-ink-muted">
+        <div className="mt-6 overflow-x-auto rounded-[2px] border border-line bg-white">
+          <table className="w-full border-collapse text-sm">
+            <thead className="border-b border-line bg-ivory text-left text-sm text-ink-muted">
               <tr>
-                <th scope="col" className="px-5 py-4 font-medium">Nomor</th>
-                <th scope="col" className="px-5 py-4 font-medium">Tipe kamar</th>
-                <th scope="col" className="px-5 py-4 font-medium">Kapasitas</th>
-                <th scope="col" className="px-5 py-4 text-right font-medium">Harga</th>
-                <th scope="col" className="px-5 py-4 font-medium">Status</th>
-                <th scope="col" className="px-5 py-4 font-medium">Ubah cepat</th>
-                <th scope="col" className="px-5 py-4 text-right font-medium">Aksi</th>
+                <th scope="col" className="px-3.5 py-3.5 font-medium">Nomor</th>
+                <th scope="col" className="px-3.5 py-3.5 font-medium">Tipe kamar</th>
+                <th scope="col" className="px-3.5 py-3.5 font-medium">Kapasitas</th>
+                <th scope="col" className="px-3.5 py-3.5 text-right font-medium">Harga</th>
+                <th scope="col" className="px-3.5 py-3.5 font-medium">Status</th>
+                <th scope="col" className="px-3.5 py-3.5 font-medium">Ubah cepat</th>
+                <th scope="col" className="px-3.5 py-3.5 text-right font-medium">Aksi</th>
               </tr>
             </thead>
             <tbody>
               {filteredRooms.map((room) => (
-                <tr key={room.id} className="border-t border-line">
-                  <td className="px-5 py-4 font-medium text-charcoal">{room.room_number}</td>
-                  <td className="px-5 py-4 text-ink-secondary">{roomTypeName(room.room_type_name)}</td>
-                  <td className="px-5 py-4 tabular-nums text-ink-secondary">{room.capacity} tamu</td>
-                  <td className="px-5 py-4 text-right tabular-nums text-charcoal">{formatIDR(room.price_per_night)}</td>
-                  <td className="px-5 py-4"><StatusBadge status={room.status} /></td>
-                  <td className="px-5 py-4">
+                <tr key={room.id} className="border-t border-line first:border-t-0">
+                  <td className="whitespace-nowrap px-3.5 py-3.5 font-medium text-charcoal">{room.room_number}</td>
+                  <td className="whitespace-nowrap px-3.5 py-3.5 text-ink-secondary">{roomTypeName(room.room_type_name)}</td>
+                  <td className="whitespace-nowrap px-3.5 py-3.5 tabular-nums text-ink-secondary">{room.capacity} tamu</td>
+                  <td className="whitespace-nowrap px-3.5 py-3.5 text-right tabular-nums text-charcoal">{formatIDR(room.price_per_night)}</td>
+                  <td className="px-3.5 py-3.5"><StatusBadge status={room.status} /></td>
+                  <td className="px-3.5 py-3.5">
                     <Select
                       aria-label={`Ubah status cepat kamar ${room.room_number}`}
                       value={room.status}
@@ -209,14 +223,14 @@ export function RoomsPanel() {
                           quickStatus.mutate({ room, status: nextStatus });
                         }
                       }}
-                      className="w-44"
+                      className="w-48 min-w-[12rem]"
                     >
                       {STATUSES.map((status) => (
                         <option key={status} value={status}>{statusLabel(status)}</option>
                       ))}
                     </Select>
                   </td>
-                  <td className="px-5 py-4 text-right">
+                  <td className="whitespace-nowrap px-3.5 py-3.5 text-right">
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"

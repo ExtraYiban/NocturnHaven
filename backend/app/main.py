@@ -2,14 +2,21 @@
 
 from __future__ import annotations
 
+import logging
+import os
 import re
+from contextlib import asynccontextmanager
+from uuid import uuid4
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api.v1.deps import get_container, get_session_factory
+from app.api.v1.deps import ContainerDep, SessionFactory, get_container, get_session_factory
 from app.api.v1.routers import (
     admin_operations,
     admin_users,
@@ -19,13 +26,104 @@ from app.api.v1.routers import (
     payments,
     reports,
 )
+from app.core.config import DEFAULT_ADMIN_PASSWORD, get_settings
 from app.core.exceptions import DomainError
+from app.infrastructure.db.session import engine
+
+settings = get_settings()
+logging.basicConfig(
+    level=getattr(logging, settings.log_level.upper(), logging.INFO),
+    format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+)
+logger = logging.getLogger("nocturnhaven")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    current = get_settings()
+    current.validate_production_config()
+    if current.is_production and current.admin_password == DEFAULT_ADMIN_PASSWORD:
+        logger.warning(
+            "ADMIN_PASSWORD masih memakai nilai default; pastikan kata sandi Admin produksi sudah diganti."
+        )
+    current.proof_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        yield
+    finally:
+        engine.dispose()
+
 
 app = FastAPI(
     title="Nocturn Haven Management System",
     version="1.0.0",
     description="API reservasi dan operasional hotel (MVP).",
+    docs_url="/docs" if settings.docs_enabled else None,
+    redoc_url="/redoc" if settings.docs_enabled else None,
+    openapi_url="/openapi.json" if settings.docs_enabled else None,
+    lifespan=lifespan,
 )
+
+if settings.effective_trusted_hosts and "*" not in settings.effective_trusted_hosts:
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.effective_trusted_hosts)
+
+if settings.cors_origin_list:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origin_list,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["*"],
+    )
+
+
+@app.middleware("http")
+async def attach_request_id(request: Request, call_next):
+    request_id = request.headers.get("x-request-id") or uuid4().hex
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = request_id
+    return response
+
+
+@app.get("/health", tags=["Operasional"])
+def liveness() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.get("/api/v1/health", tags=["Operasional"])
+def readiness(factory: SessionFactory, container: ContainerDep) -> JSONResponse:
+    try:
+        with factory() as session:
+            session.execute(text("SELECT 1"))
+    except Exception:
+        logger.exception("Readiness check gagal mengakses database")
+        return JSONResponse(
+            status_code=503,
+            content={"status": "degraded", "database": "unavailable"},
+        )
+    try:
+        container.settings.proof_dir.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        logger.exception("Readiness check gagal menyiapkan direktori bukti: %s", container.settings.proof_dir)
+        return JSONResponse(
+            status_code=503,
+            content={"status": "degraded", "database": "ok", "storage": "unavailable"},
+        )
+    if not os.access(container.settings.proof_dir, os.W_OK):
+        logger.error("Direktori bukti tidak dapat ditulisi: %s", container.settings.proof_dir)
+        return JSONResponse(
+            status_code=503,
+            content={"status": "degraded", "database": "ok", "storage": "unwritable"},
+        )
+    return JSONResponse(
+        status_code=200,
+        content={
+            "status": "ok",
+            "database": "ok",
+            "storage": "ok",
+            "environment": container.settings.environment,
+        },
+    )
+
 
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(admin_users.router, prefix="/api/v1")
@@ -113,7 +211,8 @@ def http_error_handler(_: Request, exc: StarletteHTTPException) -> JSONResponse:
 
 
 @app.exception_handler(Exception)
-def unexpected_error_handler(_: Request, exc: Exception) -> JSONResponse:
+def unexpected_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    logger.exception("Kesalahan tak terduga pada %s %s", request.method, request.url.path, exc_info=exc)
     return error_response(
         "INTERNAL_ERROR",
         "Terjadi kesalahan pada server. Silakan coba lagi.",

@@ -4,19 +4,26 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { AnimatedRoosterLogo } from "@/components/brand/animated-rooster-logo";
+import { useSite } from "@/components/providers";
 import { SiteFooterGarden } from "@/components/site-footer-garden";
 import type { User } from "@/lib/api/types";
-import { site } from "@/lib/site";
 
 export function SiteFooter({ user }: { user: User | null }) {
   const pathname = usePathname();
+  const site = useSite();
   const isAuthPage = pathname === "/login" || pathname === "/register";
 
   return (
     <footer className="border-t border-line bg-charcoal text-beige">
       <div className="mx-auto grid w-full max-w-[1440px] gap-10 px-6 py-16 lg:grid-cols-12 lg:px-10">
         <div className="lg:col-span-5">
-          <AnimatedRoosterLogo variant="full" size="md" tone="light" className="text-white" />
+          <AnimatedRoosterLogo
+            variant="full"
+            size="md"
+            tone="light"
+            siteName={site.name}
+            className="text-white"
+          />
           <p className="mt-6 max-w-sm text-sm leading-7 text-beige/70">
             Hotel butik untuk perjalanan yang tenang: kamar terkurasi, reservasi jelas, dan layanan yang mengerti kapan harus hadir dan kapan memberi ruang.
           </p>
@@ -60,9 +67,17 @@ export function SiteFooter({ user }: { user: User | null }) {
         <SiteFooterGarden />
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-[1440px] px-6 py-5 text-sm tracking-[0.04em] text-beige/50 lg:px-10">
-          © {new Date().getFullYear()} {site.name}. Seluruh hak dilindungi.
-        </p>
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-1 px-6 py-3 text-sm tracking-[0.04em] text-beige/50 sm:flex-row sm:items-center sm:justify-between lg:px-10">
+          <p>
+            © {new Date().getFullYear()} {site.name}. Seluruh hak dilindungi.
+          </p>
+          <Link
+            href="/engineering/oop-solid"
+            className="inline-flex min-h-12 items-center text-beige/60 transition-colors hover:text-white"
+          >
+            Catatan rekayasa
+          </Link>
+        </div>
       </div>
     </footer>
   );

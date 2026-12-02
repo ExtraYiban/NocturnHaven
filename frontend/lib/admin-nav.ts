@@ -22,7 +22,7 @@ export function breadcrumbsFor(pathname: string | null): Crumb[] {
   if (parts[0] !== "admin") return [{ href: "/admin", label: "Administrasi" }];
 
   const crumbs: Crumb[] = [{ href: "/admin", label: "Administrasi" }];
-  let href = "";
+  let href = "/admin";
   for (const part of parts.slice(1)) {
     href += `/${part}`;
     const label =

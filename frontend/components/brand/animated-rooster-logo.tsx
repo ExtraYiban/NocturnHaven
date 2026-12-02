@@ -14,6 +14,7 @@ interface AnimatedRoosterLogoProps {
   tone?: "dark" | "light";
   decorative?: boolean;
   label?: string;
+  siteName?: string;
 }
 
 const EMBLEM_WIDTH: Record<Exclude<RoosterLogoSize, number>, number> = {
@@ -90,18 +91,20 @@ export function AnimatedRoosterLogo({
   className,
   tone = "dark",
   decorative = false,
-  label = site.name,
+  label,
+  siteName = site.name,
 }: AnimatedRoosterLogoProps) {
   const width = resolveWidth(size);
   const hasWordmark = variant === "full" || variant === "static";
   const isAnimated = animated ?? variant !== "static";
+  const resolvedLabel = label ?? siteName;
 
   const style = { "--nh-emblem-width": `${width}px` } as CSSProperties;
   const accessibility = decorative
     ? ({ "aria-hidden": true } as const)
     : hasWordmark
       ? ({} as const)
-      : ({ role: "img", "aria-label": label } as const);
+      : ({ role: "img", "aria-label": resolvedLabel } as const);
 
   return (
     <span
@@ -121,7 +124,7 @@ export function AnimatedRoosterLogo({
       </span>
       {hasWordmark && (
         <span className="nh-rooster__wordmark">
-          <span className="nh-rooster__name">{site.name}</span>
+          <span className="nh-rooster__name">{siteName}</span>
           <span className="nh-rooster__subtitle">Hotel dan Kamar Mewah</span>
         </span>
       )}

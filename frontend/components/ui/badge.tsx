@@ -13,7 +13,7 @@ import {
 
 import { statusLabel } from "@/lib/format";
 
-const PENDING = "border-gold/40 bg-gold-soft text-gold-deep";
+const PENDING = "border-gold/40 bg-gold-soft text-gold-ink";
 const POSITIVE = "border-success/30 bg-success/10 text-success";
 const NEUTRAL = "border-line bg-ivory text-ink-muted";
 const NEGATIVE = "border-danger/30 bg-danger/10 text-danger";
@@ -57,11 +57,11 @@ export function StatusBadge({ status }: { status: string }) {
   return (
     <span
       className={clsx(
-        "inline-flex min-h-10 items-center gap-1.5 rounded-[2px] border px-2 text-sm font-medium tracking-[0.02em]",
+        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[2px] border px-2.5 py-1 text-sm font-medium leading-tight tracking-[0.01em]",
         TONES[status] ?? NEUTRAL,
       )}
     >
-      {Icon && <Icon size={16} strokeWidth={1.5} aria-hidden />}
+      {Icon && <Icon size={15} strokeWidth={1.5} className="shrink-0" aria-hidden />}
       {statusLabel(status)}
     </span>
   );

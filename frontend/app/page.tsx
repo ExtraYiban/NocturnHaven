@@ -9,17 +9,17 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { Button } from "@/components/ui/button";
 import { cachedRoomTypes } from "@/lib/api/server";
 import { photos } from "@/lib/photos";
-import { site } from "@/lib/site";
+import { getSiteConfig } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Nocturn Haven — Menginap dengan tenang",
+  title: "Menginap dengan tenang",
   description: "Cari kamar, pesan reservasi, dan kelola seluruh proses menginap di Nocturn Haven.",
 };
 
 export default async function HomePage() {
-  const roomTypes = await cachedRoomTypes();
+  const [roomTypes, site] = await Promise.all([cachedRoomTypes(), Promise.resolve(getSiteConfig())]);
 
   return (
     <>

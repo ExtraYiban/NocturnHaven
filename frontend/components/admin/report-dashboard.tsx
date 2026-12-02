@@ -137,13 +137,15 @@ export function ReportDashboard() {
           <Link
             key={label}
             href={href}
-            className="rounded-[2px] border-t border-gold bg-white p-5 transition-colors hover:border-gold"
+            className="group rounded-[2px] border border-line border-t-2 border-t-gold bg-white p-5 transition-colors hover:border-charcoal/40 hover:border-t-gold"
           >
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm text-ink-muted">{label}</p>
-              <Icon size={18} strokeWidth={1.5} className="text-charcoal" aria-hidden />
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[2px] border border-line bg-ivory text-charcoal transition-colors group-hover:border-gold">
+                <Icon size={17} strokeWidth={1.5} aria-hidden />
+              </span>
             </div>
-            <p className="mt-4 font-serif text-2xl tabular-nums text-charcoal sm:text-3xl">{value}</p>
+            <p className="mt-4 font-serif text-2xl leading-tight tabular-nums text-charcoal">{value}</p>
             <p aria-live="polite" className="sr-live">
               {summary.isPending ? "Memuat indikator utama" : ""}
             </p>
@@ -152,14 +154,14 @@ export function ReportDashboard() {
       </section>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-12">
-        <section className="rounded-[2px] border border-line bg-white p-6 xl:col-span-7">
+        <section className="min-w-0 rounded-[2px] border border-line bg-white p-6 xl:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-serif text-xl text-charcoal">Reservasi terbaru</h2>
               <p className="mt-1 text-sm text-ink-secondary">Lima reservasi yang paling baru dibuat.</p>
             </div>
-            <Link href="/admin/bookings" className="inline-flex min-h-12 items-center gap-2 text-charcoal underline underline-offset-4">
-              Semua reservasi <ArrowRight size={18} strokeWidth={1.5} aria-hidden />
+            <Link href="/admin/bookings" className="inline-flex min-h-12 items-center gap-2 text-sm text-charcoal underline underline-offset-4">
+              Semua reservasi <ArrowRight size={17} strokeWidth={1.5} aria-hidden />
             </Link>
           </div>
           <div className="mt-6">
@@ -172,8 +174,8 @@ export function ReportDashboard() {
             )}
             {recentQuery.data && recentQuery.data.items.length > 0 && (
               <div className="overflow-x-auto rounded-[2px] border border-line">
-                <table className="w-full min-w-[600px] border-collapse text-sm">
-                  <thead className="bg-ivory text-left text-sm text-ink-muted">
+                <table className="w-full border-collapse text-sm">
+                  <thead className="border-b border-line bg-ivory text-left text-sm text-ink-muted">
                     <tr>
                       <th scope="col" className="px-3 py-3 font-medium">Reservasi</th>
                       <th scope="col" className="px-3 py-3 font-medium">Tamu</th>
@@ -183,15 +185,15 @@ export function ReportDashboard() {
                   </thead>
                   <tbody>
                     {recentQuery.data.items.map((booking) => (
-                      <tr key={booking.id} className="border-t border-line">
-                        <td className="px-3 py-3">
-                          <Link href={`/bookings/${booking.id}`} className="font-medium text-charcoal underline underline-offset-4">
+                      <tr key={booking.id} className="border-t border-line first:border-t-0">
+                        <td className="whitespace-nowrap px-3 py-3">
+                          <Link href={`/bookings/${booking.id}`} className="inline-flex min-h-12 items-center font-medium text-charcoal underline underline-offset-4">
                             #{booking.id}
                           </Link>
-                          <p className="mt-1 text-sm text-ink-muted">Kamar {booking.room.room_number}</p>
+                          <p className="text-sm text-ink-muted">Kamar {booking.room.room_number}</p>
                         </td>
                         <td className="px-3 py-3 text-charcoal-soft">{booking.guest_name || `Tamu #${booking.guest_id}`}</td>
-                        <td className="px-3 py-3 tabular-nums text-ink-secondary">
+                        <td className="whitespace-nowrap px-3 py-3 tabular-nums text-ink-secondary">
                           {formatDateShort(booking.check_in_date)}
                         </td>
                         <td className="px-3 py-3">
@@ -206,13 +208,13 @@ export function ReportDashboard() {
           </div>
         </section>
 
-        <section className="rounded-[2px] border border-line bg-white p-6 xl:col-span-5">
+        <section className="min-w-0 rounded-[2px] border border-line bg-white p-6 xl:col-span-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-serif text-xl text-charcoal">Kondisi kamar</h2>
               <p className="mt-1 text-sm text-ink-secondary">Kamar yang perlu tindak lanjut.</p>
             </div>
-            <Link href="/admin/rooms" className="inline-flex min-h-12 items-center text-charcoal underline underline-offset-4">
+            <Link href="/admin/rooms" className="inline-flex min-h-12 items-center text-sm text-charcoal underline underline-offset-4">
               Kelola kamar
             </Link>
           </div>
@@ -225,18 +227,18 @@ export function ReportDashboard() {
               <EmptyState title="Semua kamar bersih" description="Tidak ada kamar kotor atau dalam perawatan." />
             )}
             {roomsNeedingAction.length > 0 && (
-              <ul className="grid gap-3 sm:grid-cols-2">
+              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
                 {roomsNeedingAction.map((room) => (
-                  <li key={room.id}>
+                  <li key={room.id} className="min-w-0">
                     <Link
                       href={`/admin/rooms?status=${room.status}`}
-                      className="block rounded-[2px] border border-line bg-ivory p-4 transition-colors hover:border-charcoal"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-[2px] border border-line bg-ivory/70 p-4 transition-colors hover:border-charcoal hover:bg-ivory"
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
                         <p className="font-medium text-charcoal">Kamar {room.room_number}</p>
-                        <StatusBadge status={room.status} />
+                        <p className="mt-0.5 text-sm text-ink-muted">{roomTypeName(room.room_type_name)}</p>
                       </div>
-                      <p className="mt-2 text-sm text-ink-muted">{roomTypeName(room.room_type_name)}</p>
+                      <StatusBadge status={room.status} />
                     </Link>
                   </li>
                 ))}
@@ -256,10 +258,12 @@ export function ReportDashboard() {
             <Link
               key={href}
               href={href}
-              className="flex min-h-20 items-start gap-3 rounded-[2px] border border-line bg-ivory p-4 transition-colors hover:border-charcoal"
+              className="group flex min-h-20 items-start gap-3.5 rounded-[2px] border border-line bg-ivory/60 p-4 transition-colors hover:border-gold hover:bg-white"
             >
-              <Icon size={20} strokeWidth={1.5} className="mt-0.5 shrink-0 text-charcoal" aria-hidden />
-              <span>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[2px] border border-line bg-white text-charcoal transition-colors group-hover:border-gold">
+                <Icon size={18} strokeWidth={1.5} aria-hidden />
+              </span>
+              <span className="min-w-0">
                 <span className="block text-sm font-medium text-charcoal">{label}</span>
                 <span className="mt-1 block text-sm text-ink-muted">{detail}</span>
               </span>
@@ -268,22 +272,31 @@ export function ReportDashboard() {
         </div>
       </section>
 
-      <section className="mt-6 rounded-[2px] border-t border-gold bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className="mt-6 rounded-[2px] border border-line border-t-2 border-t-gold bg-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-serif text-xl text-charcoal">Perlu tindakan</h2>
             <p className="mt-1 text-sm text-ink-secondary">
               Pembayaran menunggu verifikasi, kedatangan hari ini, dan tamu yang sedang menginap.
             </p>
           </div>
-          <div className="flex flex-wrap gap-4 text-sm">
-            <Link href="/admin/payments?status=PENDING_VERIFICATION" className="inline-flex min-h-12 items-center text-charcoal underline underline-offset-4">
+          <div className="flex flex-wrap gap-2.5 text-sm">
+            <Link
+              href="/admin/payments?status=PENDING_VERIFICATION"
+              className="inline-flex min-h-12 items-center rounded-[2px] border border-line bg-ivory/60 px-3.5 text-charcoal transition-colors hover:border-charcoal hover:bg-white"
+            >
               Pembayaran pending
             </Link>
-            <Link href="/admin/bookings?status=CONFIRMED" className="inline-flex min-h-12 items-center text-charcoal underline underline-offset-4">
+            <Link
+              href="/admin/bookings?status=CONFIRMED"
+              className="inline-flex min-h-12 items-center rounded-[2px] border border-line bg-ivory/60 px-3.5 text-charcoal transition-colors hover:border-charcoal hover:bg-white"
+            >
               Siap check-in
             </Link>
-            <Link href="/admin/rooms?status=DIRTY" className="inline-flex min-h-12 items-center text-charcoal underline underline-offset-4">
+            <Link
+              href="/admin/rooms?status=DIRTY"
+              className="inline-flex min-h-12 items-center rounded-[2px] border border-line bg-ivory/60 px-3.5 text-charcoal transition-colors hover:border-charcoal hover:bg-white"
+            >
               Kamar perlu dibersihkan
             </Link>
           </div>
@@ -302,8 +315,8 @@ export function ReportDashboard() {
           )}
           {actionsQuery.data && actionsQuery.data.length > 0 && (
             <div className="overflow-x-auto rounded-[2px] border border-line">
-              <table className="w-full min-w-[720px] border-collapse text-sm">
-                <thead className="bg-ivory text-left text-sm text-ink-muted">
+              <table className="w-full min-w-[680px] border-collapse text-sm">
+                <thead className="border-b border-line bg-ivory text-left text-sm text-ink-muted">
                   <tr>
                     <th scope="col" className="px-4 py-3 font-medium">Reservasi</th>
                     <th scope="col" className="px-4 py-3 font-medium">Tamu</th>
@@ -316,15 +329,15 @@ export function ReportDashboard() {
                   {actionsQuery.data.map((booking) => {
                     const target = actionTarget(booking);
                     return (
-                      <tr key={booking.id} className="border-t border-line">
-                        <td className="px-4 py-3">
-                          <Link href={`/bookings/${booking.id}`} className="font-medium text-charcoal underline underline-offset-4">
+                      <tr key={booking.id} className="border-t border-line first:border-t-0">
+                        <td className="whitespace-nowrap px-4 py-3">
+                          <Link href={`/bookings/${booking.id}`} className="inline-flex min-h-12 items-center font-medium text-charcoal underline underline-offset-4">
                             #{booking.id}
                           </Link>
-                          <p className="mt-1 text-sm text-ink-muted">Kamar {booking.room.room_number}</p>
+                          <p className="text-sm text-ink-muted">Kamar {booking.room.room_number}</p>
                         </td>
                         <td className="px-4 py-3 text-charcoal-soft">{booking.guest_name || `Tamu #${booking.guest_id}`}</td>
-                        <td className="px-4 py-3 tabular-nums text-ink-secondary">
+                        <td className="whitespace-nowrap px-4 py-3 tabular-nums text-ink-secondary">
                           {formatDateShort(booking.check_in_date)} — {formatDateShort(booking.check_out_date)}
                         </td>
                         <td className="px-4 py-3">
@@ -333,8 +346,8 @@ export function ReportDashboard() {
                             {booking.payment && <StatusBadge status={booking.payment.status} />}
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-right">
-                          <Link href={target.href} className="inline-flex min-h-12 items-center text-charcoal underline underline-offset-4">
+                        <td className="whitespace-nowrap px-4 py-3 text-right">
+                          <Link href={target.href} className="inline-flex min-h-12 items-center font-medium text-charcoal underline underline-offset-4 hover:text-gold-ink">
                             {target.label}
                           </Link>
                         </td>

@@ -117,7 +117,7 @@ export function RoomTypesPanel() {
       {query.data && query.data.length > 0 && (
         <div className="mt-8 overflow-x-auto rounded-[2px] border border-line bg-white">
           <table className="w-full min-w-[720px] border-collapse text-sm">
-            <thead className="bg-ivory text-left text-sm text-ink-muted">
+            <thead className="border-b border-line bg-ivory text-left text-sm text-ink-muted">
               <tr>
                 <th scope="col" className="px-5 py-4 font-medium">Nama</th>
                 <th scope="col" className="px-5 py-4 font-medium">Deskripsi</th>
@@ -128,11 +128,11 @@ export function RoomTypesPanel() {
             </thead>
             <tbody>
               {query.data.map((item) => (
-                <tr key={item.id} className="border-t border-line">
-                  <td className="px-5 py-4 font-medium text-charcoal">{roomTypeName(item.name)}</td>
+                <tr key={item.id} className="border-t border-line first:border-t-0">
+                  <td className="whitespace-nowrap px-5 py-4 font-medium text-charcoal">{roomTypeName(item.name)}</td>
                   <td className="max-w-xs px-5 py-4 text-ink-secondary">{item.description ?? "—"}</td>
-                  <td className="px-5 py-4 tabular-nums text-ink-secondary">{item.capacity} tamu</td>
-                  <td className="px-5 py-4 text-right tabular-nums text-charcoal">{formatIDR(item.price_per_night)}</td>
+                  <td className="whitespace-nowrap px-5 py-4 tabular-nums text-ink-secondary">{item.capacity} tamu</td>
+                  <td className="whitespace-nowrap px-5 py-4 text-right tabular-nums text-charcoal">{formatIDR(item.price_per_night)}</td>
                   <td className="px-5 py-4 text-right">
                     <div className="flex justify-end gap-2">
                       <button

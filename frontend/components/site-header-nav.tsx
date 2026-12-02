@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import { AnimatedRoosterLogo } from "@/components/brand/animated-rooster-logo";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { useSite } from "@/components/providers";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -24,6 +25,7 @@ interface NavItem {
 
 export function SiteHeaderNav({ user }: { user: User | null }) {
   const pathname = usePathname();
+  const site = useSite();
   const [menuOpen, setMenuOpen] = useState(false);
   const isAuthPage = pathname === "/login" || pathname === "/register";
 
@@ -85,7 +87,7 @@ export function SiteHeaderNav({ user }: { user: User | null }) {
           <SheetContent side="right" className="w-[min(20rem,88vw)] border-line bg-white p-0">
             <SheetHeader className="border-b border-line px-6 py-6 text-left">
               <SheetTitle className="text-charcoal">
-                <AnimatedRoosterLogo variant="full" size="sm" />
+                <AnimatedRoosterLogo variant="full" size="sm" siteName={site.name} />
               </SheetTitle>
             </SheetHeader>
             <nav aria-label="Navigasi seluler" className="flex flex-col gap-1 px-6 py-6">

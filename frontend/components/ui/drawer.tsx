@@ -29,7 +29,7 @@ export function Drawer({ open, title, description, onClose, children }: DrawerPr
         role="dialog"
         aria-modal="true"
         aria-labelledby="drawer-title"
-        className="h-full w-full max-w-md overflow-y-auto border-l border-gold bg-white p-6 "
+        className="h-full w-full max-w-md overflow-y-auto border-l border-line border-t-2 border-t-gold bg-white p-6 shadow-xl"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">

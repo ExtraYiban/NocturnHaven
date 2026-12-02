@@ -1,5 +1,12 @@
 node_modules
 .next
-.env*.local
+.env
+.env.*
 playwright-report
 test-results
+e2e
+playwright.config.ts
+tsconfig.tsbuildinfo
+.git
+README.md
+AGENTS.md

@@ -12,7 +12,8 @@
   --charcoal-soft: #3a3b37;
   --gold: #b49a65;
   --gold-deep: #947d4e;
-  --ink-muted: #77746e;
+  --gold-ink: #7a6538;
+  --ink-muted: #6f6c66;
   --danger: #a03a32;
   --success: #3f6b55;
 
@@ -80,6 +81,7 @@
   --color-beige: var(--beige);
   --color-line: var(--line);
   --color-gold-deep: var(--gold-deep);
+  --color-gold-ink: var(--gold-ink);
   --color-ink-muted: var(--ink-muted);
   --color-ink-secondary: #5f5c56;
 
@@ -176,7 +178,7 @@ section[id] {
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold-deep);
+  color: var(--gold-ink);
 }
 
 .editorial-title {
@@ -872,5 +874,281 @@ section[id] {
 
   .nh-garden__firefly {
     opacity: 0.4 !important;
+  }
+}
+
+/* ==========================================================================
+   Halaman rekayasa: OOP & SOLID (neo-brutalism, ruang lingkup halaman)
+   ========================================================================== */
+.neo-page {
+  --neo-ink: #161614;
+  --neo-paper: #f3efe4;
+  --neo-white: #fffdf7;
+  --neo-gold: #d9c08a;
+  --neo-gold-strong: #b49a65;
+  --neo-mint: #b9d6cc;
+  --neo-salmon: #e2b4a4;
+  --neo-periwinkle: #c3cdea;
+  --neo-shadow: 8px 8px 0 0 var(--neo-ink);
+  background-color: var(--neo-paper);
+  background-image:
+    linear-gradient(to right, rgb(22 22 20 / 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(22 22 20 / 0.055) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--neo-ink);
+}
+
+.neo-page ::selection {
+  background: var(--neo-gold);
+  color: var(--neo-ink);
+}
+
+.neo-page :is(a, button, [tabindex]):focus-visible {
+  outline: 3px solid var(--gold-deep);
+  outline-offset: 3px;
+}
+
+.neo-panel {
+  border: 3px solid var(--neo-ink);
+  background: var(--neo-white);
+  box-shadow: var(--neo-shadow);
+}
+
+.neo-panel-flat {
+  border: 3px solid var(--neo-ink);
+  background: var(--neo-white);
+}
+
+.neo-shadow-sm {
+  box-shadow: 4px 4px 0 0 var(--neo-ink);
+}
+
+.neo-bg-paper {
+  background: var(--neo-paper);
+}
+
+.neo-bg-white {
+  background: var(--neo-white);
+}
+
+.neo-bg-ink {
+  background: var(--neo-ink);
+  color: var(--neo-paper);
+}
+
+.neo-bg-gold {
+  background: var(--neo-gold);
+}
+
+.neo-bg-mint {
+  background: var(--neo-mint);
+}
+
+.neo-bg-salmon {
+  background: var(--neo-salmon);
+}
+
+.neo-bg-periwinkle {
+  background: var(--neo-periwinkle);
+}
+
+.neo-chip {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 0.4rem;
+  border: 2px solid var(--neo-ink);
+  background: var(--neo-white);
+  padding: 0.35rem 0.65rem;
+  color: var(--neo-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.neo-chip.neo-bg-gold {
+  background: var(--neo-gold);
+  color: var(--neo-ink);
+}
+
+.neo-chip.neo-bg-ink {
+  background: var(--neo-ink);
+  color: var(--neo-paper);
+}
+
+.neo-btn {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border: 3px solid var(--neo-ink);
+  padding: 0.7rem 1.15rem;
+  box-shadow: 5px 5px 0 0 var(--neo-ink);
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.neo-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 0 var(--neo-ink);
+}
+
+.neo-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 0 var(--neo-ink);
+}
+
+.neo-btn--gold {
+  background: var(--neo-gold);
+  color: var(--neo-ink);
+}
+
+.neo-btn--paper {
+  background: var(--neo-white);
+  color: var(--neo-ink);
+}
+
+.neo-btn--ink {
+  background: var(--neo-ink);
+  color: var(--neo-paper);
+}
+
+.neo-nav-link {
+  display: inline-flex;
+  min-height: 50px;
+  align-items: center;
+  border-right: 2px solid var(--neo-ink);
+  padding: 0 1rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color 120ms ease;
+}
+
+.neo-nav-link:hover {
+  background: var(--neo-gold);
+}
+
+.neo-strip {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  overflow: hidden;
+  border-bottom: 3px solid var(--neo-ink);
+  background: var(--neo-ink);
+  color: var(--neo-paper);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.neo-code {
+  border: 3px solid var(--neo-ink);
+  background: var(--neo-ink);
+  box-shadow: 5px 5px 0 0 var(--neo-gold-strong);
+  color: var(--neo-paper);
+}
+
+.neo-code__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 2px solid #46463f;
+  padding: 0.55rem 0.85rem;
+}
+
+.neo-code pre {
+  margin: 0;
+  overflow-x: auto;
+  padding: 0.9rem 1rem 1.05rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  tab-size: 2;
+}
+
+.neo-code pre::selection,
+.neo-code pre *::selection {
+  background: var(--neo-gold);
+  color: var(--neo-ink);
+}
+
+.neo-rotate-a {
+  transform: rotate(-1.1deg);
+}
+
+.neo-rotate-b {
+  transform: rotate(0.7deg);
+}
+
+.neo-section {
+  scroll-margin-top: 150px;
+}
+
+.neo-rule {
+  height: 10px;
+  border-top: 3px solid var(--neo-ink);
+  border-bottom: 3px solid var(--neo-ink);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--neo-ink) 0 12px,
+    var(--neo-gold) 12px 24px
+  );
+}
+
+@media (max-width: 767px) {
+  .neo-panel,
+  .neo-code {
+    box-shadow: 5px 5px 0 0 var(--neo-ink);
+  }
+
+  .neo-code {
+    box-shadow: 5px 5px 0 0 var(--neo-gold-strong);
+  }
+
+  .neo-rotate-a,
+  .neo-rotate-b {
+    transform: none;
+  }
+
+  .neo-section {
+    scroll-margin-top: 132px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neo-btn,
+  .neo-nav-link {
+    transition: none;
+  }
+
+  .neo-btn:hover,
+  .neo-btn:active {
+    transform: none;
+  }
+
+  .neo-btn:hover {
+    box-shadow: 5px 5px 0 0 var(--neo-ink);
+  }
+
+  .neo-btn:active {
+    box-shadow: 5px 5px 0 0 var(--neo-ink);
   }
 }

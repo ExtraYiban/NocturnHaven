@@ -3,6 +3,7 @@ import Image from "next/image";
 
 import { AnimatedRoosterLogo } from "@/components/brand/animated-rooster-logo";
 import { photos } from "@/lib/photos";
+import { getSiteConfig } from "@/lib/site";
 
 interface AuthCardProps {
   eyebrow: string;
@@ -13,12 +14,13 @@ interface AuthCardProps {
 }
 
 export function AuthCard({ eyebrow, title, description, children, footer }: AuthCardProps) {
+  const site = getSiteConfig();
   return (
     <div className="mx-auto grid w-full max-w-[1180px] px-6 py-12 lg:grid-cols-12 lg:gap-16 lg:px-10 lg:py-20">
       <div className="relative hidden min-h-[32rem] overflow-hidden bg-beige lg:col-span-6 lg:block">
         <Image
           src={photos.reserve}
-          alt="Interior kamar Nocturn Haven"
+          alt={`Interior kamar ${site.name}`}
           fill
           loading="eager"
           sizes="(max-width: 1180px) 0px, 42vw"
@@ -26,7 +28,7 @@ export function AuthCard({ eyebrow, title, description, children, footer }: Auth
         />
         <div className="absolute inset-0 bg-charcoal/35" aria-hidden />
         <div className="absolute bottom-0 left-0 right-0 p-10">
-          <p className="text-sm uppercase tracking-[0.16em] text-beige">Nocturn Haven</p>
+          <p className="text-sm uppercase tracking-[0.16em] text-beige">{site.name}</p>
           <p className="mt-4 max-w-sm font-serif text-3xl leading-tight text-white">
             Ketenangan yang terasa sejak pertama kali masuk.
           </p>
@@ -37,10 +39,10 @@ export function AuthCard({ eyebrow, title, description, children, footer }: Auth
       <div className="flex items-center lg:col-span-6">
         <div className="w-full border border-line bg-white p-7 sm:p-10">
           <div className="md:hidden text-charcoal">
-            <AnimatedRoosterLogo variant="icon" size="md" decorative />
+            <AnimatedRoosterLogo variant="icon" size="md" decorative siteName={site.name} />
           </div>
           <div className="hidden text-charcoal md:inline-flex">
-            <AnimatedRoosterLogo variant="full" size="sm" />
+            <AnimatedRoosterLogo variant="full" size="sm" siteName={site.name} />
           </div>
           <p className="mt-5 text-sm text-ink-muted">{eyebrow}</p>
 
