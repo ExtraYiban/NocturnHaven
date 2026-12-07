@@ -10,6 +10,7 @@ from decimal import Decimal
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 from zoneinfo import ZoneInfo
 
@@ -17,8 +18,15 @@ from app.core.config import get_settings
 
 _test_url = os.environ.get("TEST_DATABASE_URL", "")
 if not _test_url:
-    _base = os.environ.get("DATABASE_URL", "postgresql+psycopg://nocturnhaven@localhost:5432/nocturnhaven")
-    _test_url = _base.rsplit("/", 1)[0] + "/nocturnhaven_test"
+    _base_url = make_url(
+        os.environ.get(
+            "DATABASE_URL",
+            "postgresql+psycopg://nocturnhaven:nocturnhaven@localhost:5432/nocturnhaven",
+        )
+    )
+    _test_url = _base_url.set(database=f"{_base_url.database}_test").render_as_string(
+        hide_password=False
+    )
 os.environ["DATABASE_URL"] = _test_url
 get_settings.cache_clear()
 
